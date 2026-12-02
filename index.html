@@ -1807,7 +1807,7 @@ data-search="butchers bite bait lures artificial bait lure color selection water
       setCondition('dashTemp',fmt(c.temperature_2m,'°F'));
       setCondition('dashFeels',fmt(c.apparent_temperature,'°F'));
       setCondition('dashWind',fmt(c.wind_speed_10m,' mph')+' · '+fmt(c.wind_gusts_10m,' mph'));
-      setCondition('dashWindDir',Number.isFinite(c.wind_direction_10m)?compass(c.wind_direction_10m)+' ('+Math.round(c.wind_direction_10m)+'°'):'—');
+      setCondition('dashWindDir',Number.isFinite(c.wind_direction_10m)?compass(c.wind_direction_10m)+' ('+Math.round(c.wind_direction_10m)+'°)':'—');
       setCondition('dashHumidity',fmt(c.relative_humidity_2m,'%'));
       setCondition('dashPressure',fmt(c.pressure_msl,' hPa',0));
       setCondition('dashRain',fmt(c.precipitation,' in',2));
