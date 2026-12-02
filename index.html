@@ -800,7 +800,10 @@ data-search="butchers bite bait lures artificial bait lure color selection water
     </div>
     <div class="dashboard-metrics">
       <div class="dashboard-metric"><strong id="dashTemp">—</strong><span>Air temperature</span></div>
+      <div class="dashboard-metric"><strong id="dashFeels">—</strong><span>Feels like</span></div>
       <div class="dashboard-metric"><strong id="dashWind">—</strong><span>Wind · gust</span></div>
+      <div class="dashboard-metric"><strong id="dashWindDir">—</strong><span>Wind direction (from)</span></div>
+      <div class="dashboard-metric"><strong id="dashHumidity">—</strong><span>Humidity</span></div>
       <div class="dashboard-metric"><strong id="dashPressure">—</strong><span>Pressure</span></div>
       <div class="dashboard-metric"><strong id="dashRain">—</strong><span>Precipitation</span></div>
     </div>
@@ -879,16 +882,6 @@ data-search="butchers bite bait lures artificial bait lure color selection water
     <div id="bestWindowsResults" hidden></div>
   </div>
   <div id="conditionResults" hidden>
-    <h3 id="conditionLocationName" style="color:var(--navy)"></h3>
-    <div class="conditions-grid">
-      <article class="stat"><strong id="wxTemp">—</strong><span>Temperature</span></article>
-      <article class="stat"><strong id="wxFeels">—</strong><span>Feels like</span></article>
-      <article class="stat"><strong id="wxWind">—</strong><span>Wind speed</span></article>
-      <article class="stat"><strong id="wxWindDir">—</strong><span>Wind direction (from)</span></article>
-      <article class="stat"><strong id="wxGust">—</strong><span>Wind gusts</span></article>
-      <article class="stat"><strong id="wxHumidity">—</strong><span>Humidity</span></article>
-      <article class="stat"><strong id="wxRain">—</strong><span>Precipitation</span></article>
-    </div>
     <section id="tideCurrentReport" class="log-form" style="margin-top:18px" hidden>
       <h3 style="color:var(--navy);margin:0 0 4px">Tide & Current Report</h3>
       <p id="tideCurrentUpdated" class="small-note">Choose a saltwater location to load the latest report.</p>
@@ -1812,7 +1805,10 @@ data-search="butchers bite bait lures artificial bait lure color selection water
       setCondition('dashboardPlace',label);
       setCondition('dashboardUpdated','Updated '+new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}));
       setCondition('dashTemp',fmt(c.temperature_2m,'°F'));
+      setCondition('dashFeels',fmt(c.apparent_temperature,'°F'));
       setCondition('dashWind',fmt(c.wind_speed_10m,' mph')+' · '+fmt(c.wind_gusts_10m,' mph'));
+      setCondition('dashWindDir',Number.isFinite(c.wind_direction_10m)?compass(c.wind_direction_10m)+' ('+Math.round(c.wind_direction_10m)+'°'):'—');
+      setCondition('dashHumidity',fmt(c.relative_humidity_2m,'%'));
       setCondition('dashPressure',fmt(c.pressure_msl,' hPa',0));
       setCondition('dashRain',fmt(c.precipitation,' in',2));
       const hourly=results[0].value.hourly||{},times=hourly.time||[],pressures=hourly.pressure_msl||[];
