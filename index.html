@@ -554,6 +554,29 @@ button:focus-visible,a:focus-visible{outline:3px solid #d7b56e;outline-offset:3p
 .mc-autocomplete button:hover,.mc-autocomplete button[aria-selected="true"]{background:#edf3f7;color:#10243a}
 .mc-autocomplete:empty{display:none}
 
+
+/* CP-046: preserve the complete 3:1 ModusCast header artwork on desktop and mobile.
+   This final override supersedes earlier fixed-height and 4:1 crop rules. */
+.app-header{height:auto!important;min-height:0!important}
+.app-header-art{
+  display:block!important;
+  width:100%!important;
+  max-width:100%!important;
+  height:auto!important;
+  max-height:none!important;
+  aspect-ratio:auto!important;
+  object-fit:contain!important;
+  object-position:center!important;
+}
+@media(max-width:620px){
+  .app-header-art{
+    height:auto!important;
+    max-height:none!important;
+    aspect-ratio:auto!important;
+    object-fit:contain!important;
+  }
+}
+
 </style>
 </head>
 
