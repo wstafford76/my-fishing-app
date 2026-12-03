@@ -214,6 +214,11 @@ dialog h2{margin:0 0 12px;color:var(--navy)}
 .conditions-location{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;margin:12px 0}
 .fishing-mode-buttons{grid-template-columns:repeat(2,minmax(0,1fr))}.fishing-mode-buttons>*{width:100%;min-width:0}
 .conditions-location input{min-width:0;padding:12px;border:1px solid var(--line);border-radius:10px;font:inherit}
+.condition-search-wrap{position:relative;min-width:0;width:100%}
+.condition-search-wrap input{width:100%;padding-right:48px!important}
+.condition-clear{position:absolute;right:7px;top:50%;transform:translateY(-50%);width:34px;height:34px;display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:50%;background:#e8edf1;color:#263b4c;font:700 25px/1 system-ui;cursor:pointer;z-index:2}
+.condition-clear[hidden]{display:none!important}
+.condition-clear:focus-visible{outline:3px solid #d7a83d;outline-offset:2px}
 .conditions-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:10px;margin:10px 0}
 .location-dashboard{margin:14px 0 18px;padding:14px;background:linear-gradient(145deg,#10243a,#1c4262);border:1px solid #d5b04a;border-radius:18px;color:#fff;box-shadow:0 10px 24px #10243a18}
 .location-dashboard[hidden]{display:none}
@@ -239,7 +244,7 @@ dialog h2{margin:0 0 12px;color:var(--navy)}
 .dashboard-daylight span{font-size:.8rem;color:#e6edf3}
 .dashboard-daylight strong{color:#fff}
 @media(max-width:620px){.dashboard-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.dashboard-metric strong{font-size:1.05rem}}
-@media(max-width:620px){.conditions-location{grid-template-columns:1fr 1fr}.conditions-location input{grid-column:1/-1}}
+@media(max-width:620px){.conditions-location{grid-template-columns:1fr 1fr}.conditions-location .condition-search-wrap{grid-column:1/-1}.conditions-location .condition-search-wrap input{grid-column:auto}}
 @media(max-width:560px){.inventory-tools{grid-template-columns:1fr}.inventory-item{grid-template-columns:1fr}.item-buttons{justify-content:flex-end}.form-grid{grid-template-columns:1fr}}
 
 
@@ -777,7 +782,10 @@ data-search="castpoint lure selection field guide lures artificial bait lure cho
   <h2 style="color:var(--navy);margin:0">Fishing Conditions</h2>
   <p style="color:var(--muted);margin:4px 0 12px">Choose a fishing style to see the conditions that matter for that trip.</p>
   <div class="conditions-location" style="margin:12px 0">
-    <input id="conditionPlace" type="search" placeholder="Enter a place (e.g. San Luis Pass, TX)" aria-label="Fishing location">
+    <div class="condition-search-wrap">
+      <input id="conditionPlace" type="search" placeholder="Enter a place (e.g. San Luis Pass, TX)" aria-label="Fishing location">
+      <button class="condition-clear" id="clearConditionPlace" type="button" aria-label="Clear fishing location" title="Clear search" hidden>×</button>
+    </div>
     <button class="action secondary" id="conditionSearch" type="button">Find location</button>
     <button class="action" id="conditionGPS" type="button">Use my GPS</button>
   </div>
@@ -2257,6 +2265,21 @@ data-search="castpoint lure selection field guide lures artificial bait lure cho
       conditionStatus.textContent='Search finished. You can also select the location directly on the map.';
     }
   }
+  const conditionPlaceInput=document.getElementById('conditionPlace');
+  const clearConditionPlaceButton=document.getElementById('clearConditionPlace');
+  function syncConditionPlaceClearButton(){clearConditionPlaceButton.hidden=!conditionPlaceInput.value.trim();}
+  conditionPlaceInput.addEventListener('input',syncConditionPlaceClearButton);
+  syncConditionPlaceClearButton();
+  clearConditionPlaceButton.addEventListener('click',()=>{
+    conditionPlaceInput.value='';
+    conditionPlaceInput.dispatchEvent(new Event('input',{bubbles:true}));
+    clearLocationSearchResults();
+    if(typeof mcCloseAutocomplete==='function')mcCloseAutocomplete();
+    if(typeof mcLocationSearchSequence!=='undefined')mcLocationSearchSequence++;
+    if(typeof mcLocationSearchTimer!=='undefined'&&mcLocationSearchTimer)clearTimeout(mcLocationSearchTimer);
+    conditionStatus.textContent='Search cleared. Enter a fishing location or use GPS.';
+    conditionPlaceInput.focus();
+  });
   document.getElementById('conditionSearch').addEventListener('click',findConditionPlace);
   document.getElementById('conditionPlace').addEventListener('keydown',e=>{if(e.key==='Enter')findConditionPlace();});
   document.getElementById('conditionGPS').addEventListener('click',async()=>{
