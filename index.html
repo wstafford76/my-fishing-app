@@ -2969,7 +2969,7 @@ data-search="castpoint lure selection field guide lures artificial bait lure cho
       const merged=[...places,...local.map(value=>({value,lat:null,lon:null,kind:'Saved entry'}))];
       const unique=[],keys=new Set();
       for(const item of merged){const normalized=String(item.value).toLowerCase();if(!normalized||keys.has(normalized))continue;keys.add(normalized);unique.push(item);}
-      mcRenderAutocomplete(field,unique.slice(0,7));
+      mcRenderAutocomplete(field,unique.slice(0,10));
     },300);
   }
   function mcChooseAutocomplete(index) {
@@ -2977,10 +2977,19 @@ data-search="castpoint lure selection field guide lures artificial bait lure cho
     const field = mcAutocompleteActive;
     const selected=mcAutocompleteItems[index];
     field.value = typeof selected==='string'?selected:selected.value;
-    field.dispatchEvent(new Event('input',{bubbles:true}));
-    field.dispatchEvent(new Event('change',{bubbles:true}));
     mcSaveAutocompleteValue(field);
     mcCloseAutocomplete();
+    if(field.id==='conditionPlace'&&selected&&Number.isFinite(selected.lat)&&Number.isFinite(selected.lon)){
+      const label=String(selected.value||field.value).trim();
+      conditionStatus.textContent='Location selected: '+label+'. Loading fishing conditions…';
+      loadConditions(selected.lat,selected.lon,label,label).catch(error=>{
+        console.error('Could not load selected fishing location',error);
+        conditionStatus.textContent='Could not load conditions for '+label+'. Try selecting the location again.';
+      });
+      return;
+    }
+    field.dispatchEvent(new Event('input',{bubbles:true}));
+    field.dispatchEvent(new Event('change',{bubbles:true}));
     field.focus();
   }
   function mcIsAutocompleteField(field) {
