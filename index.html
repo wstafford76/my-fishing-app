@@ -953,14 +953,14 @@ data-search="castpoint lure selection field guide lures artificial bait lure cho
 
   </div>
   <div class="log-form" id="locationBaitSection" style="margin-top:18px" hidden>
-    <h3 style="color:var(--navy);margin:0 0 4px">Bait Recommendations & Local Fishing Reports</h3>
-    <p class="small-note">Recommendations are matched to the selected location and fishing style. Check the recent local report searches for what anglers are actually reporting.</p>
+    <h3 style="color:var(--navy);margin:0 0 4px">Species-Based Bait Recommendations</h3>
+    <p class="small-note">Choose your target species. Recommendations start with its natural forage, then account for freshwater or Gulf Coast fishing style.</p>
     <p id="baitLocationLabel" class="catch-meta"></p>
+    <label for="baitSpecies" class="small-note">Target species</label>
+    <select id="baitSpecies" aria-label="Target species for bait recommendations" style="width:100%;margin:6px 0 12px">
+      <option value="Speckled Trout">Speckled Trout</option><option value="Redfish">Redfish</option><option value="Flounder">Flounder</option><option value="Bull Drum">Bull Drum</option><option value="Largemouth Bass">Largemouth Bass</option><option value="Smallmouth Bass">Smallmouth Bass</option><option value="Crappie">Crappie</option><option value="Catfish">Catfish</option><option value="Panfish">Panfish</option>
+    </select>
     <div id="baitRecommendations" class="conditions-grid"></div>
-    <h4 style="color:var(--navy);margin:16px 0 6px">Recent online reports for this area</h4>
-    <p id="baitReportNote" class="small-note">Local report searches will appear after a location loads.</p>
-    <div id="baitReportLinks" class="inventory-actions"></div>
-    <p id="baitUpdatedAt" class="small-note">Search results are refreshed by the search provider when opened. The app does not scrape or independently verify individual reports.</p>
   </div>
 </section>
 <section id="inventoryPanel" class="panel" hidden>
@@ -1481,33 +1481,32 @@ data-search="castpoint lure selection field guide lures artificial bait lure cho
 
   function renderBaitHelp(){
     const section=document.getElementById('locationBaitSection');
-    const label=document.getElementById('baitLocationLabel'),cards=document.getElementById('baitRecommendations'),links=document.getElementById('baitReportLinks'),note=document.getElementById('baitReportNote'),updated=document.getElementById('baitUpdatedAt');
-    cards.innerHTML='';links.innerHTML='';
+    const label=document.getElementById('baitLocationLabel');
+    const cards=document.getElementById('baitRecommendations');
+    const speciesSelect=document.getElementById('baitSpecies');
     const place=conditionCoords?.label||document.getElementById('conditionPlace').value.trim();
     const surf=fishingMode==='surf';
     section.hidden=!place;
-    if(!place){label.textContent='';note.textContent='Load a fishing location to see recommendations and local report searches.';updated.textContent='';return;}
+    if(!place){label.textContent='';cards.innerHTML='';return;}
     label.textContent=place+' · '+(surf?'Surf / Gulf Coast':'Freshwater');
-    const ideas=surf?[
-      ['Live bait','Live shrimp, finger mullet, and croaker where locally available. Match bait size to target species and current.'],
-      ['Cut bait','Cut mullet or crab can be options for drum and other larger bottom-feeding fish.'],
-      ['Artificial','Paddle-tail shads, shrimp imitations, and suspending or topwater plugs for active trout and redfish.']
-    ]:[
-      ['Live / natural bait','Worms, minnows, and other locally available forage can work for panfish, crappie, catfish, and bass. Match bait size and presentation to the species.'],
-      ['Soft plastics','Worms, creature baits, grubs, and small paddle tails cover a range of freshwater species.'],
-      ['Moving / topwater baits','Spinnerbaits, small swimbaits, and topwater lures can help locate active fish; frogs are useful around heavy vegetation.']
-    ];
-    ideas.forEach(([title,body])=>{const el=document.createElement('article');el.className='stat';const strong=document.createElement('strong');strong.textContent=title;const span=document.createElement('span');span.textContent=body;el.append(strong,span);cards.append(el);});
-    note.textContent='Searches are specific to '+place+'. Open a result to confirm its publication date, species, bait, and exact area.';
-    const a=document.createElement('a');
-    a.href='https://texasfishingforum.com/forums/ubbthreads.php/forums/9/1/inshore-fishing';
-    a.target='_blank';
-    a.rel='noopener noreferrer';
-    a.className='action secondary';
-    a.textContent='Texas Fishing Forum · Inshore Fishing';
-    links.append(a);
-    updated.textContent='Direct link to the Texas Fishing Forum inshore fishing section.';
+    const species=speciesSelect.value;
+    const library={
+      'Speckled Trout':{forage:'Shrimp, small mullet, menhaden, and other small baitfish',live:'Live shrimp under a popping cork; live or fresh finger mullet',cut:'Small pieces of fresh shrimp or cut bait when trout are feeding near bottom',artificial:'Soft-plastic shrimp and paddle tails, small suspending twitch baits, and topwater plugs'},
+      'Redfish':{forage:'Shrimp, crabs, mullet, menhaden, and other small fish',live:'Live shrimp, finger mullet, or small crab',cut:'Fresh cut mullet or crab when targeting fish near the bottom',artificial:'Paddle tails, shrimp imitations, weedless spoons, and gold spoons'},
+      'Flounder':{forage:'Small baitfish, shrimp, and other bottom-oriented prey',live:'Finger mullet or live shrimp presented near the bottom',cut:'Fresh shrimp or small strips of fish',artificial:'Paddle tails and soft-plastic baitfish bounced slowly along the bottom'},
+      'Bull Drum':{forage:'Crabs, shrimp, and larger baitfish',live:'Blue crab or large live shrimp where practical',cut:'Fresh cut mullet or other oily fish chunks',artificial:'Natural bait is generally the more dependable starting point; large soft plastics can be exploratory options'},
+      'Largemouth Bass':{forage:'Shad, sunfish, crawfish, frogs, and other small prey',live:'Where legal, minnows or other natural forage',cut:'Not generally a first-choice presentation for bass',artificial:'Soft-plastic worms, creature baits, swimbaits, spinnerbaits, frogs around vegetation, and topwater lures'},
+      'Smallmouth Bass':{forage:'Crawfish, minnows, insects, and small baitfish',live:'Where legal, minnows or crawfish',cut:'Not generally a first-choice presentation for bass',artificial:'Ned rigs, tubes, small swimbaits, grubs, and crawfish imitations'},
+      'Crappie':{forage:'Small minnows, insects, and tiny aquatic organisms',live:'Minnows',cut:'Not generally a first-choice presentation',artificial:'Small jigs, soft-plastic grubs, and tiny swimbaits'},
+      'Catfish':{forage:'Worms, insects, crawfish, small fish, and other available food',live:'Worms, minnows, or legal live bait',cut:'Cut shad, mullet, or other oily fish; prepared stink baits can also work',artificial:'Natural bait is generally the better starting point'},
+      'Panfish':{forage:'Insects, larvae, worms, and small aquatic invertebrates',live:'Worms, crickets, and small insect larvae',cut:'Not generally a first-choice presentation',artificial:'Tiny jigs, micro plastics, and small spinners'}
+    };
+    const item=library[species]||library['Speckled Trout'];
+    const rows=[['Natural forage',item.forage],['Live / natural bait',item.live],['Cut bait',item.cut],['Artificial lures',item.artificial]];
+    cards.innerHTML='';
+    rows.forEach(([title,body])=>{const el=document.createElement('article');el.className='stat';const strong=document.createElement('strong');strong.textContent=title;const span=document.createElement('span');span.textContent=body;el.append(strong,span);cards.append(el);});
   }
+  document.getElementById('baitSpecies').addEventListener('change',renderBaitHelp);
   // Fishing Conditions: GPS/manual place, Open-Meteo weather + marine, NOAA tide predictions.
   // Shared responsive GPS lookup: use a recent/coarse fix quickly, then refine when needed.
   function getFishingPosition(onStatus=()=>{}){
