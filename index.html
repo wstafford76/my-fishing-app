@@ -1549,7 +1549,7 @@ data-search="castpoint lure selection field guide lures artificial bait lure cho
       baitSpeciesSearch.value='';baitSpeciesStatus.textContent='Choose a different target species from the list or search by name.';
       baitSpeciesSearchRun();baitSpeciesSearch.focus();
     });
-    baitSpeciesSelected.append(name,change);baitSpeciesSearch.value=item.common||item.name||'';baitSpeciesResults.replaceChildren();baitSpeciesStatus.textContent=item.source==='iNaturalist'?'Species record supplied by iNaturalist. Habitat and bait details are not assumed unless verified.':'Selected from the ModusCast starter catalog.';
+    baitSpeciesSelected.append(name,change);baitSpeciesSearch.value=item.common||item.name||'';baitSpeciesClear.hidden=false;baitSpeciesResults.replaceChildren();baitSpeciesStatus.textContent=item.source==='iNaturalist'?'Species record supplied by iNaturalist. Habitat and bait details are not assumed unless verified.':'Selected from the ModusCast starter catalog.';
     renderBaitHelp();
   }
   async function baitSpeciesRemoteSearch(query,requestId){
