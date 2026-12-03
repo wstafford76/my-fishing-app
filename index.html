@@ -1794,7 +1794,7 @@ data-search="castpoint lure selection field guide lures artificial bait lure cho
     const score=(category==='water'?65:category==='access'?60:category==='settlement'?25:0)+(exact?35:0)+Math.round(25*nameMatchRatio);
     if(category==='unknown'||(waterIntent&&category!=='water'&&category!=='access'))return {accepted:false,category,score:0,confidence:'rejected'};
     if(nameTokensRequired.length&&matchedRequired.length===0)return {accepted:false,category,score:0,confidence:'rejected'};
-    if(nameTokensRequired.length&&localityOnlyMatches.length>0&&matchedRequired.length<nameTokensRequired.length)return {accepted:false,category,score:0,confidence:'rejected'};
+    // A partial proper-name match is valid; locality overlap alone is never sufficient (the zero-name-match guard above handles that case).
     if(nameTokensRequired.length&&nameMatchRatio<0.5)return {accepted:false,category,score:0,confidence:'rejected'};
     const confidence=score>=100?'high':score>=70?'medium':'low';
     return {accepted:confidence!=='low',category,score,confidence};
