@@ -693,7 +693,7 @@ data-search="castpoint lure selection field guide lures artificial bait lure cho
   <span class="tag">LURE SELECTION</span>
   <h2>ModusCast Lure Selection Field Guide</h2>
   <p>Field reference for selecting lures based on fishing conditions.</p>
-  <button class="open" type="button" data-pdf-url="assets/guides/ModusCast_Lure_Selection_Field_Guide.pdf" data-pdf-title="ModusCast Lure Selection Field Guide">Open guide</button>
+  <button class="open" type="button" data-app-guide-url="assets/guides/moduscast-lure-selection.html" data-pdf-title="ModusCast Lure Selection Field Guide">Open guide</button>
 </article>
 
 </section>
@@ -1157,6 +1157,14 @@ data-search="castpoint lure selection field guide lures artificial bait lure cho
 </main>
 
 <footer>ModusCast · Your fishing companion</footer>
+
+<section id="appGuideViewer" class="pdf-viewer" hidden aria-label="ModusCast interactive lure selection guide">
+  <div class="pdf-toolbar">
+    <button type="button" id="appGuideClose">Close</button>
+    <strong>ModusCast Lure Selection Field Guide</strong>
+  </div>
+  <iframe id="appGuideFrame" title="Interactive ModusCast Lure Selection Field Guide" src="about:blank" style="border:0;flex:1;width:100%;background:#071a27"></iframe>
+</section>
 
 <section id="pdfViewer" class="pdf-viewer" hidden aria-label="PDF guide viewer">
   <div class="pdf-toolbar">
@@ -2703,6 +2711,21 @@ data-search="castpoint lure selection field guide lures artificial bait lure cho
     }
   }
   appRefreshButton.addEventListener('click',refreshCastPoint);
+
+  // Native, responsive ModusCast guide viewer.
+  const appGuideViewer=document.getElementById('appGuideViewer');
+  const appGuideFrame=document.getElementById('appGuideFrame');
+  document.querySelectorAll('[data-app-guide-url]').forEach(button=>button.addEventListener('click',()=>{
+    appGuideFrame.src=button.dataset.appGuideUrl;
+    appGuideViewer.hidden=false;
+    document.body.style.overflow='hidden';
+  }));
+  function closeAppGuide(){
+    appGuideViewer.hidden=true;
+    appGuideFrame.src='about:blank';
+    document.body.style.overflow='';
+  }
+  document.getElementById('appGuideClose').addEventListener('click',closeAppGuide);
 
     // In-app PDF viewer: renders one page at a time to keep mobile memory use low.
   const pdfViewer = document.getElementById('pdfViewer');
