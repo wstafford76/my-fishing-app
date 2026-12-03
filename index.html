@@ -267,6 +267,19 @@ dialog h2{margin:0 0 12px;color:var(--navy)}
 #fishingMap{height:360px;width:100%;border:1px solid var(--line);border-radius:12px;z-index:1;background:#dbe4e9}
 .map-help{font-size:.84rem;color:var(--muted);margin:6px 0}
 @media(max-width:560px){#fishingMap{height:330px}}
+/* CP-052 searchable species finder */
+.species-filter-row{display:flex;gap:7px;flex-wrap:wrap;margin:5px 0 12px}
+.species-filter{border:1px solid var(--line);background:#fff;color:var(--navy);border-radius:999px;padding:7px 11px;font:inherit;font-size:.8rem;font-weight:700;cursor:pointer}
+.species-filter.active{background:var(--navy);border-color:var(--navy);color:#fff}
+.species-results{display:grid;gap:7px;margin:8px 0 12px;max-height:260px;overflow:auto}
+.species-result{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;padding:10px 12px;text-align:left;background:#fff;border:1px solid var(--line);border-radius:10px;color:var(--ink);font:inherit;cursor:pointer}
+.species-result strong{display:block;color:var(--navy);font-size:.92rem}
+.species-result small{display:block;color:var(--muted);font-size:.76rem}
+.species-result:focus-visible,.species-filter:focus-visible{outline:3px solid #d7a83d;outline-offset:2px}
+.species-selected{padding:10px 12px;margin:8px 0;background:#edf3f6;border:1px solid #d6e1e8;border-radius:10px;color:var(--navy);font-weight:700}
+.species-selected button{float:right;border:0;background:transparent;color:#315b78;text-decoration:underline;font:inherit;font-size:.8rem;cursor:pointer}
+@media(max-width:560px){.species-filter{padding:7px 9px;font-size:.76rem}.species-results{max-height:220px}}
+
 /* Fishing log */
 .log-form{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;margin:12px 0 18px}
 .photo-preview,.catch-photos{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
@@ -956,10 +969,21 @@ data-search="castpoint lure selection field guide lures artificial bait lure cho
     <h3 style="color:var(--navy);margin:0 0 4px">Species-Based Bait Recommendations</h3>
     <p class="small-note">Choose your target species. Recommendations start with its natural forage, then account for freshwater or Gulf Coast fishing style.</p>
     <p id="baitLocationLabel" class="catch-meta"></p>
-    <label for="baitSpecies" class="small-note">Target species</label>
-    <select id="baitSpecies" aria-label="Target species for bait recommendations" style="width:100%;margin:6px 0 12px">
-      <option value="Speckled Trout">Speckled Trout</option><option value="Redfish">Redfish</option><option value="Flounder">Flounder</option><option value="Bull Drum">Bull Drum</option><option value="Largemouth Bass">Largemouth Bass</option><option value="Smallmouth Bass">Smallmouth Bass</option><option value="Crappie">Crappie</option><option value="Catfish">Catfish</option><option value="Panfish">Panfish</option>
+    <label for="baitSpeciesSearch" class="small-note">Find a target species</label>
+    <input id="baitSpeciesSearch" type="search" autocomplete="off" placeholder="Search common or scientific name…" aria-label="Search fish species" style="width:100%;margin:6px 0 10px">
+    <div class="species-filter-row" role="group" aria-label="Fishing environment">
+      <button type="button" class="species-filter active" data-water="all">All waters</button>
+      <button type="button" class="species-filter" data-water="freshwater">Freshwater</button>
+      <button type="button" class="species-filter" data-water="saltwater">Saltwater</button>
+      <button type="button" class="species-filter" data-water="brackish">Brackish</button>
+    </div>
+    <label for="baitSpeciesGroup" class="small-note">Browse fish group</label>
+    <select id="baitSpeciesGroup" style="width:100%;margin:4px 0 10px">
+      <option value="all">All fish groups</option><option value="bass">Bass</option><option value="catfish">Catfish</option><option value="trout">Trout and salmon</option><option value="drum">Drum and croakers</option><option value="flatfish">Flounder and flatfish</option><option value="panfish">Panfish</option><option value="sharks">Sharks and rays</option><option value="other">Other fish</option>
     </select>
+    <p id="baitSpeciesStatus" class="small-note" aria-live="polite">Search by a fish's common or scientific name. Online search expands the catalog beyond the built-in species list.</p>
+    <div id="baitSpeciesResults" class="species-results" role="listbox" aria-label="Species search results"></div>
+    <div id="baitSpeciesSelected" class="species-selected" hidden></div>
     <div id="baitRecommendations" class="conditions-grid"></div>
   </div>
 </section>
@@ -1479,34 +1503,105 @@ data-search="castpoint lure selection field guide lures artificial bait lure cho
   });
   renderInventory();
 
+  // CP-052: searchable fish catalog with iNaturalist taxonomy search.
+  const baitSpeciesSearch=document.getElementById('baitSpeciesSearch');
+  const baitSpeciesResults=document.getElementById('baitSpeciesResults');
+  const baitSpeciesStatus=document.getElementById('baitSpeciesStatus');
+  const baitSpeciesSelected=document.getElementById('baitSpeciesSelected');
+  const baitSpeciesGroup=document.getElementById('baitSpeciesGroup');
+  let baitSpeciesWater='all',baitSpeciesCurrent=null,baitSpeciesSearchTimer=null,baitSpeciesRequest=0;
+  const baitSpeciesCatalog=[
+    ['Speckled Trout','Cynoscion nebulosus','saltwater','trout'],['Red Drum (Redfish)','Sciaenops ocellatus','saltwater','drum'],['Southern Flounder','Paralichthys lethostigma','saltwater','flatfish'],['Bull Drum','Sciaenops ocellatus','saltwater','drum'],['Largemouth Bass','Micropterus salmoides','freshwater','bass'],['Smallmouth Bass','Micropterus dolomieu','freshwater','bass'],['Spotted Bass','Micropterus punctulatus','freshwater','bass'],['Guadalupe Bass','Micropterus treculii','freshwater','bass'],['White Bass','Morone chrysops','freshwater','other'],['Striped Bass','Morone saxatilis','freshwater','other'],['Crappie','Pomoxis spp.','freshwater','panfish'],['White Crappie','Pomoxis annularis','freshwater','panfish'],['Black Crappie','Pomoxis nigromaculatus','freshwater','panfish'],['Bluegill','Lepomis macrochirus','freshwater','panfish'],['Redear Sunfish','Lepomis microlophus','freshwater','panfish'],['Green Sunfish','Lepomis cyanellus','freshwater','panfish'],['Channel Catfish','Ictalurus punctatus','freshwater','catfish'],['Blue Catfish','Ictalurus furcatus','freshwater','catfish'],['Flathead Catfish','Pylodictis olivaris','freshwater','catfish'],['Hardhead Catfish','Ariopsis felis','saltwater','catfish'],['Gafftopsail Catfish','Bagre marinus','saltwater','catfish'],['Rainbow Trout','Oncorhynchus mykiss','freshwater','trout'],['Brown Trout','Salmo trutta','freshwater','trout'],['Brook Trout','Salvelinus fontinalis','freshwater','trout'],['Lake Trout','Salvelinus namaycush','freshwater','trout'],['Steelhead','Oncorhynchus mykiss','saltwater','trout'],['Red Snapper','Lutjanus campechanus','saltwater','other'],['Mangrove Snapper','Lutjanus griseus','saltwater','other'],['Spanish Mackerel','Scomberomorus maculatus','saltwater','other'],['King Mackerel','Scomberomorus cavalla','saltwater','other'],['Sheepshead','Archosargus probatocephalus','saltwater','other'],['Atlantic Pompano','Trachinotus carolinus','saltwater','other'],['Cobia','Rachycentron canadum','saltwater','other'],['Tripletail','Lobotes surinamensis','saltwater','other'],['Jack Crevalle','Caranx hippos','saltwater','other'],['Snook','Centropomus undecimalis','saltwater','other'],['Tarpon','Megalops atlanticus','saltwater','other'],['Bull Shark','Carcharhinus leucas','saltwater','sharks'],['Blacktip Shark','Carcharhinus limbatus','saltwater','sharks'],['Bonnethead','Sphyrna tiburo','saltwater','sharks'],['Southern Stingray','Hypanus americanus','saltwater','sharks'],['Freshwater Drum','Aplodinotus grunniens','freshwater','drum'],['Atlantic Croaker','Micropogonias undulatus','saltwater','drum'],['Black Drum','Pogonias cromis','saltwater','drum'],['Gulf Killifish','Fundulus grandis','brackish','other'],['Common Carp','Cyprinus carpio','freshwater','other'],['Grass Carp','Ctenopharyngodon idella','freshwater','other'],['Walleye','Sander vitreus','freshwater','other'],['Northern Pike','Esox lucius','freshwater','other'],['Alligator Gar','Atractosteus spatula','freshwater','other'],['Bowfin','Amia calva','freshwater','other'],['American Eel','Anguilla rostrata','brackish','other'],['Mahi-Mahi','Coryphaena hippurus','saltwater','other'],['Yellowfin Tuna','Thunnus albacares','saltwater','other'],['Atlantic Sailfish','Istiophorus albicans','saltwater','other'],['Flounder','Flatfish species','saltwater','flatfish'],['Panfish','Common panfish group','freshwater','panfish']
+  ].map(([common,scientific,water,group])=>({id:'local-'+common.toLowerCase().replace(/[^a-z0-9]+/g,'-'),common,scientific,water,group,source:'ModusCast starter catalog'}));
+  const baitSpeciesAliases={'redfish':'Red Drum (Redfish)','red drum':'Red Drum (Redfish)','speck':'Speckled Trout','specks':'Speckled Trout','flounder':'Southern Flounder','bull drum':'Bull Drum','largemouth':'Largemouth Bass','smallmouth':'Smallmouth Bass','crappie':'Crappie','catfish':'Channel Catfish'};
+  function baitSpeciesNormalize(value){return String(value||'').toLocaleLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim();}
+  function baitSpeciesMatches(item,query){
+    const q=baitSpeciesNormalize(query);if(!q)return true;
+    return baitSpeciesNormalize(item.common).includes(q)||baitSpeciesNormalize(item.scientific).includes(q)||(item.aliases||[]).some(alias=>baitSpeciesNormalize(alias).includes(q));
+  }
+  function baitSpeciesRenderResults(items){
+    baitSpeciesResults.replaceChildren();
+    if(!items.length){baitSpeciesResults.innerHTML='<p class="small-note">No matching fish found. Try another common name or scientific name.</p>';return;}
+    items.slice(0,18).forEach(item=>{
+      const button=document.createElement('button');button.type='button';button.className='species-result';button.setAttribute('role','option');
+      const text=document.createElement('span');const strong=document.createElement('strong');strong.textContent=item.common||item.name||'Unnamed fish';const small=document.createElement('small');small.textContent=(item.scientific||item.name||'Scientific name unavailable')+' · '+(item.water||'Habitat not classified');text.append(strong,small);
+      const choose=document.createElement('span');choose.textContent='Select';choose.setAttribute('aria-hidden','true');button.append(text,choose);button.addEventListener('click',()=>baitSpeciesChoose(item));baitSpeciesResults.append(button);
+    });
+  }
+  function baitSpeciesChoose(item){
+    baitSpeciesCurrent=item;baitSpeciesSelected.hidden=false;baitSpeciesSelected.replaceChildren();
+    const name=document.createElement('span');name.textContent='Selected: '+(item.common||item.name)+' · '+(item.scientific||'Scientific name unavailable');
+    const change=document.createElement('button');change.type='button';change.textContent='Change';change.addEventListener('click',()=>{baitSpeciesSearch.focus();baitSpeciesSearch.select();});
+    baitSpeciesSelected.append(name,change);baitSpeciesSearch.value=item.common||item.name||'';baitSpeciesResults.replaceChildren();baitSpeciesStatus.textContent=item.source==='iNaturalist'?'Species record supplied by iNaturalist. Habitat and bait details are not assumed unless verified.':'Selected from the ModusCast starter catalog.';
+    renderBaitHelp();
+  }
+  async function baitSpeciesRemoteSearch(query,requestId){
+    const endpoints=[47178,47367,49102,47180].map(taxonId=>'https://api.inaturalist.org/v1/taxa/autocomplete?q='+encodeURIComponent(query)+'&rank=species&taxon_id='+taxonId+'&per_page=12&locale=en&all_names=true');
+    const responses=await Promise.allSettled(endpoints.map(url=>fetch(url,{headers:{Accept:'application/json'}}).then(response=>{if(!response.ok)throw new Error('Species service unavailable');return response.json();})));
+    if(requestId!==baitSpeciesRequest)return;
+    const found=new Map();
+    responses.forEach(result=>{if(result.status!=='fulfilled')return;(result.value||[]).forEach(taxon=>{
+      if(!taxon||taxon.rank!=='species')return;
+      const common=taxon.preferred_common_name||taxon.name;
+      const item={id:'inat-'+taxon.id,inatId:taxon.id,common,scientific:taxon.name,water:null,group:'other',source:'iNaturalist'};
+      found.set(String(taxon.id),item);
+    });});
+    const local=baitSpeciesCatalog.filter(item=>baitSpeciesMatches(item,query));
+    const merged=[...local,...found.values()].filter((item,index,array)=>array.findIndex(other=>baitSpeciesNormalize(other.scientific)===baitSpeciesNormalize(item.scientific))===index);
+    if(baitSpeciesWater!=='all'){
+      const filtered=merged.filter(item=>item.water===baitSpeciesWater||!item.water);
+      baitSpeciesRenderResults(filtered);
+      baitSpeciesStatus.textContent=found.size?'Search includes iNaturalist fish taxonomy. Online records without a verified water classification remain visible.':'Showing built-in matches; online species search is unavailable right now.';
+    }else{
+      baitSpeciesRenderResults(merged);
+      baitSpeciesStatus.textContent=found.size?found.size+' additional taxonomy matches from iNaturalist, plus ModusCast starter species.':'Showing built-in matches. Online species search is unavailable right now.';
+    }
+  }
+  function baitSpeciesSearchRun(){
+    const query=baitSpeciesSearch.value.trim(),requestId=++baitSpeciesRequest;
+    const local=baitSpeciesCatalog.filter(item=>baitSpeciesMatches(item,query));
+    const group=baitSpeciesGroup.value;
+    const grouped=local.filter(item=>(baitSpeciesWater==='all'||item.water===baitSpeciesWater)&&(group==='all'||item.group===group));
+    if(query.length<2){
+      baitSpeciesRenderResults(grouped);
+      baitSpeciesStatus.textContent='Enter at least two letters to search the wider fish taxonomy. Browse the built-in catalog by water type and fish group.';
+      return;
+    }
+    if(baitSpeciesWater!=='all'||group!=='all')baitSpeciesRenderResults(grouped);
+    else baitSpeciesRenderResults(local);
+    baitSpeciesStatus.textContent='Searching the wider fish taxonomy…';
+    if(baitSpeciesSearchTimer)clearTimeout(baitSpeciesSearchTimer);
+    baitSpeciesSearchTimer=setTimeout(()=>baitSpeciesRemoteSearch(query,requestId).catch(()=>{
+      if(requestId===baitSpeciesRequest){baitSpeciesRenderResults(grouped);baitSpeciesStatus.textContent='Online species search could not be reached. Showing built-in matches.';}
+    }),350);
+  }
+  baitSpeciesSearch.addEventListener('input',baitSpeciesSearchRun);
+  baitSpeciesGroup.addEventListener('change',baitSpeciesSearchRun);
+  document.querySelectorAll('.species-filter').forEach(button=>button.addEventListener('click',()=>{
+    baitSpeciesWater=button.dataset.water;document.querySelectorAll('.species-filter').forEach(item=>item.classList.toggle('active',item===button));baitSpeciesSearchRun();
+  }));
   function renderBaitHelp(){
-    const section=document.getElementById('locationBaitSection');
-    const label=document.getElementById('baitLocationLabel');
-    const cards=document.getElementById('baitRecommendations');
-    const speciesSelect=document.getElementById('baitSpecies');
-    const place=conditionCoords?.label||document.getElementById('conditionPlace').value.trim();
-    const surf=fishingMode==='surf';
-    section.hidden=!place;
-    if(!place){label.textContent='';cards.innerHTML='';return;}
+    const section=document.getElementById('locationBaitSection'),label=document.getElementById('baitLocationLabel'),cards=document.getElementById('baitRecommendations');
+    const place=conditionCoords?.label||document.getElementById('conditionPlace').value.trim(),surf=fishingMode==='surf';
+    section.hidden=!place;if(!place){label.textContent='';cards.innerHTML='';return;}
     label.textContent=place+' · '+(surf?'Surf / Gulf Coast':'Freshwater');
-    const species=speciesSelect.value;
+    const species=baitSpeciesCurrent?.common||'';
     const library={
       'Speckled Trout':{forage:'Shrimp, small mullet, menhaden, and other small baitfish',live:'Live shrimp under a popping cork; live or fresh finger mullet',cut:'Small pieces of fresh shrimp or cut bait when trout are feeding near bottom',artificial:'Soft-plastic shrimp and paddle tails, small suspending twitch baits, and topwater plugs'},
-      'Redfish':{forage:'Shrimp, crabs, mullet, menhaden, and other small fish',live:'Live shrimp, finger mullet, or small crab',cut:'Fresh cut mullet or crab when targeting fish near the bottom',artificial:'Paddle tails, shrimp imitations, weedless spoons, and gold spoons'},
-      'Flounder':{forage:'Small baitfish, shrimp, and other bottom-oriented prey',live:'Finger mullet or live shrimp presented near the bottom',cut:'Fresh shrimp or small strips of fish',artificial:'Paddle tails and soft-plastic baitfish bounced slowly along the bottom'},
+      'Red Drum (Redfish)':{forage:'Shrimp, crabs, mullet, menhaden, and other small fish',live:'Live shrimp, finger mullet, or small crab',cut:'Fresh cut mullet or crab when targeting fish near the bottom',artificial:'Paddle tails, shrimp imitations, weedless spoons, and gold spoons'},
+      'Southern Flounder':{forage:'Small baitfish, shrimp, and other bottom-oriented prey',live:'Finger mullet or live shrimp presented near the bottom',cut:'Fresh shrimp or small strips of fish',artificial:'Paddle tails and soft-plastic baitfish bounced slowly along the bottom'},
       'Bull Drum':{forage:'Crabs, shrimp, and larger baitfish',live:'Blue crab or large live shrimp where practical',cut:'Fresh cut mullet or other oily fish chunks',artificial:'Natural bait is generally the more dependable starting point; large soft plastics can be exploratory options'},
       'Largemouth Bass':{forage:'Shad, sunfish, crawfish, frogs, and other small prey',live:'Where legal, minnows or other natural forage',cut:'Not generally a first-choice presentation for bass',artificial:'Soft-plastic worms, creature baits, swimbaits, spinnerbaits, frogs around vegetation, and topwater lures'},
       'Smallmouth Bass':{forage:'Crawfish, minnows, insects, and small baitfish',live:'Where legal, minnows or crawfish',cut:'Not generally a first-choice presentation for bass',artificial:'Ned rigs, tubes, small swimbaits, grubs, and crawfish imitations'},
       'Crappie':{forage:'Small minnows, insects, and tiny aquatic organisms',live:'Minnows',cut:'Not generally a first-choice presentation',artificial:'Small jigs, soft-plastic grubs, and tiny swimbaits'},
-      'Catfish':{forage:'Worms, insects, crawfish, small fish, and other available food',live:'Worms, minnows, or legal live bait',cut:'Cut shad, mullet, or other oily fish; prepared stink baits can also work',artificial:'Natural bait is generally the better starting point'},
-      'Panfish':{forage:'Insects, larvae, worms, and small aquatic invertebrates',live:'Worms, crickets, and small insect larvae',cut:'Not generally a first-choice presentation',artificial:'Tiny jigs, micro plastics, and small spinners'}
+      'Channel Catfish':{forage:'Worms, insects, crawfish, small fish, and other available food',live:'Worms, minnows, or legal live bait',cut:'Cut shad or other oily fish; prepared baits can also work',artificial:'Natural bait is generally the better starting point'}
     };
-    const item=library[species]||library['Speckled Trout'];
-    const rows=[['Natural forage',item.forage],['Live / natural bait',item.live],['Cut bait',item.cut],['Artificial lures',item.artificial]];
-    cards.innerHTML='';
+    const item=library[species];
+    const rows=item?[['Natural forage',item.forage],['Live / natural bait',item.live],['Cut bait',item.cut],['Artificial lures',item.artificial]]:[['Natural forage','Species-specific forage information is not yet in the ModusCast recommendation library.'],['Bait and lures','Recommendations for this species are not yet verified. Do not treat generic suggestions as species-specific advice.']];
+    cards.replaceChildren();
     rows.forEach(([title,body])=>{const el=document.createElement('article');el.className='stat';const strong=document.createElement('strong');strong.textContent=title;const span=document.createElement('span');span.textContent=body;el.append(strong,span);cards.append(el);});
   }
-  document.getElementById('baitSpecies').addEventListener('change',renderBaitHelp);
+  baitSpeciesSearchRun();
   // Fishing Conditions: GPS/manual place, Open-Meteo weather + marine, NOAA tide predictions.
   // Shared responsive GPS lookup: use a recent/coarse fix quickly, then refine when needed.
   function getFishingPosition(onStatus=()=>{}){
