@@ -1536,13 +1536,15 @@ data-search="castpoint lure selection field guide lures artificial bait lure cho
     renderBaitHelp();
   }
   async function baitSpeciesRemoteSearch(query,requestId){
-    const endpoints=[47178,47367,49102,47180].map(taxonId=>'https://api.inaturalist.org/v1/taxa/autocomplete?q='+encodeURIComponent(query)+'&rank=species&taxon_id='+taxonId+'&per_page=12&locale=en&all_names=true');
+    const endpoints=['https://api.inaturalist.org/v1/taxa/autocomplete?q='+encodeURIComponent(query)+'&rank=species&taxon_id=47178&per_page=20&locale=en&all_names=true','https://api.inaturalist.org/v1/taxa/autocomplete?q='+encodeURIComponent(query)+'&rank=species&per_page=30&locale=en&all_names=true'];
     const responses=await Promise.allSettled(endpoints.map(url=>fetch(url,{headers:{Accept:'application/json'}}).then(response=>{if(!response.ok)throw new Error('Species service unavailable');return response.json();})));
     if(requestId!==baitSpeciesRequest)return;
     const found=new Map();
     responses.forEach(result=>{if(result.status!=='fulfilled')return;(result.value||[]).forEach(taxon=>{
       if(!taxon||taxon.rank!=='species')return;
       const common=taxon.preferred_common_name||taxon.name;
+      const fishLike=taxon.iconic_taxon_name==='Actinopterygii'||/(shark|ray|skate|chimaera|hagfish|lamprey|lungfish)/i.test(common+' '+taxon.name);
+      if(!fishLike)return;
       const item={id:'inat-'+taxon.id,inatId:taxon.id,common,scientific:taxon.name,water:null,group:'other',source:'iNaturalist'};
       found.set(String(taxon.id),item);
     });});
