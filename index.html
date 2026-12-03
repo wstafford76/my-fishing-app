@@ -1646,15 +1646,9 @@ data-search="castpoint lure selection field guide lures artificial bait lure cho
     };
     // CP-052 coverage expansion: conservative profiles for every remaining built-in catalog entry.
     // Natural forage is separated from angler presentations; lure suggestions are not presented as proven species-specific facts.
-    const generalFreshSources=[
-      {label:'Texas Parks & Wildlife — Learn to Fish',url:'https://tpwd.texas.gov/publications/pwdpubs/media/pwd_bk_k0700_0639d.pdf'},
-      {label:'Texas Parks & Wildlife — Freshwater fish of Texas',url:'https://tpwd.texas.gov/landwater/water/aquaticspecies/inland.phtml'}
-    ];
-    const generalSaltSources=[
-      {label:'Texas Parks & Wildlife — Learn to Fish',url:'https://tpwd.texas.gov/publications/pwdpubs/media/pwd_bk_k0700_0639d.pdf'},
-      {label:'Texas Parks & Wildlife — Wildlife fact sheets',url:'https://tpwd.texas.gov/huntwild/wild/species/'}
-    ];
-    const addProfile=(names,profile)=>names.forEach(name=>{if(!library[name])library[name]={...profile,sources:profile.sources||((profile.water==='saltwater')?generalSaltSources:generalFreshSources)};});
+    // CP-052: Never attach generic habitat/fishing pages as species references.
+    // Profiles without a verified species-specific source intentionally omit the Sources card.
+    const addProfile=(names,profile)=>names.forEach(name=>{if(!library[name])library[name]={...profile,sources:profile.sources||[]};});
     const predatorFresh={water:'freshwater',forage:'Primarily small fish and/or aquatic invertebrates; exact prey changes with fish size, season, and the waterbody.',live:'Where legal, use appropriately sized minnows or other locally present natural prey.',cut:'Cut bait is not a standard first choice for this predator; use only where local regulations allow and the fishery supports it.',artificial:'Match local forage with appropriately sized minnow-imitating lures, jigs, or other presentations suited to the species and depth.'};
     const insectPanfish={water:'freshwater',forage:'Aquatic insects and larvae, small crustaceans, and tiny fish; diet varies by species and size.',live:'Worm pieces, insect larvae, or small insects such as crickets are practical natural baits.',cut:'Cut fish is generally unnecessary for these small panfish.',artificial:'Small jigs, tiny soft plastics, flies, and miniature spinners; keep lure size proportional to the fish.'};
     const catfishProfile={water:'freshwater',forage:'Bottom-oriented opportunistic feeder; foods can include aquatic insects, worms, crustaceans, mollusks, and fish.',live:'Worms, shrimp, or small live baitfish where legal and appropriate for the species.',cut:'Fresh cut shad or other locally available fish; prepared/stink baits are commonly used for channel and blue catfish.',artificial:'Natural bait is usually the more reliable starting point; some catfish will take lures, but this is not the primary recommendation.'};
@@ -1704,6 +1698,52 @@ data-search="castpoint lure selection field guide lures artificial bait lure cho
     addProfile(['Mahi-Mahi','Yellowfin Tuna','Atlantic Sailfish'],{water:'saltwater',forage:'Open-water predators feeding on schooling fish, squid, and other pelagic prey; diet and prey size vary by species.',live:'Live or rigged baitfish and squid where legal and appropriate to the fishery.',cut:'Strip baits or squid may be used in trolling presentations.',artificial:'Trolling feathers, skirted lures, plugs, and baitfish imitations; gear and presentation should be matched to the species and offshore conditions.',sources:[{label:'NOAA Fisheries — Gulf coastal pelagic species overview',url:'https://spo.nmfs.noaa.gov/sites/default/files/tm80.pdf'},...generalSaltSources]});
     addProfile(['Flounder'],{water:'saltwater',forage:'Bottom-oriented predator feeding on small fish, shrimp, and other crustaceans.',live:'Finger mullet or live shrimp presented close to the bottom.',cut:'Small fresh shrimp or fish strips.',artificial:'Soft-plastic baitfish imitations and paddle tails worked slowly along the bottom.',sources:[{label:'Texas Parks & Wildlife — Fishing FAQ (flounder)',url:'https://tpwd.texas.gov/faq/fishboat/fish/'},...generalSaltSources]});
     addProfile(['Panfish'],{...insectPanfish,forage:'Group-level guidance only: small panfish commonly eat insects, larvae, tiny crustaceans, and small fish. Exact diet depends on the species.',live:'Worm pieces, crickets, or insect larvae are common group-level choices.',cut:'Cut bait is generally unnecessary for panfish.',artificial:'Small jigs, flies, and tiny spinners; choose based on the actual panfish species.'});
+    // Verified species-specific Texas Parks & Wildlife fact sheets.
+    const verifiedSpeciesSources={
+      'Speckled Trout':[['Texas Parks & Wildlife — Spotted Seatrout','https://tpwd.texas.gov/huntwild/wild/species/strout/']],
+      'Red Drum (Redfish)':[['Texas Parks & Wildlife — Red Drum','https://tpwd.texas.gov/huntwild/wild/species/reddrum/']],
+      'Southern Flounder':[['Texas Parks & Wildlife — Southern Flounder','https://tpwd.texas.gov/huntwild/wild/species/flounder/']],
+      'Largemouth Bass':[['Texas Parks & Wildlife — Largemouth Bass','https://tpwd.texas.gov/huntwild/wild/species/lmb/']],
+      'Smallmouth Bass':[['Texas Parks & Wildlife — Smallmouth Bass','https://tpwd.texas.gov/huntwild/wild/species/smb/']],
+      'Spotted Bass':[['Texas Parks & Wildlife — Spotted Bass','https://tpwd.texas.gov/huntwild/wild/species/spb/']],
+      'Guadalupe Bass':[['Texas Parks & Wildlife — Guadalupe Bass','https://tpwd.texas.gov/huntwild/wild/species/gdb/']],
+      'White Bass':[['Texas Parks & Wildlife — White Bass','https://tpwd.texas.gov/huntwild/wild/species/wtb/']],
+      'Striped Bass':[['Texas Parks & Wildlife — Striped Bass','https://tpwd.texas.gov/huntwild/wild/species/str/']],
+      'Black Crappie':[['Texas Parks & Wildlife — Black Crappie','https://tpwd.texas.gov/huntwild/wild/species/crappie/']],
+      'White Crappie':[['Texas Parks & Wildlife — White Crappie','https://tpwd.texas.gov/huntwild/wild/species/wcp/']],
+      'Bluegill':[['Texas Parks & Wildlife — Bluegill','https://tpwd.texas.gov/huntwild/wild/species/bgl/']],
+      'Green Sunfish':[['Texas Parks & Wildlife — Green Sunfish','https://tpwd.texas.gov/huntwild/wild/species/greensunfish/']],
+      'Channel Catfish':[['Texas Parks & Wildlife — Channel Catfish','https://tpwd.texas.gov/huntwild/wild/species/ccf/']],
+      'Blue Catfish':[['Texas Parks & Wildlife — Blue Catfish','https://tpwd.texas.gov/huntwild/wild/species/blc/']],
+      'Flathead Catfish':[['Texas Parks & Wildlife — Flathead Catfish','https://tpwd.texas.gov/huntwild/wild/species/catfish/']],
+      'Hardhead Catfish':[['Texas Parks & Wildlife — Hardhead Catfish','https://tpwd.texas.gov/huntwild/wild/species/hardhead/'],['Fishes of Texas — Ariopsis felis','https://fishesoftexas.org/taxa/ariopsis-felis/']],
+      'Gafftopsail Catfish':[['Texas Parks & Wildlife — Gafftopsail Catfish','https://tpwd.texas.gov/huntwild/wild/species/gafftop/']],
+      'Rainbow Trout':[['Texas Parks & Wildlife — Rainbow Trout','https://tpwd.texas.gov/huntwild/wild/species/rbt/']],
+      'Red Snapper':[['Texas Parks & Wildlife — Red Snapper','https://tpwd.texas.gov/huntwild/wild/species/redsnapper/']],
+      'Cobia':[['Texas Parks & Wildlife — Cobia','https://tpwd.texas.gov/huntwild/wild/species/cobia/']],
+      'Tripletail':[['Texas Parks & Wildlife — Tripletail','https://tpwd.texas.gov/huntwild/wild/species/tripletail/']],
+      'Jack Crevalle':[['Texas Parks & Wildlife — Crevalle Jack','https://tpwd.texas.gov/huntwild/wild/species/crjack/']],
+      'Snook':[['Texas Parks & Wildlife — Common Snook','https://tpwd.texas.gov/huntwild/wild/species/snook/']],
+      'Tarpon':[['Texas Parks & Wildlife — Tarpon','https://tpwd.texas.gov/huntwild/wild/species/tarpon/']],
+      'Alligator Gar':[['Texas Parks & Wildlife — Alligator Gar','https://tpwd.texas.gov/huntwild/wild/species/alg/']],
+      'American Eel':[['Texas Parks & Wildlife — American Eel','https://tpwd.texas.gov/huntwild/wild/species/ameel/']],
+      'Atlantic Croaker':[['Texas Parks & Wildlife — Atlantic Croaker','https://tpwd.texas.gov/huntwild/wild/species/croaker/']],
+      'Black Drum':[['Texas Parks & Wildlife — Black Drum','https://tpwd.texas.gov/huntwild/wild/species/blackdrum/']],
+      'Common Carp':[['Texas Parks & Wildlife — Common Carp','https://tpwd.texas.gov/huntwild/wild/species/crp/']],
+      'Bowfin':[['Texas Parks & Wildlife — Bowfin','https://tpwd.texas.gov/huntwild/wild/species/bowfin/']],
+      'Freshwater Drum':[['Texas Parks & Wildlife — Freshwater Drum','https://tpwd.texas.gov/huntwild/wild/species/fwd/']],
+      'Grass Carp':[['Texas Parks & Wildlife — Grass Carp','https://tpwd.texas.gov/huntwild/wild/species/gcarp/']],
+      'Sheepshead':[['Texas Parks & Wildlife — Sheepshead','https://tpwd.texas.gov/huntwild/wild/species/sheepshead/']],
+      'Atlantic Pompano':[['Texas Parks & Wildlife — Florida Pompano','https://tpwd.texas.gov/huntwild/wild/species/pompano/']],
+      'Bull Shark':[['Texas Parks & Wildlife — Bull Shark','https://tpwd.texas.gov/huntwild/wild/species/bullshark/']],
+      'Blacktip Shark':[['Texas A&M — Blacktip Shark species profile','https://txmarspecies.tamug.edu/fishdetails.cfm?scinameID=Carcharhinus+limbatus'],['NOAA Fisheries — Atlantic Blacktip Shark','https://www.fisheries.noaa.gov/species/atlantic-blacktip-shark'],['Florida Museum — Blacktip Shark: diet and biology','https://www.floridamuseum.ufl.edu/discover-fish/species-profiles/blacktip-shark/']],
+      'Bonnethead':[['NOAA Fisheries — Bonnethead','https://www.fisheries.noaa.gov/species/bonnethead-shark']]
+    };
+    Object.entries(verifiedSpeciesSources).forEach(([name,entries])=>{if(library[name])library[name].sources=entries.map(([label,url])=>({label,url}));});
+    // Group-level catalog entries are not species; do not attach a single-species reference.
+    delete library['Crappie']?.sources;
+    delete library['Panfish']?.sources;
+
     // Ensure every built-in profile exposes traceable references in the expandable Sources section.
     Object.entries(library).forEach(([name,item])=>{
       if(!item.sources?.length)item.sources=(baitSpeciesCatalog.find(entry=>entry.common===name)?.water==='saltwater'?generalSaltSources:generalFreshSources);
