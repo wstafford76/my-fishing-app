@@ -1759,9 +1759,13 @@ data-search="castpoint lure selection field guide lures artificial bait lure cho
     if(source==='photon'&&((k==='place'&&/^(city|town|village|hamlet|suburb|neighbourhood|quarter|locality|island)$/.test(v))||(k==='natural'&&/^(beach|bay|water|strait|reef|wetland|spring|waterfall)$/.test(v))||(k==='waterway'&&/^(river|stream|canal|riverbank)$/.test(v))||(k==='leisure'&&/^(marina|fishing|slipway)$/.test(v))||(k==='man_made'&&/^(pier|jetty|breakwater|slipway)$/.test(v))))return true;
     return false;
   }
-  function fishingSearchFeatureCategory(source,key,value){
-    const k=String(key||'').toLowerCase(),v=String(value||'').toLowerCase();
-    if(/^(natural|water|waterway)$/.test(k)&&/^(water|lake|pond|reservoir|lagoon|river|stream|creek|canal|beach|bay|strait|reef|wetland|waterfall|spring|sea|ocean|inlet|coastline)$/.test(v))return 'water';
+  function fishingSearchFeatureCategory(source,key,value,extraTags){
+    const k=String(key||'').toLowerCase(),v=String(value||'').toLowerCase(),tags=extraTags||{};
+    const waterTypes=new Set(['water','lake','pond','reservoir','lagoon','river','stream','creek','canal','beach','bay','strait','reef','wetland','waterfall','spring','sea','ocean','inlet','coastline']);
+    const accessTypes=new Set(['marina','fishing','slipway','pier','jetty','breakwater','boat_ramp']);
+    if(waterTypes.has(String(tags.water||'').toLowerCase())||waterTypes.has(String(tags.natural||'').toLowerCase())||waterTypes.has(String(tags.waterway||'').toLowerCase()))return 'water';
+    if(accessTypes.has(String(tags.leisure||'').toLowerCase())||accessTypes.has(String(tags.man_made||'').toLowerCase())||accessTypes.has(String(tags.sport||'').toLowerCase()))return 'access';
+    if((/^(natural|water|waterway)$/.test(k)&&waterTypes.has(v))||(k==='water'&&waterTypes.has(v)))return 'water';
     if(k==='leisure'&&/^(marina|fishing|slipway)$/.test(v))return 'access';
     if(k==='man_made'&&/^(pier|jetty|breakwater|slipway)$/.test(v))return 'access';
     if(k==='sport'&&v==='fishing')return 'access';
@@ -1771,7 +1775,7 @@ data-search="castpoint lure selection field guide lures artificial bait lure cho
     return 'unknown';
   }
   function scoreFishingSearchCandidate(place,query){
-    const category=fishingSearchFeatureCategory(place.source,place.featureKey,place.featureValue);
+    const category=fishingSearchFeatureCategory(place.source,place.featureKey,place.featureValue,place.extraTags);
     const queryNorm=normalizeFishingPlaceName(query),nameNorm=normalizeFishingPlaceName(place.name);
     const featureWords=new Set(['lake','lakes','pond','ponds','reservoir','river','rivers','creek','creeks','stream','streams','beach','beaches','bay','bays','ocean','sea','inlet','pass','pier','piers','jetty','jetties','marina','water','fishing']);
     const tokens=queryNorm.split(' ').filter(t=>t.length>2);
@@ -2159,14 +2163,14 @@ data-search="castpoint lure selection field guide lures artificial bait lure cho
       const requestedState=stateNames.find(name=>normalized.includes(name))||null;
       const requests=[
         fetch('https://geocoding-api.open-meteo.com/v1/search?name='+encodeURIComponent(q)+'&count=10&countryCode=US&language=en&format=json').then(async r=>{if(!r.ok)throw Error('Place search unavailable');return r.json();}),
-        fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=10&addressdetails=1&countrycodes=us&q='+encodeURIComponent(q+', USA'),{headers:{'Accept':'application/json'}}).then(async r=>{if(!r.ok)throw Error('Landmark search unavailable');return r.json();}),
-        fetch('https://photon.komoot.io/api/?q='+encodeURIComponent(q)+'&lat=30.0799&lon=-95.4172&limit=15&lang=en').then(async r=>{if(!r.ok)throw Error('Map landmark search unavailable');return r.json();})
+        fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=40&addressdetails=1&namedetails=1&extratags=1&countrycodes=us&q='+encodeURIComponent(q+', USA'),{headers:{'Accept':'application/json'}}).then(async r=>{if(!r.ok)throw Error('Landmark search unavailable');return r.json();}),
+        fetch('https://photon.komoot.io/api/?q='+encodeURIComponent(q)+'&limit=40&lang=en').then(async r=>{if(!r.ok)throw Error('Map landmark search unavailable');return r.json();})
       ];
       const [geoResult,landmarkResult,photonResult]=await Promise.allSettled(requests);
       const candidates=[];
       if(geoResult.status==='fulfilled')for(const p of (geoResult.value.results||[]))candidates.push({lat:Number(p.latitude),lon:Number(p.longitude),name:p.name||q,city:p.name||'',state:p.admin1||'',country:p.country||'United States',type:p.feature||p.type||'Place',source:'open-meteo',featureKey:'place',featureValue:p.feature||p.type||'place'});
-      if(landmarkResult.status==='fulfilled')for(const p of (landmarkResult.value||[])){const x=p.address||{};candidates.push({lat:Number(p.lat),lon:Number(p.lon),name:p.name||p.display_name.split(',')[0]||q,city:x.city||x.town||x.village||x.county||'',state:x.state||x.state_district||'',country:'United States',type:p.type||p.class||'Landmark',source:'nominatim',featureKey:p.class||'',featureValue:p.type||''});}
-      if(photonResult.status==='fulfilled')for(const f of (photonResult.value.features||[])){const p=f.properties||{},coords=f.geometry?.coordinates||[];if(!isUnitedStatesPhotonPlace(p))continue;candidates.push({lat:Number(coords[1]),lon:Number(coords[0]),name:p.name||q,city:p.city||p.town||p.village||p.county||'',state:p.state||'',country:p.country||'United States',type:p.osm_value||p.type||'Mapped feature',source:'photon',featureKey:p.osm_key||p.type||'',featureValue:p.osm_value||''});}
+      if(landmarkResult.status==='fulfilled')for(const p of (landmarkResult.value||[])){const x=p.address||{};candidates.push({lat:Number(p.lat),lon:Number(p.lon),name:p.name||p.display_name.split(',')[0]||q,city:x.city||x.town||x.village||x.county||'',state:x.state||x.state_district||'',country:'United States',type:p.type||p.class||'Landmark',source:'nominatim',featureKey:p.class||'',featureValue:p.type||'',extraTags:p.extratags||{}});}
+      if(photonResult.status==='fulfilled')for(const f of (photonResult.value.features||[])){const p=f.properties||{},coords=f.geometry?.coordinates||[];if(!isUnitedStatesPhotonPlace(p))continue;candidates.push({lat:Number(coords[1]),lon:Number(coords[0]),name:p.name||q,city:p.city||p.town||p.village||p.county||'',state:p.state||'',country:p.country||'United States',type:p.osm_value||p.type||'Mapped feature',source:'photon',featureKey:p.osm_key||p.type||'',featureValue:p.osm_value||'',extraTags:p});}
       const miles=(a,b)=>{const rad=v=>v*Math.PI/180,dLat=rad(b.lat-a.lat),dLon=rad(b.lon-a.lon),h=Math.sin(dLat/2)**2+Math.cos(rad(a.lat))*Math.cos(rad(b.lat))*Math.sin(dLon/2)**2;return 3958.8*2*Math.atan2(Math.sqrt(h),Math.sqrt(1-h));};
       const stopWords=new Set(['the','a','an','near','in','at','on','by','of','and','recreation','area','fishing','location']);
       const featureWords=new Set(['lake','lakes','pond','ponds','reservoir','river','rivers','creek','creeks','stream','streams','beach','beaches','bay','bays','ocean','sea','inlet','pass','pier','piers','jetty','jetties','marina','water','fishing']);
