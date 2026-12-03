@@ -1651,10 +1651,10 @@ data-search="castpoint lure selection field guide lures artificial bait lure cho
     const merged=[...local,...remoteItems].filter((item,index,array)=>array.findIndex(other=>baitSpeciesNormalize(other.scientific)===baitSpeciesNormalize(item.scientific))===index);
     if(baitSpeciesWater!=='all'){
       const filtered=merged.filter(item=>item.water===baitSpeciesWater||!item.water);
-      baitSpeciesRenderResults(filtered);
+      baitSpeciesRenderResults(filtered,query);
       baitSpeciesStatus.textContent=found.size?'Search includes iNaturalist fish taxonomy. Online records without a verified water classification remain visible.':'Showing built-in matches; online species search is unavailable right now.';
     }else{
-      baitSpeciesRenderResults(merged);
+      baitSpeciesRenderResults(merged,query);
       baitSpeciesStatus.textContent=found.size?found.size+' additional taxonomy matches from iNaturalist, plus ModusCast starter species.':'Showing built-in matches. Online species search is unavailable right now.';
     }
   }
@@ -1675,7 +1675,7 @@ data-search="castpoint lure selection field guide lures artificial bait lure cho
     baitSpeciesStatus.textContent='Searching the wider fish taxonomy…';
     if(baitSpeciesSearchTimer)clearTimeout(baitSpeciesSearchTimer);
     baitSpeciesSearchTimer=setTimeout(()=>baitSpeciesRemoteSearch(query,requestId).catch(()=>{
-      if(requestId===baitSpeciesRequest){baitSpeciesRenderResults(grouped);baitSpeciesStatus.textContent='Online species search could not be reached. Showing built-in matches.';}
+      if(requestId===baitSpeciesRequest){baitSpeciesRenderResults(grouped,query);baitSpeciesStatus.textContent='Online species search could not be reached. Showing built-in matches.';}
     }),350);
   }
   baitSpeciesSearch.addEventListener('input',baitSpeciesSearchRun);
