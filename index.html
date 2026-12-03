@@ -269,6 +269,11 @@ dialog h2{margin:0 0 12px;color:var(--navy)}
 @media(max-width:560px){#fishingMap{height:330px}}
 /* CP-052 searchable species finder */
 .species-filter-row{display:flex;gap:7px;flex-wrap:wrap;margin:5px 0 12px}
+.species-search-wrap{position:relative;width:100%;margin:6px 0 10px}
+.species-search-wrap input{width:100%;padding:12px 48px 12px 12px;border:1px solid var(--line);border-radius:10px;font:inherit;background:#fff}
+.species-search-clear{position:absolute;right:7px;top:50%;transform:translateY(-50%);width:34px;height:34px;display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:50%;background:#e8edf1;color:#263b4c;font:700 25px/1 system-ui;cursor:pointer}
+.species-search-clear[hidden]{display:none!important}
+.species-search-clear:focus-visible{outline:3px solid #d7a83d;outline-offset:2px}
 .species-filter{border:1px solid var(--line);background:#fff;color:var(--navy);border-radius:999px;padding:7px 11px;font:inherit;font-size:.8rem;font-weight:700;cursor:pointer}
 .species-filter.active{background:var(--navy);border-color:var(--navy);color:#fff}
 .species-results{display:grid;gap:7px;margin:8px 0 12px;max-height:260px;overflow:auto}
@@ -972,7 +977,10 @@ data-search="castpoint lure selection field guide lures artificial bait lure cho
     <p class="small-note">Choose your target species. Recommendations start with its natural forage, then account for freshwater or Gulf Coast fishing style.</p>
     <p id="baitLocationLabel" class="catch-meta"></p>
     <label for="baitSpeciesSearch" class="small-note">Find a target species</label>
-    <input id="baitSpeciesSearch" type="search" autocomplete="off" placeholder="Search common or scientific name…" aria-label="Search fish species" style="width:100%;margin:6px 0 10px">
+    <div class="species-search-wrap">
+      <input id="baitSpeciesSearch" type="search" autocomplete="off" placeholder="Search common or scientific name…" aria-label="Search fish species">
+      <button id="baitSpeciesClear" class="species-search-clear" type="button" aria-label="Clear target species search" title="Clear search" hidden>×</button>
+    </div>
     <div class="species-filter-row" role="group" aria-label="Fishing environment">
       <button type="button" class="species-filter active" data-water="all">All waters</button>
       <button type="button" class="species-filter" data-water="freshwater">Freshwater</button>
@@ -1507,6 +1515,7 @@ data-search="castpoint lure selection field guide lures artificial bait lure cho
 
   // CP-052: searchable fish catalog with iNaturalist taxonomy search.
   const baitSpeciesSearch=document.getElementById('baitSpeciesSearch');
+  const baitSpeciesClear=document.getElementById('baitSpeciesClear');
   const baitSpeciesResults=document.getElementById('baitSpeciesResults');
   const baitSpeciesStatus=document.getElementById('baitSpeciesStatus');
   const baitSpeciesSelected=document.getElementById('baitSpeciesSelected');
@@ -1569,6 +1578,7 @@ data-search="castpoint lure selection field guide lures artificial bait lure cho
   }
   function baitSpeciesSearchRun(){
     const query=baitSpeciesSearch.value.trim(),requestId=++baitSpeciesRequest;
+    baitSpeciesClear.hidden=!query;
     const local=baitSpeciesCatalog.filter(item=>baitSpeciesMatches(item,query));
     const group=baitSpeciesGroup.value;
     const grouped=local.filter(item=>(baitSpeciesWater==='all'||item.water===baitSpeciesWater)&&(group==='all'||item.group===group));
@@ -1586,6 +1596,16 @@ data-search="castpoint lure selection field guide lures artificial bait lure cho
     }),350);
   }
   baitSpeciesSearch.addEventListener('input',baitSpeciesSearchRun);
+  baitSpeciesClear.addEventListener('click',()=>{
+    baitSpeciesSearch.value='';
+    baitSpeciesCurrent=null;
+    baitSpeciesSelected.hidden=true;
+    baitSpeciesSelected.replaceChildren();
+    document.getElementById('baitRecommendations').replaceChildren();
+    if(baitSpeciesSearchTimer){clearTimeout(baitSpeciesSearchTimer);baitSpeciesSearchTimer=null;}
+    baitSpeciesSearchRun();
+    baitSpeciesSearch.focus();
+  });
   baitSpeciesGroup.addEventListener('change',baitSpeciesSearchRun);
   document.querySelectorAll('.species-filter').forEach(button=>button.addEventListener('click',()=>{
     baitSpeciesWater=button.dataset.water;document.querySelectorAll('.species-filter').forEach(item=>item.classList.toggle('active',item===button));baitSpeciesSearchRun();
