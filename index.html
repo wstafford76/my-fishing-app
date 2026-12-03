@@ -1747,8 +1747,11 @@ data-search="castpoint lure selection field guide lures artificial bait lure cho
     if(has(['lake','pond','reservoir','creek','river','stream','bayou','freshwater','fresh water','fishing pond','canal']))return 'freshwater';
     return null;
   }
-  function isFishingRelevantSearchFeature(source,key,value){
+  function isFishingRelevantSearchFeature(source,key,value,extraTags){
     const k=String(key||'').toLowerCase(),v=String(value||'').toLowerCase(),type=(k+' '+v).trim();
+    // Provider tags can identify water features even when the primary class/type is generic.
+    const verifiedCategory=fishingSearchFeatureCategory(source,k,v,extraTags);
+    if(verifiedCategory==='water'||verifiedCategory==='access')return true;
     // Reject roads, transport, utility and unrelated infrastructure even when names resemble a waterbody.
     if(/^(highway|aeroway|railway|building|office|shop|amenity|craft|emergency|healthcare)$/.test(k))return false;
     if(/^(motorway|trunk|primary|secondary|tertiary|unclassified|residential|service|living_street|pedestrian|footway|cycleway|track|road|street|lane|drive|path|bus_stop|platform|airport|aerodrome|airfield|dam|power_station|industrial|commercial|retail|hotel|restaurant|fire_station|school|hospital|parking|train_station)$/.test(v))return false;
@@ -2178,7 +2181,7 @@ data-search="castpoint lure selection field guide lures artificial bait lure cho
       const unique=[];
       for(const p of candidates){
         if(!Number.isFinite(p.lat)||!Number.isFinite(p.lon))continue;
-        if(!isFishingRelevantSearchFeature(p.source,p.featureKey,p.featureValue))continue;
+        if(!isFishingRelevantSearchFeature(p.source,p.featureKey,p.featureValue,p.extraTags))continue;
         const quality=scoreFishingSearchCandidate(p,q);
         if(!quality.accepted)continue;
         p.qualityScore=quality.score;p.confidence=quality.confidence;p.category=quality.category;
@@ -2942,7 +2945,7 @@ data-search="castpoint lure selection field guide lures artificial bait lure cho
         return (data.results || []).map(place => {
           const candidate={source:'open-meteo',featureKey:'place',featureValue:place.feature||place.type||'place',name:place.name,city:place.name,state:place.admin1||'',country:place.country||'United States'};
           const quality=scoreFishingSearchCandidate(candidate,query);
-          if(!isFishingRelevantSearchFeature('open-meteo','place',candidate.featureValue)||!quality.accepted)return null;
+          if(!isFishingRelevantSearchFeature('open-meteo','place',candidate.featureValue,place)||!quality.accepted)return null;
           return {value:formatFishingPlaceName(place.name,'',place.admin1,place.country),lat:Number(place.latitude),lon:Number(place.longitude),kind:candidate.featureValue,qualityScore:quality.score};
         }).filter(Boolean);
       }),
@@ -2952,7 +2955,7 @@ data-search="castpoint lure selection field guide lures artificial bait lure cho
         return (data.features || []).filter(feature=>{
           const p=feature.properties||{};
           const candidate={source:'photon',featureKey:p.osm_key||p.type||'',featureValue:p.osm_value||'',name:p.name||query,city:p.city||p.town||p.village||p.county||'',state:p.state||'',country:p.country||'United States'};
-          return isUnitedStatesPhotonPlace(p)&&isFishingRelevantSearchFeature('photon',candidate.featureKey,candidate.featureValue)&&scoreFishingSearchCandidate(candidate,query).accepted;
+          return isUnitedStatesPhotonPlace(p)&&isFishingRelevantSearchFeature('photon',candidate.featureKey,candidate.featureValue,p)&&scoreFishingSearchCandidate(candidate,query).accepted;
         }).map(feature => {
           const p=feature.properties||{},coords=feature.geometry?.coordinates||[];
           return {
