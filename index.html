@@ -1633,7 +1633,7 @@ data-search="castpoint lure selection field guide lures artificial bait lure cho
       found.set(String(taxon.id),item);
     });});
     const local=baitSpeciesCatalog.filter(item=>baitSpeciesMatches(item,query)&&(baitSpeciesMode==='reference'?baitSpeciesIsReference(item):!baitSpeciesIsReference(item)));
-    const remoteItems=baitSpeciesMode==='reference'?Array.from(found.values()):[];
+    const remoteItems=baitSpeciesMode==='reference'&&baitSpeciesGroup.value==='all'?Array.from(found.values()):[];
     const merged=[...local,...remoteItems].filter((item,index,array)=>array.findIndex(other=>baitSpeciesNormalize(other.scientific)===baitSpeciesNormalize(item.scientific))===index);
     if(baitSpeciesWater!=='all'){
       const filtered=merged.filter(item=>item.water===baitSpeciesWater||!item.water);
@@ -1880,7 +1880,7 @@ data-search="castpoint lure selection field guide lures artificial bait lure cho
 
     // Profiles without a verified species-specific reference intentionally have no Sources card.
     const item=library[species];
-    const rows=item?(referenceView?[['Natural diet',item.forage||'Species-specific diet information is not yet available.']]:[['Natural forage',item.forage],['Live / natural bait',item.live],['Cut bait',item.cut],['Artificial lures',item.artificial]]):[['Natural forage','Species-specific forage information is not yet in the ModusCast recommendation library.'],['Bait and lures','Recommendations for this species are not yet verified. Do not treat generic suggestions as species-specific advice.']];
+    const rows=referenceView? [['Natural diet',item?.forage||'This online species record is for identification only; verified diet details have not yet been added to ModusCast.']]:item?[['Natural forage',item.forage],['Live / natural bait',item.live],['Cut bait',item.cut],['Artificial lures',item.artificial]]:[['Natural forage','Species-specific forage information is not yet in the ModusCast recommendation library.'],['Bait and lures','Recommendations for this species are not yet verified. Do not treat generic suggestions as species-specific advice.']];
     cards.replaceChildren();
     rows.forEach(([title,body])=>{const el=document.createElement('article');el.className='stat';const strong=document.createElement('strong');strong.textContent=title;const span=document.createElement('span');span.textContent=body;el.append(strong,span);cards.append(el);});
     if(item?.warning){
