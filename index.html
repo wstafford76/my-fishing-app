@@ -1735,11 +1735,18 @@ data-search="castpoint lure selection field guide lures artificial bait lure cho
       'Grass Carp':[['Texas Parks & Wildlife — Grass Carp','https://tpwd.texas.gov/huntwild/wild/species/gcarp/']],
       'Sheepshead':[['Texas Parks & Wildlife — Sheepshead','https://tpwd.texas.gov/huntwild/wild/species/sheepshead/']],
       'Atlantic Pompano':[['Texas Parks & Wildlife — Florida Pompano','https://tpwd.texas.gov/huntwild/wild/species/pompano/']],
-      'Bull Shark':[['Texas Parks & Wildlife — Bull Shark','https://tpwd.texas.gov/huntwild/wild/species/bullshark/']],
       'Blacktip Shark':[['Texas A&M — Blacktip Shark species profile','https://txmarspecies.tamug.edu/fishdetails.cfm?scinameID=Carcharhinus+limbatus'],['NOAA Fisheries — Atlantic Blacktip Shark','https://www.fisheries.noaa.gov/species/atlantic-blacktip-shark'],['Florida Museum — Blacktip Shark: diet and biology','https://www.floridamuseum.ufl.edu/discover-fish/species-profiles/blacktip-shark/']],
       'Bonnethead':[['NOAA Fisheries — Bonnethead','https://www.fisheries.noaa.gov/species/bonnethead-shark']]
     };
-    Object.entries(verifiedSpeciesSources).forEach(([name,entries])=>{if(library[name])library[name].sources=entries.map(([label,url])=>({label,url}));});
+
+    verifiedSpeciesSources['Bull Shark']=[['NOAA Fisheries — Bull Shark identification and biology','https://www.fisheries.noaa.gov/new-england-mid-atlantic/atlantic-highly-migratory-species/shark-identification-cooperative-shark']];
+    verifiedSpeciesSources['Spanish Mackerel']=[['NOAA Fisheries — Spanish and King Mackerel','https://www.fisheries.noaa.gov/southeast/rules-regulations/making-sense-mackerel']];
+    verifiedSpeciesSources['King Mackerel']=[['Florida Museum — King Mackerel species profile','https://www.floridamuseum.ufl.edu/discover-fish/species-profiles/king-mackerel/'],['NOAA Fisheries — King Mackerel','https://www.fisheries.noaa.gov/species/king-mackerel']];
+    verifiedSpeciesSources['Mahi-Mahi']=[['NOAA Fisheries — Atlantic Mahi Mahi','https://www.fisheries.noaa.gov/species/atlantic-mahi-mahi']];
+    verifiedSpeciesSources['Yellowfin Tuna']=[['NOAA Fisheries — Atlantic Yellowfin Tuna','https://www.fisheries.noaa.gov/species/atlantic-yellowfin-tuna']];
+    verifiedSpeciesSources['Bull Drum']=[['Texas Parks & Wildlife — Red Drum','https://tpwd.texas.gov/huntwild/wild/species/reddrum/']];
+    Object.entries(library).forEach(([name,item])=>{item.sources=(verifiedSpeciesSources[name]||[]).map(([label,url])=>({label,url}));});
+
     // Group-level catalog entries are not species; do not attach a single-species reference.
     delete library['Crappie']?.sources;
     delete library['Panfish']?.sources;
