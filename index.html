@@ -267,6 +267,11 @@ dialog h2{margin:0 0 12px;color:var(--navy)}
 #fishingMap{height:360px;width:100%;border:1px solid var(--line);border-radius:12px;z-index:1;background:#dbe4e9}
 .map-help{font-size:.84rem;color:var(--muted);margin:6px 0}
 @media(max-width:560px){#fishingMap{height:330px}}
+/* CP-052 target-fish and species-reference modes */
+.species-mode-row{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 12px}
+.species-mode{border:1px solid var(--line);border-radius:999px;padding:9px 15px;background:#fff;color:var(--navy);font:700 .9rem system-ui;cursor:pointer}
+.species-mode.active{background:var(--navy);border-color:var(--navy);color:#fff}
+.species-mode:focus-visible{outline:3px solid #d7a83d;outline-offset:2px}
 /* CP-052 searchable species finder */
 .species-group-label{display:block;margin:10px 0 6px;color:var(--navy);font-size:.9rem;font-weight:800;letter-spacing:.01em}
 .species-group-select{display:block;width:100%;min-height:54px;margin:0 0 12px;padding:13px 48px 13px 15px;border:1.5px solid #b9c7d2;border-radius:13px;background-color:#fff;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%2310243a' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 15px center;background-size:20px;color:var(--navy);font:700 1rem/1.3 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;box-shadow:0 2px 7px #10243a0c;appearance:none;-webkit-appearance:none;cursor:pointer}
@@ -664,6 +669,10 @@ button:focus-visible,a:focus-visible{outline:3px solid #d7b56e;outline-offset:3p
 
   <div class="log-form" id="locationBaitSection" style="margin-top:18px">
     <h3 style="color:var(--navy);margin:0 0 4px">What Are They Biting?</h3>
+    <div class="species-mode-row" role="group" aria-label="Species catalog type">
+      <button type="button" class="species-mode active" data-mode="target" aria-pressed="true">Fishing targets</button>
+      <button type="button" class="species-mode" data-mode="reference" aria-pressed="false">Species information</button>
+    </div>
     <p class="small-note">Choose a fish to see its natural forage and recommended live bait, cut bait, and artificial lures. For even better local insight, check with nearby bait shops and experienced anglers about what is working in your area.</p>
     <p id="baitLocationLabel" class="catch-meta">Search for a fish or browse by water type to see what it eats and which baits to try.</p>
     <label for="baitSpeciesSearch" class="small-note">Find a target species</label>
@@ -679,7 +688,7 @@ button:focus-visible,a:focus-visible{outline:3px solid #d7b56e;outline-offset:3p
     </div>
     <label for="baitSpeciesGroup" class="species-group-label">Browse fish group</label>
     <select id="baitSpeciesGroup" class="species-group-select">
-      <option value="all">All fish groups</option><option value="bass">Bass</option><option value="catfish">Catfish</option><option value="trout">Trout and salmon</option><option value="drum">Drum and croakers</option><option value="flatfish">Flounder and flatfish</option><option value="panfish">Panfish</option><option value="sharks">Sharks</option><option value="stingrays">Stingrays</option><option value="eagle-rays">Eagle rays</option><option value="butterfly-rays">Butterfly rays</option><option value="electric-rays">Electric rays</option><option value="skates">Skates</option><option value="guitarfish">Guitarfish</option><option value="sawfish">Sawfish</option><option value="manta-rays">Manta / devil rays</option><option value="other">Other fish</option>
+      <option value="all">All target fish groups</option><option value="bass">Bass</option><option value="catfish">Catfish</option><option value="trout">Trout and salmon</option><option value="drum">Drum and croakers</option><option value="flatfish">Flounder and flatfish</option><option value="panfish">Panfish</option><option value="sharks">Sharks</option><option value="other">Other target fish</option>
     </select>
     <p id="baitSpeciesStatus" class="small-note" aria-live="polite">Search by a fish's common or scientific name. Online search expands the catalog beyond the built-in species list.</p>
     <div id="baitSpeciesResults" class="species-results" role="listbox" aria-label="Species search results"></div>
@@ -1528,6 +1537,24 @@ data-search="castpoint lure selection field guide lures artificial bait lure cho
   const baitSpeciesSelected=document.getElementById('baitSpeciesSelected');
   const baitSpeciesGroup=document.getElementById('baitSpeciesGroup');
   let baitSpeciesWater='all',baitSpeciesCurrent=null,baitSpeciesSearchTimer=null,baitSpeciesRequest=0;
+  let baitSpeciesMode='target';
+  const baitSpeciesReferenceGroups=['stingrays','eagle-rays','butterfly-rays','electric-rays','skates','guitarfish','sawfish','manta-rays'];
+  const baitSpeciesGroupOptions={
+    target:[['all','All target fish groups'],['bass','Bass'],['catfish','Catfish'],['trout','Trout and salmon'],['drum','Drum and croakers'],['flatfish','Flounder and flatfish'],['panfish','Panfish'],['sharks','Sharks'],['other','Other target fish']],
+    reference:[['all','All reference species groups'],['stingrays','Stingrays'],['eagle-rays','Eagle rays'],['butterfly-rays','Butterfly rays'],['electric-rays','Electric rays'],['skates','Skates'],['guitarfish','Guitarfish'],['sawfish','Sawfish'],['manta-rays','Manta / devil rays']]
+  };
+  function baitSpeciesIsReference(item){return baitSpeciesReferenceGroups.includes(item.group)||item.catalogType==='reference';}
+  function baitSpeciesApplyMode(mode){
+    baitSpeciesMode=mode;
+    document.querySelectorAll('.species-mode').forEach(button=>{const active=button.dataset.mode===mode;button.classList.toggle('active',active);button.setAttribute('aria-pressed',String(active));});
+    baitSpeciesGroup.innerHTML=baitSpeciesGroupOptions[mode].map(([value,label])=>'<option value="'+value+'">'+label+'</option>').join('');
+    baitSpeciesGroup.value='all';baitSpeciesSearch.value='';baitSpeciesCurrent=null;
+    baitSpeciesSelected.hidden=true;baitSpeciesSelected.replaceChildren();document.getElementById('baitRecommendations').replaceChildren();
+    baitSpeciesStatus.textContent=mode==='target'?'Search fish people commonly target. Results focus on practical bait and lure recommendations.':'Browse less commonly targeted, unusual, protected, or incidental species for identification, natural diet, and safety information.';
+    baitSpeciesSearchRun();
+  }
+  document.querySelectorAll('.species-mode').forEach(button=>button.addEventListener('click',()=>baitSpeciesApplyMode(button.dataset.mode)));
+
   const baitSpeciesCatalog=[
     ['Speckled Trout','Cynoscion nebulosus','saltwater','trout'],['Red Drum (Redfish)','Sciaenops ocellatus','saltwater','drum'],['Southern Flounder','Paralichthys lethostigma','saltwater','flatfish'],['Bull Drum','Sciaenops ocellatus','saltwater','drum'],['Largemouth Bass','Micropterus salmoides','freshwater','bass'],['Smallmouth Bass','Micropterus dolomieu','freshwater','bass'],['Spotted Bass','Micropterus punctulatus','freshwater','bass'],['Guadalupe Bass','Micropterus treculii','freshwater','bass'],['White Bass','Morone chrysops','freshwater','other'],['Striped Bass','Morone saxatilis','freshwater','other'],['Crappie','Pomoxis spp.','freshwater','panfish'],['White Crappie','Pomoxis annularis','freshwater','panfish'],['Black Crappie','Pomoxis nigromaculatus','freshwater','panfish'],['Bluegill','Lepomis macrochirus','freshwater','panfish'],['Redear Sunfish','Lepomis microlophus','freshwater','panfish'],['Green Sunfish','Lepomis cyanellus','freshwater','panfish'],['Channel Catfish','Ictalurus punctatus','freshwater','catfish'],['Blue Catfish','Ictalurus furcatus','freshwater','catfish'],['Flathead Catfish','Pylodictis olivaris','freshwater','catfish'],['Hardhead Catfish','Ariopsis felis','saltwater','catfish'],['Gafftopsail Catfish','Bagre marinus','saltwater','catfish'],['Rainbow Trout','Oncorhynchus mykiss','freshwater','trout'],['Brown Trout','Salmo trutta','freshwater','trout'],['Brook Trout','Salvelinus fontinalis','freshwater','trout'],['Lake Trout','Salvelinus namaycush','freshwater','trout'],['Steelhead','Oncorhynchus mykiss','saltwater','trout'],['Red Snapper','Lutjanus campechanus','saltwater','other'],['Mangrove Snapper','Lutjanus griseus','saltwater','other'],['Spanish Mackerel','Scomberomorus maculatus','saltwater','other'],['King Mackerel','Scomberomorus cavalla','saltwater','other'],['Sheepshead','Archosargus probatocephalus','saltwater','other'],['Atlantic Pompano','Trachinotus carolinus','saltwater','other'],['Cobia','Rachycentron canadum','saltwater','other'],['Tripletail','Lobotes surinamensis','saltwater','other'],['Jack Crevalle','Caranx hippos','saltwater','other'],['Snook','Centropomus undecimalis','saltwater','other'],['Tarpon','Megalops atlanticus','saltwater','other'],['Bull Shark','Carcharhinus leucas','saltwater','sharks'],['Blacktip Shark','Carcharhinus limbatus','saltwater','sharks'],['Bonnethead','Sphyrna tiburo','saltwater','sharks'],['Southern Stingray','Hypanus americanus','saltwater','stingrays'],
     ['Atlantic Stingray','Hypanus sabinus','saltwater','stingrays'],
@@ -1557,6 +1584,7 @@ data-search="castpoint lure selection field guide lures artificial bait lure cho
     ['Atlantic Devil Ray','Mobula hypostoma','saltwater','manta-rays'],
     ['Giant Manta Ray','Mobula birostris','saltwater','manta-rays'],['Freshwater Drum','Aplodinotus grunniens','freshwater','drum'],['Atlantic Croaker','Micropogonias undulatus','saltwater','drum'],['Black Drum','Pogonias cromis','saltwater','drum'],['Gulf Killifish','Fundulus grandis','brackish','other'],['Common Carp','Cyprinus carpio','freshwater','other'],['Grass Carp','Ctenopharyngodon idella','freshwater','other'],['Walleye','Sander vitreus','freshwater','other'],['Northern Pike','Esox lucius','freshwater','other'],['Alligator Gar','Atractosteus spatula','freshwater','other'],['Bowfin','Amia calva','freshwater','other'],['American Eel','Anguilla rostrata','brackish','other'],['Mahi-Mahi','Coryphaena hippurus','saltwater','other'],['Yellowfin Tuna','Thunnus albacares','saltwater','other'],['Atlantic Sailfish','Istiophorus albicans','saltwater','other'],['Flounder','Flatfish species','saltwater','flatfish'],['Panfish','Common panfish group','freshwater','panfish']
   ].map(([common,scientific,water,group])=>({id:'local-'+common.toLowerCase().replace(/[^a-z0-9]+/g,'-'),common,scientific,water,group,source:'ModusCast starter catalog'}));
+  baitSpeciesCatalog.forEach(item=>{item.catalogType=baitSpeciesIsReference(item)?'reference':'target';});
   // Search aliases ensure users searching the broad term "shark" see every shark in the built-in catalog.
   baitSpeciesCatalog.forEach(item=>{
     if(item.group==='sharks'){
@@ -1604,8 +1632,9 @@ data-search="castpoint lure selection field guide lures artificial bait lure cho
       const item={id:'inat-'+taxon.id,inatId:taxon.id,common,scientific:taxon.name,water:null,group:'other',source:'iNaturalist'};
       found.set(String(taxon.id),item);
     });});
-    const local=baitSpeciesCatalog.filter(item=>baitSpeciesMatches(item,query));
-    const merged=[...local,...found.values()].filter((item,index,array)=>array.findIndex(other=>baitSpeciesNormalize(other.scientific)===baitSpeciesNormalize(item.scientific))===index);
+    const local=baitSpeciesCatalog.filter(item=>baitSpeciesMatches(item,query)&&(baitSpeciesMode==='reference'?baitSpeciesIsReference(item):!baitSpeciesIsReference(item)));
+    const remoteItems=baitSpeciesMode==='reference'?Array.from(found.values()):[];
+    const merged=[...local,...remoteItems].filter((item,index,array)=>array.findIndex(other=>baitSpeciesNormalize(other.scientific)===baitSpeciesNormalize(item.scientific))===index);
     if(baitSpeciesWater!=='all'){
       const filtered=merged.filter(item=>item.water===baitSpeciesWater||!item.water);
       baitSpeciesRenderResults(filtered);
@@ -1618,7 +1647,7 @@ data-search="castpoint lure selection field guide lures artificial bait lure cho
   function baitSpeciesSearchRun(){
     const query=baitSpeciesSearch.value.trim(),requestId=++baitSpeciesRequest;
     baitSpeciesClear.hidden=!query;
-    const local=baitSpeciesCatalog.filter(item=>baitSpeciesMatches(item,query));
+    const local=baitSpeciesCatalog.filter(item=>baitSpeciesMatches(item,query)&&(baitSpeciesMode==='reference'?baitSpeciesIsReference(item):!baitSpeciesIsReference(item)));
     const group=baitSpeciesGroup.value;
     const grouped=local.filter(item=>(baitSpeciesWater==='all'||item.water===baitSpeciesWater)&&(group==='all'||item.group===group));
     if(query.length<2){
@@ -1628,6 +1657,7 @@ data-search="castpoint lure selection field guide lures artificial bait lure cho
     }
     if(baitSpeciesWater!=='all'||group!=='all')baitSpeciesRenderResults(grouped);
     else baitSpeciesRenderResults(local);
+    if(baitSpeciesMode==='target'){baitSpeciesStatus.textContent='Showing fishing-target species from the ModusCast catalog.';return;}
     baitSpeciesStatus.textContent='Searching the wider fish taxonomy…';
     if(baitSpeciesSearchTimer)clearTimeout(baitSpeciesSearchTimer);
     baitSpeciesSearchTimer=setTimeout(()=>baitSpeciesRemoteSearch(query,requestId).catch(()=>{
@@ -1652,7 +1682,8 @@ data-search="castpoint lure selection field guide lures artificial bait lure cho
   function renderBaitHelp(){
     const section=document.getElementById('locationBaitSection'),label=document.getElementById('baitLocationLabel'),cards=document.getElementById('baitRecommendations');
     section.hidden=false;
-    label.textContent='Choose a target species to view its natural forage and bait recommendations. These are general starting points; local conditions and regulations still matter.';
+    const referenceView=baitSpeciesMode==='reference'||baitSpeciesIsReference(baitSpeciesCurrent||{});
+    label.textContent=referenceView?'Species reference: identification, natural diet, and safety information. These species are not commonly targeted with recreational fishing gear.':'Choose a target species to view its natural forage and practical bait and lure recommendations. These are general starting points; local conditions and regulations still matter.';
     const species=baitSpeciesCurrent?.common||'';
     const library={
       'Speckled Trout':{forage:'Shrimp, small mullet, menhaden, and other small baitfish',live:'Live shrimp under a popping cork; live or fresh finger mullet',cut:'Small pieces of fresh shrimp or cut bait when trout are feeding near bottom',artificial:'Soft-plastic shrimp and paddle tails, small suspending twitch baits, and topwater plugs'},
@@ -1849,7 +1880,7 @@ data-search="castpoint lure selection field guide lures artificial bait lure cho
 
     // Profiles without a verified species-specific reference intentionally have no Sources card.
     const item=library[species];
-    const rows=item?[['Natural forage',item.forage],['Live / natural bait',item.live],['Cut bait',item.cut],['Artificial lures',item.artificial]]:[['Natural forage','Species-specific forage information is not yet in the ModusCast recommendation library.'],['Bait and lures','Recommendations for this species are not yet verified. Do not treat generic suggestions as species-specific advice.']];
+    const rows=item?(referenceView?[['Natural diet',item.forage||'Species-specific diet information is not yet available.']]:[['Natural forage',item.forage],['Live / natural bait',item.live],['Cut bait',item.cut],['Artificial lures',item.artificial]]):[['Natural forage','Species-specific forage information is not yet in the ModusCast recommendation library.'],['Bait and lures','Recommendations for this species are not yet verified. Do not treat generic suggestions as species-specific advice.']];
     cards.replaceChildren();
     rows.forEach(([title,body])=>{const el=document.createElement('article');el.className='stat';const strong=document.createElement('strong');strong.textContent=title;const span=document.createElement('span');span.textContent=body;el.append(strong,span);cards.append(el);});
     if(item?.warning){
