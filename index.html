@@ -276,9 +276,11 @@ dialog h2{margin:0 0 12px;color:var(--navy)}
 .species-result strong{display:block;color:var(--navy);font-size:.92rem}
 .species-result small{display:block;color:var(--muted);font-size:.76rem}
 .species-result:focus-visible,.species-filter:focus-visible{outline:3px solid #d7a83d;outline-offset:2px}
-.species-selected{padding:10px 12px;margin:8px 0;background:#edf3f6;border:1px solid #d6e1e8;border-radius:10px;color:var(--navy);font-weight:700}
-.species-selected button{float:right;border:0;background:transparent;color:#315b78;text-decoration:underline;font:inherit;font-size:.8rem;cursor:pointer}
-@media(max-width:560px){.species-filter{padding:7px 9px;font-size:.76rem}.species-results{max-height:220px}}
+.species-selected{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px;margin:10px 0;background:#edf3f6;border:1px solid #d6e1e8;border-radius:12px;color:var(--navy);font-weight:700;min-width:0}
+.species-selected>span{flex:1 1 180px;min-width:0;overflow-wrap:anywhere;line-height:1.35}
+.species-selected button{float:none;flex:0 0 auto;min-height:42px;padding:9px 15px;border:1px solid #b98a2c;border-radius:9px;background:linear-gradient(135deg,#e5bd61,#c8942c);color:#172432;text-decoration:none;font:inherit;font-size:.88rem;font-weight:800;white-space:nowrap;cursor:pointer}
+.species-selected button:focus-visible{outline:3px solid #d7a83d;outline-offset:3px}
+@media(max-width:560px){.species-filter{padding:7px 9px;font-size:.76rem}.species-results{max-height:220px}.species-selected{align-items:stretch;gap:9px}.species-selected>span{flex-basis:100%}.species-selected button{width:100%;min-height:44px}}
 
 /* Fishing log */
 .log-form{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;margin:12px 0 18px}
@@ -1530,8 +1532,14 @@ data-search="castpoint lure selection field guide lures artificial bait lure cho
   }
   function baitSpeciesChoose(item){
     baitSpeciesCurrent=item;baitSpeciesSelected.hidden=false;baitSpeciesSelected.replaceChildren();
-    const name=document.createElement('span');name.textContent='Selected: '+(item.common||item.name)+' · '+(item.scientific||'Scientific name unavailable');
-    const change=document.createElement('button');change.type='button';change.textContent='Change';change.addEventListener('click',()=>{baitSpeciesSearch.focus();baitSpeciesSearch.select();});
+    const name=document.createElement('span');name.textContent='Selected species: '+(item.common||item.name)+' · '+(item.scientific||'Scientific name unavailable');
+    const change=document.createElement('button');change.type='button';change.textContent='Change species';change.setAttribute('aria-label','Change selected fish species');
+    change.addEventListener('click',()=>{
+      baitSpeciesCurrent=null;baitSpeciesSelected.hidden=true;baitSpeciesSelected.replaceChildren();
+      document.getElementById('baitRecommendations').replaceChildren();
+      baitSpeciesSearch.value='';baitSpeciesStatus.textContent='Choose a different target species from the list or search by name.';
+      baitSpeciesSearchRun();baitSpeciesSearch.focus();
+    });
     baitSpeciesSelected.append(name,change);baitSpeciesSearch.value=item.common||item.name||'';baitSpeciesResults.replaceChildren();baitSpeciesStatus.textContent=item.source==='iNaturalist'?'Species record supplied by iNaturalist. Habitat and bait details are not assumed unless verified.':'Selected from the ModusCast starter catalog.';
     renderBaitHelp();
   }
