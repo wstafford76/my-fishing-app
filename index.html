@@ -2136,7 +2136,14 @@ data-search="castpoint lure selection field guide lures artificial bait lure cho
         p.matchCount=meaningful.filter(t=>nameText.includes(t)).length;
         p.exactName=p.name.toLowerCase().trim()===normalized;
         if(meaningful.length&&p.matchCount===0)continue;
-        const duplicate=unique.some(x=>x.name.trim().toLowerCase()===p.name.trim().toLowerCase()&&x.state.trim().toLowerCase()===p.state.trim().toLowerCase()&&miles(x,p)<2);
+        const duplicate=unique.some(x=>{
+          const sameState=x.state.trim().toLowerCase()===p.state.trim().toLowerCase();
+          const sameName=x.name.trim().toLowerCase()===p.name.trim().toLowerCase();
+          const localityAlias=p.source==='nominatim'&&p.featureKey==='place'&&
+            ['hamlet','village','suburb','neighbourhood','locality'].includes(String(p.featureValue).toLowerCase())&&
+            x.name.trim().toLowerCase()===String(p.city||'').trim().toLowerCase();
+          return sameState&&(sameName&&miles(x,p)<2||localityAlias&&miles(x,p)<10);
+        });
         if(!duplicate)unique.push(p);
       }
       unique.sort((a,b)=>{
@@ -2161,7 +2168,7 @@ data-search="castpoint lure selection field guide lures artificial bait lure cho
       unique.slice(0,8).forEach(p=>{
         const button=document.createElement('button');button.type='button';button.className='action secondary';button.style.display='block';button.style.width='100%';button.style.textAlign='left';button.style.margin='6px 0';
         const place=[p.name,p.city&&p.city!==p.name?p.city:'',p.state,p.country].filter(Boolean).join(', ');
-        button.textContent=place+' · '+p.distance.toFixed(0)+' mi from Spring, TX · '+p.type;
+        button.textContent=place+' · '+p.distance.toFixed(0)+' mi from Spring, TX';
         button.addEventListener('click',async()=>{
           clearLocationSearchResults();document.getElementById('conditionPlace').value=place;conditionStatus.textContent='Selected '+place+'. Loading conditions…';
           try{await loadConditions(p.lat,p.lon,place,q);}catch(e){conditionStatus.textContent=e.message||'Could not load conditions for this place.';}
