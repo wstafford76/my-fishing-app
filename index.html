@@ -1782,16 +1782,19 @@ data-search="castpoint lure selection field guide lures artificial bait lure cho
     const queryNorm=normalizeFishingPlaceName(query),nameNorm=normalizeFishingPlaceName(place.name);
     const featureWords=new Set(['lake','lakes','pond','ponds','reservoir','river','rivers','creek','creeks','stream','streams','beach','beaches','bay','bays','ocean','sea','inlet','pass','pier','piers','jetty','jetties','marina','water','fishing']);
     const tokens=queryNorm.split(' ').filter(t=>t.length>2);
-    const nameTokens=new Set(normalizeFishingPlaceName(place.name+' '+place.city+' '+place.state).split(' '));
+    const nameTokens=new Set(normalizeFishingPlaceName(place.name).split(' '));
+    const localityTokens=new Set(normalizeFishingPlaceName(place.city+' '+place.state).split(' '));
     const matched=tokens.filter(t=>nameTokens.has(t));
     const nameTokensRequired=tokens.filter(t=>!(category==='water'&&featureWords.has(t))&&!(category==='access'&&featureWords.has(t)));
     const matchedRequired=nameTokensRequired.filter(t=>nameTokens.has(t));
+    const localityOnlyMatches=nameTokensRequired.filter(t=>!nameTokens.has(t)&&localityTokens.has(t));
     const waterIntent=tokens.some(t=>featureWords.has(t));
     const exact=nameNorm===queryNorm;
     const nameMatchRatio=nameTokensRequired.length?matchedRequired.length/nameTokensRequired.length:(matched.length?1:0);
     const score=(category==='water'?65:category==='access'?60:category==='settlement'?25:0)+(exact?35:0)+Math.round(25*nameMatchRatio);
     if(category==='unknown'||(waterIntent&&category!=='water'&&category!=='access'))return {accepted:false,category,score:0,confidence:'rejected'};
     if(nameTokensRequired.length&&matchedRequired.length===0)return {accepted:false,category,score:0,confidence:'rejected'};
+    if(nameTokensRequired.length&&localityOnlyMatches.length>0&&matchedRequired.length<nameTokensRequired.length)return {accepted:false,category,score:0,confidence:'rejected'};
     if(nameTokensRequired.length&&nameMatchRatio<0.5)return {accepted:false,category,score:0,confidence:'rejected'};
     const confidence=score>=100?'high':score>=70?'medium':'low';
     return {accepted:confidence!=='low',category,score,confidence};
@@ -2955,6 +2958,17 @@ data-search="castpoint lure selection field guide lures artificial bait lure cho
     if (query.length < 3) return [];
     const encoded = encodeURIComponent(query);
     const requests = [
+      fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=30&addressdetails=1&namedetails=1&extratags=1&countrycodes=us&q='+encoded,{headers:{'Accept':'application/json'}}).then(async response=>{
+        if(!response.ok)throw Error('Landmark suggestions unavailable');
+        const data=await response.json();
+        return (data||[]).map(place=>{
+          const address=place.address||{},tags=place.extratags||{},name=place.name||place.display_name.split(',')[0]||query;
+          const candidate={source:'nominatim',featureKey:place.class||'',featureValue:place.type||'',name,city:address.city||address.town||address.village||address.county||'',state:address.state||'',country:'United States',extraTags:tags};
+          const quality=scoreFishingSearchCandidate(candidate,query);
+          if(!isFishingRelevantSearchFeature('nominatim',candidate.featureKey,candidate.featureValue,tags)||!quality.accepted)return null;
+          return {value:formatFishingPlaceName(name,candidate.city,candidate.state,'United States'),lat:Number(place.lat),lon:Number(place.lon),kind:place.type||place.class||'Water feature',qualityScore:quality.score};
+        }).filter(Boolean);
+      }),
       fetch('https://geocoding-api.open-meteo.com/v1/search?name='+encoded+'&count=12&countryCode=US&language=en&format=json').then(async response => {
         if (!response.ok) throw Error('Geocoding unavailable');
         const data = await response.json();
