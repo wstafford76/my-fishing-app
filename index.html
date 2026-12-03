@@ -2167,7 +2167,7 @@ data-search="castpoint lure selection field guide lures artificial bait lure cho
       conditionSearchResults.append(heading);
       unique.slice(0,8).forEach(p=>{
         const button=document.createElement('button');button.type='button';button.className='action secondary';button.style.display='block';button.style.width='100%';button.style.textAlign='left';button.style.margin='6px 0';
-        const place=[p.name,p.city&&p.city!==p.name?p.city:'',p.state,p.country].filter(Boolean).join(', ');
+        const place=[p.name,p.city&&p.city!==p.name&&!p.name.toLowerCase().includes(p.city.toLowerCase())?p.city:'',p.state,p.country].filter(Boolean).join(', ');
         button.textContent=place+' · '+p.distance.toFixed(0)+' mi from Spring, TX';
         button.addEventListener('click',async()=>{
           clearLocationSearchResults();document.getElementById('conditionPlace').value=place;conditionStatus.textContent='Selected '+place+'. Loading conditions…';
@@ -2903,7 +2903,7 @@ data-search="castpoint lure selection field guide lures artificial bait lure cho
         }).map(feature => {
           const p=feature.properties||{},coords=feature.geometry?.coordinates||[];
           return {
-            value:[p.name,p.city||p.town||p.village||p.county,p.state,p.country].filter(Boolean).filter((v,i,a)=>a.findIndex(x=>String(x).toLowerCase()===String(v).toLowerCase())===i).join(', '),
+            value:[p.name,(p.city||p.town||p.village||p.county)&&!String(p.name||'').toLowerCase().includes(String(p.city||p.town||p.village||p.county||'').toLowerCase())?(p.city||p.town||p.village||p.county):'',p.state,p.country].filter(Boolean).filter((v,i,a)=>a.findIndex(x=>String(x).toLowerCase()===String(v).toLowerCase())===i).join(', '),
             lat:Number(coords[1]),lon:Number(coords[0]),kind:p.osm_value||p.osm_key||p.type||'Fishing-related place'
           };
         });
