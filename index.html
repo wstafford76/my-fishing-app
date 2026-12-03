@@ -1745,6 +1745,23 @@ data-search="castpoint lure selection field guide lures artificial bait lure cho
     verifiedSpeciesSources['Mahi-Mahi']=[['NOAA Fisheries — Atlantic Mahi Mahi','https://www.fisheries.noaa.gov/species/atlantic-mahi-mahi']];
     verifiedSpeciesSources['Yellowfin Tuna']=[['NOAA Fisheries — Atlantic Yellowfin Tuna','https://www.fisheries.noaa.gov/species/atlantic-yellowfin-tuna']];
     verifiedSpeciesSources['Bull Drum']=[['Texas Parks & Wildlife — Red Drum','https://tpwd.texas.gov/huntwild/wild/species/reddrum/']];
+
+    // CP-052: Bull Shark — actionable bait guidance based on documented prey.
+    library['Bull Shark']={
+      ...library['Bull Shark'],
+      forage:'Bull sharks eat a wide range of prey, especially fish and smaller sharks or rays. Documented fish prey include mullet, menhaden, catfish, gar, snook, jacks, mackerel, and snappers; they also take stingrays and crustaceans.',
+      live:'Live mullet or other locally abundant baitfish such as menhaden are practical choices. Match bait size to the shark and use only bait species legal to possess and use in the waters you are fishing.',
+      cut:'Fresh cut mullet, menhaden, or other oily local baitfish are practical choices for bottom or drift presentations. In Gulf federal waters, do not use shark parts or shark trim as bait.',
+      artificial:'For an artificial presentation, try a large, durable fish-profile swimbait or heavy paddle-tail worked around visible feeding activity. Baitfish presentations are more typical for targeting large bull sharks.',
+      warning:'Bull sharks are powerful and potentially dangerous. Use heavy tackle, a non-offset non-stainless-steel circle hook in Texas state waters, and a planned release or landing procedure. Keep hands clear of the mouth and gills; minimize time out of the water. Check current size, bag, and protected-species rules before keeping one.'
+    };
+    verifiedSpeciesSources['Bull Shark']=[
+      ['Florida Museum — Bull Shark: food habits and biology','https://www.floridamuseum.ufl.edu/discover-fish/species-profiles/bull-shark/'],
+      ['Texas Parks & Wildlife — Shark limits and identification','https://tpwd.texas.gov/regulations/outdoor-annual/fishing/shark-regulations/shark-limits'],
+      ['Texas Parks & Wildlife — Shark catch-and-release techniques','https://tpwd.texas.gov/regulations/outdoor-annual/fishing/saltwater-fishing/catch-and-release-techniques-for-sharks'],
+      ['NOAA Fisheries — Shark bait restrictions in Gulf federal waters','https://www.fisheries.noaa.gov/bulletin/clarifications-use-shark-bait-gulf-mexico-fisheries']
+    ];
+
     Object.entries(library).forEach(([name,item])=>{item.sources=(verifiedSpeciesSources[name]||[]).map(([label,url])=>({label,url}));});
 
     // Group-level catalog entries are not species; do not attach a single-species reference.
