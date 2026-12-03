@@ -3003,6 +3003,24 @@ data-search="castpoint lure selection field guide lures artificial bait lure cho
     }
     return places.slice(0,10);
   }
+  let mcAutocompleteScrollGesture=false;
+  let mcAutocompleteTouchStartY=null;
+  if(mcSuggestionList){
+    mcSuggestionList.addEventListener('touchstart',event=>{
+      mcAutocompleteScrollGesture=false;
+      mcAutocompleteTouchStartY=event.touches&&event.touches.length?event.touches[0].clientY:null;
+    },{passive:true});
+    mcSuggestionList.addEventListener('touchmove',event=>{
+      if(mcAutocompleteTouchStartY!==null&&event.touches&&event.touches.length&&Math.abs(event.touches[0].clientY-mcAutocompleteTouchStartY)>8)mcAutocompleteScrollGesture=true;
+    },{passive:true});
+    mcSuggestionList.addEventListener('touchend',()=>{
+      if(mcAutocompleteScrollGesture)window.setTimeout(()=>{mcAutocompleteScrollGesture=false;},450);
+      mcAutocompleteTouchStartY=null;
+    },{passive:true});
+    mcSuggestionList.addEventListener('touchcancel',()=>{
+      mcAutocompleteScrollGesture=false;mcAutocompleteTouchStartY=null;
+    },{passive:true});
+  }
   function mcRenderAutocomplete(field, values) {
     if (!values.length) { mcCloseAutocomplete(); return; }
     mcAutocompleteActive=field;
@@ -3016,9 +3034,11 @@ data-search="castpoint lure selection field guide lures artificial bait lure cho
       option.setAttribute('role','option');
       option.setAttribute('aria-selected','false');
       option.textContent=typeof item==='string'?item:item.value;
-      // Use click rather than cancelling pointerdown: preventDefault on touch pointerdown
-      // suppresses the browser's native vertical scrolling inside the suggestion list.
-      option.addEventListener('click',()=>mcChooseAutocomplete(index));
+      // Ignore synthetic clicks generated at the end of a touch-scroll gesture.
+      option.addEventListener('click',event=>{
+        if(mcAutocompleteScrollGesture){event.preventDefault();event.stopPropagation();return;}
+        mcChooseAutocomplete(index);
+      });
       mcSuggestionList.appendChild(option);
     });
     const rect=field.getBoundingClientRect(),width=Math.max(180,rect.width);
@@ -3116,7 +3136,11 @@ data-search="castpoint lure selection field guide lures artificial bait lure cho
     if (mcAutocompleteActive && event.target !== mcAutocompleteActive && !mcSuggestionList.contains(event.target)) mcCloseAutocomplete();
   });
   window.addEventListener('resize',mcCloseAutocomplete);
-  window.addEventListener('scroll',mcCloseAutocomplete,true);
+  window.addEventListener('scroll',event=>{
+    // Scrolling the results list itself must not close the autocomplete.
+    if(mcSuggestionList&&mcSuggestionList.contains(event.target))return;
+    mcCloseAutocomplete();
+  },true);
 
 })();
 </script>
