@@ -1595,11 +1595,25 @@ data-search="castpoint lure selection field guide lures artificial bait lure cho
   function baitSpeciesNormalize(value){return String(value||'').toLocaleLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim();}
   function baitSpeciesMatches(item,query){
     const q=baitSpeciesNormalize(query);if(!q)return true;
-    return baitSpeciesNormalize(item.common).includes(q)||baitSpeciesNormalize(item.scientific).includes(q)||(item.aliases||[]).some(alias=>baitSpeciesNormalize(alias).includes(q));
+    return baitSpeciesNormalize(item.common).includes(q)||baitSpeciesNormalize(item.scientific).includes(q)||baitSpeciesNormalize(item.group).includes(q.replace(/\s+/g,'-'))||(item.aliases||[]).some(alias=>baitSpeciesNormalize(alias).includes(q));
   }
-  function baitSpeciesRenderResults(items){
+  function baitSpeciesRenderResults(items,query=''){
     baitSpeciesResults.replaceChildren();
-    if(!items.length){baitSpeciesResults.innerHTML='<p class="small-note">No matching fish found. Try another common name or scientific name.</p>';return;}
+    if(!items.length){
+      const note=document.createElement('p');note.className='small-note';
+      const otherMode=baitSpeciesMode==='target'?'reference':'target';
+      const otherMatches=baitSpeciesCatalog.filter(item=>baitSpeciesMatches(item,query)&&(otherMode==='reference'?baitSpeciesIsReference(item):!baitSpeciesIsReference(item)));
+      if(query&&otherMatches.length){
+        note.textContent=baitSpeciesMode==='target'?'No fishing-target matches. Matching species are available in Species information.':'No reference matches. Matching fishing targets are available in Fishing targets.';
+        const switchButton=document.createElement('button');switchButton.type='button';switchButton.className='species-mode';switchButton.textContent=baitSpeciesMode==='target'?'View in Species information':'View in Fishing targets';
+        switchButton.addEventListener('click',()=>{baitSpeciesApplyMode(otherMode);baitSpeciesSearch.value=query;baitSpeciesSearchRun();});
+        baitSpeciesResults.append(note,switchButton);
+      }else{
+        note.textContent='No matching species found. Try another common name, scientific name, or fish group.';
+        baitSpeciesResults.append(note);
+      }
+      return;
+    }
     items.slice(0,18).forEach(item=>{
       const button=document.createElement('button');button.type='button';button.className='species-result';button.setAttribute('role','option');
       const text=document.createElement('span');const strong=document.createElement('strong');strong.textContent=item.common||item.name||'Unnamed fish';const small=document.createElement('small');small.textContent=(item.scientific||item.name||'Scientific name unavailable')+' · '+(item.water||'Habitat not classified');text.append(strong,small);
@@ -1651,12 +1665,12 @@ data-search="castpoint lure selection field guide lures artificial bait lure cho
     const group=baitSpeciesGroup.value;
     const grouped=local.filter(item=>(baitSpeciesWater==='all'||item.water===baitSpeciesWater)&&(group==='all'||item.group===group));
     if(query.length<2){
-      baitSpeciesRenderResults(grouped);
+      baitSpeciesRenderResults(grouped,query);
       baitSpeciesStatus.textContent='Enter at least two letters to search the wider fish taxonomy. Browse the built-in catalog by water type and fish group.';
       return;
     }
     if(baitSpeciesWater!=='all'||group!=='all')baitSpeciesRenderResults(grouped);
-    else baitSpeciesRenderResults(local);
+    else baitSpeciesRenderResults(local,query);
     if(baitSpeciesMode==='target'){baitSpeciesStatus.textContent='Showing fishing-target species from the ModusCast catalog.';return;}
     baitSpeciesStatus.textContent='Searching the wider fish taxonomy…';
     if(baitSpeciesSearchTimer)clearTimeout(baitSpeciesSearchTimer);
