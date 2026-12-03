@@ -268,6 +268,12 @@ dialog h2{margin:0 0 12px;color:var(--navy)}
 .map-help{font-size:.84rem;color:var(--muted);margin:6px 0}
 @media(max-width:560px){#fishingMap{height:330px}}
 /* CP-052 searchable species finder */
+.species-group-label{display:block;margin:10px 0 6px;color:var(--navy);font-size:.9rem;font-weight:800;letter-spacing:.01em}
+.species-group-select{display:block;width:100%;min-height:54px;margin:0 0 12px;padding:13px 48px 13px 15px;border:1.5px solid #b9c7d2;border-radius:13px;background-color:#fff;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%2310243a' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 15px center;background-size:20px;color:var(--navy);font:700 1rem/1.3 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;box-shadow:0 2px 7px #10243a0c;appearance:none;-webkit-appearance:none;cursor:pointer}
+.species-group-select:focus-visible{outline:3px solid #d7a83d;outline-offset:2px;border-color:var(--gold)}
+.species-group-select option{font-size:1rem;color:var(--ink);padding:8px}
+@media(max-width:560px){.species-group-select{min-height:58px;font-size:1.02rem;padding-left:14px}}
+
 .species-filter-row{display:flex;gap:7px;flex-wrap:wrap;margin:5px 0 12px}
 .species-search-wrap{position:relative;width:100%;margin:6px 0 10px}
 .species-search-wrap input{width:100%;padding:12px 48px 12px 12px;border:1px solid var(--line);border-radius:10px;font:inherit;background:#fff;color:#172331!important;-webkit-text-fill-color:#172331;caret-color:#172331;opacity:1}
@@ -671,8 +677,8 @@ button:focus-visible,a:focus-visible{outline:3px solid #d7b56e;outline-offset:3p
       <button type="button" class="species-filter" data-water="saltwater">Saltwater</button>
       <button type="button" class="species-filter" data-water="brackish">Brackish</button>
     </div>
-    <label for="baitSpeciesGroup" class="small-note">Browse fish group</label>
-    <select id="baitSpeciesGroup" style="width:100%;margin:4px 0 10px">
+    <label for="baitSpeciesGroup" class="species-group-label">Browse fish group</label>
+    <select id="baitSpeciesGroup" class="species-group-select">
       <option value="all">All fish groups</option><option value="bass">Bass</option><option value="catfish">Catfish</option><option value="trout">Trout and salmon</option><option value="drum">Drum and croakers</option><option value="flatfish">Flounder and flatfish</option><option value="panfish">Panfish</option><option value="sharks">Sharks and rays</option><option value="other">Other fish</option>
     </select>
     <p id="baitSpeciesStatus" class="small-note" aria-live="polite">Search by a fish's common or scientific name. Online search expands the catalog beyond the built-in species list.</p>
