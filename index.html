@@ -1801,7 +1801,7 @@ data-search="castpoint lure selection field guide lures artificial bait lure cho
     return code==='us'||country==='united states'||country==='united states of america';
   }
   function normalizeFishingPlaceName(value){
-    return String(value||'').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim().replace(/\\s+/g,' ');
+    return String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim().replace(/\s+/g,' ');
   }
   function formatFishingPlaceName(name,locality,state,country){
     const n=String(name||'').trim(),l=String(locality||'').trim(),parts=[n];
