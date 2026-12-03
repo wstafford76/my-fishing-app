@@ -1596,12 +1596,35 @@ data-search="castpoint lure selection field guide lures artificial bait lure cho
       'Largemouth Bass':{forage:'Shad, sunfish, crawfish, frogs, and other small prey',live:'Where legal, minnows or other natural forage',cut:'Not generally a first-choice presentation for bass',artificial:'Soft-plastic worms, creature baits, swimbaits, spinnerbaits, frogs around vegetation, and topwater lures'},
       'Smallmouth Bass':{forage:'Crawfish, minnows, insects, and small baitfish',live:'Where legal, minnows or crawfish',cut:'Not generally a first-choice presentation for bass',artificial:'Ned rigs, tubes, small swimbaits, grubs, and crawfish imitations'},
       'Crappie':{forage:'Small minnows, insects, and tiny aquatic organisms',live:'Minnows',cut:'Not generally a first-choice presentation',artificial:'Small jigs, soft-plastic grubs, and tiny swimbaits'},
-      'Channel Catfish':{forage:'Worms, insects, crawfish, small fish, and other available food',live:'Worms, minnows, or legal live bait',cut:'Cut shad or other oily fish; prepared baits can also work',artificial:'Natural bait is generally the better starting point'}
+      'Channel Catfish':{forage:'Worms, insects, crawfish, small fish, and other available food',live:'Worms, minnows, or legal live bait',cut:'Cut shad or other oily fish; prepared baits can also work',artificial:'Natural bait is generally the better starting point'},
+      'Hardhead Catfish':{
+        forage:'An opportunistic bottom-oriented feeder. Documented food includes shrimp and other crustaceans, crabs, small fish, worms and other bottom-dwelling invertebrates; diet varies with size and local availability.',
+        live:'Evidence-aligned natural options: live shrimp, small crabs, or small fish. These match documented prey; availability and local conditions matter.',
+        cut:'Fresh pieces of shrimp or fish are reasonable natural-bait presentations. Texas Parks & Wildlife reports that hardheads take many types of natural bait; it does not identify one universally best cut bait.',
+        artificial:'No species-specific artificial-lure recommendation is verified in the current ModusCast sources. Natural bait is the evidence-supported starting point.',
+        warning:'Handle with extreme care. The dorsal and pectoral fin spines are sharp, barbed, and coated with mildly toxic slime. Do not grip the fish or pin it with your foot; use long-handled pliers or a suitable fish-handling tool to control it while removing the hook.',
+        sources:[
+          {label:'Texas Parks & Wildlife — Hardhead Catfish',url:'https://tpwd.texas.gov/huntwild/wild/species/hardhead/'},
+          {label:'Fishes of Texas — Ariopsis felis',url:'https://fishesoftexas.org/taxa/ariopsis-felis/'},
+          {label:'Texas A&M study — stomach-content diet research',url:'https://www.mdpi.com/2410-3888/8/11/539'}
+        ]
+      }
     };
     const item=library[species];
     const rows=item?[['Natural forage',item.forage],['Live / natural bait',item.live],['Cut bait',item.cut],['Artificial lures',item.artificial]]:[['Natural forage','Species-specific forage information is not yet in the ModusCast recommendation library.'],['Bait and lures','Recommendations for this species are not yet verified. Do not treat generic suggestions as species-specific advice.']];
     cards.replaceChildren();
     rows.forEach(([title,body])=>{const el=document.createElement('article');el.className='stat';const strong=document.createElement('strong');strong.textContent=title;const span=document.createElement('span');span.textContent=body;el.append(strong,span);cards.append(el);});
+    if(item?.warning){
+      const warning=document.createElement('article');warning.className='stat';warning.style.borderColor='#d7a83d';warning.style.background='#fff8e8';
+      const heading=document.createElement('strong');heading.textContent='Handling safety';
+      const detail=document.createElement('span');detail.textContent=item.warning;warning.append(heading,detail);cards.append(warning);
+    }
+    if(item?.sources?.length){
+      const sourceCard=document.createElement('article');sourceCard.className='stat';
+      const heading=document.createElement('strong');heading.textContent='Sources';sourceCard.append(heading);
+      item.sources.forEach(source=>{const link=document.createElement('a');link.href=source.url;link.target='_blank';link.rel='noopener noreferrer';link.textContent=source.label;link.style.display='block';link.style.marginTop='6px';sourceCard.append(link);});
+      cards.append(sourceCard);
+    }
   }
   baitSpeciesSearchRun();
   // Fishing Conditions: GPS/manual place, Open-Meteo weather + marine, NOAA tide predictions.
