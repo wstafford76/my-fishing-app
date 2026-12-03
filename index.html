@@ -1763,6 +1763,25 @@ data-search="castpoint lure selection field guide lures artificial bait lure cho
     ];
 
     Object.entries(library).forEach(([name,item])=>{item.sources=(verifiedSpeciesSources[name]||[]).map(([label,url])=>({label,url}));});
+    // CP-052: species-specific, practical shark fishing guidance (prey-based).
+    library['Blacktip Shark']={
+      ...library['Blacktip Shark'],
+      forage:'Blacktip sharks feed heavily on schooling fish including mullet, menhaden, herring, sardines, and anchovies. They also eat other fish, small sharks, rays, squid, and crustaceans.',
+      live:'Live mullet or other locally present schooling baitfish are practical choices, especially when blacktips are feeding near the surface or around bait schools.',
+      cut:'Fresh cut mullet, menhaden, or other oily baitfish can be fished on the bottom or while drifting. Use bait that is legal for the waterbody and fishery.',
+      artificial:'Try a large baitfish-profile swimbait, metal spoon, or fast-moving plug when blacktips are visibly chasing bait near the surface.',
+      warning:'Blacktip sharks are powerful and can thrash or bite during landing. Use appropriate tackle and a planned release procedure. In Texas state waters, shark fishing requires a non-offset, non-stainless-steel circle hook when using natural bait; check current size, bag, and species rules before keeping one.'
+    };
+    library['Bonnethead']={
+      ...library['Bonnethead'],
+      forage:'Bonnetheads feed mainly on crustaceans, especially crabs and shrimp, along with mollusks and small fish. Gulf of Mexico diet research that included Galveston and Matagorda samples found crustaceans dominated their diet.',
+      live:'Small live blue crabs or live shrimp are strong natural-bait choices. Present the bait near the bottom over shallow sand or mud flats.',
+      cut:'Fresh crab pieces or shrimp are practical cut-bait options. Keep the bait compact and fish it close to the bottom.',
+      artificial:'Try small crab-imitation flies, crab-style soft plastics, or shrimp imitations worked slowly over shallow flats. Bonnetheads are also caught on light tackle and fly gear.',
+      warning:'Bonnetheads are generally less aggressive than larger sharks, but they can bite or thrash when handled. Use appropriate tackle, keep hands clear of the mouth, and follow current shark regulations.'
+    };
+    // Bull Shark profile above retains its species-specific bait and handling guidance.
+
 
     // Group-level catalog entries are not species; do not attach a single-species reference.
     delete library['Crappie']?.sources;
