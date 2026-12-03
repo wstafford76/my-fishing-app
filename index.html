@@ -548,7 +548,7 @@ button:focus-visible,a:focus-visible{outline:3px solid #d7b56e;outline-offset:3p
 
 
 /* ModusCast autocomplete */
-.mc-autocomplete{position:fixed;z-index:10050;max-height:220px;overflow-y:auto;background:#fff;border:1px solid #cbd6df;border-radius:11px;box-shadow:0 10px 28px #0b1b2b26;padding:5px;display:none}
+.mc-autocomplete{position:fixed;z-index:10050;max-height:min(220px,calc(100dvh - 24px));overflow-x:hidden;overflow-y:auto;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;scrollbar-gutter:stable;background:#fff;border:1px solid #cbd6df;border-radius:11px;box-shadow:0 10px 28px #0b1b2b26;padding:5px;display:none}
 .mc-autocomplete[aria-hidden="false"]{display:block}
 .mc-autocomplete button{display:block;width:100%;border:0;border-radius:7px;background:#fff;color:#172b3b;text-align:left;padding:10px 12px;font:inherit;font-size:.92rem;cursor:pointer}
 .mc-autocomplete button:hover,.mc-autocomplete button[aria-selected="true"]{background:#edf3f7;color:#10243a}
@@ -3016,7 +3016,9 @@ data-search="castpoint lure selection field guide lures artificial bait lure cho
       option.setAttribute('role','option');
       option.setAttribute('aria-selected','false');
       option.textContent=typeof item==='string'?item:item.value;
-      option.addEventListener('pointerdown',event=>{event.preventDefault();mcChooseAutocomplete(index);});
+      // Use click rather than cancelling pointerdown: preventDefault on touch pointerdown
+      // suppresses the browser's native vertical scrolling inside the suggestion list.
+      option.addEventListener('click',()=>mcChooseAutocomplete(index));
       mcSuggestionList.appendChild(option);
     });
     const rect=field.getBoundingClientRect(),width=Math.max(180,rect.width);
