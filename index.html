@@ -1749,8 +1749,10 @@ data-search="castpoint lure selection field guide lures artificial bait lure cho
   }
   function isFishingRelevantSearchFeature(source,key,value){
     const k=String(key||'').toLowerCase(),v=String(value||'').toLowerCase(),type=(k+' '+v).trim();
+    // Reject transport, utility and other infrastructure even when its name matches a waterbody query.
+    if(/airport|aerodrome|airfield|dam|power station|industrial|commercial|retail|hotel|restaurant|fire station|school|hospital|road|street|residential|parking|railway|train station/.test(type))return false;
     if(/natural (beach|bay|water|strait|coastline|reef|spring|wetland|waterfall)|waterway (river|stream|canal|riverbank|dock|boatyard)|leisure (marina|fishing|slipway)|man_made (pier|jetty|breakwater|slipway)|sport fishing|water (lake|pond|reservoir|lagoon|river|canal)|landuse reservoir|place (city|town|village|hamlet|suburb|neighbourhood|locality|island)/.test(type))return true;
-    if(source==='open-meteo')return true;
+    if(source==='open-meteo')return /^(city|town|village|hamlet|suburb|municipality|locality|lake|river|water|sea|ocean|island)$/.test(v);
     if(source==='nominatim'&&/^(place|natural|waterway|leisure|landuse|water)$/.test(k)&&/^(city|town|village|hamlet|suburb|neighbourhood|locality|island|beach|bay|water|river|stream|canal|marina|fishing|reservoir|lake|pond|wetland|lagoon|waterfall)$/.test(v))return true;
     if(source==='photon'&&((k==='place'&&/^(city|town|village|hamlet|suburb|neighbourhood|quarter|locality|island)$/.test(v))||(k==='natural'&&/^(beach|bay|water|strait|reef|wetland|spring|waterfall)$/.test(v))||(k==='waterway'&&/^(river|stream|canal|riverbank)$/.test(v))||(k==='leisure'&&/^(marina|fishing|slipway)$/.test(v))||(k==='man_made'&&/^(pier|jetty|breakwater|slipway)$/.test(v))))return true;
     return false;
