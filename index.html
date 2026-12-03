@@ -1773,15 +1773,20 @@ data-search="castpoint lure selection field guide lures artificial bait lure cho
   function scoreFishingSearchCandidate(place,query){
     const category=fishingSearchFeatureCategory(place.source,place.featureKey,place.featureValue);
     const queryNorm=normalizeFishingPlaceName(query),nameNorm=normalizeFishingPlaceName(place.name);
+    const featureWords=new Set(['lake','lakes','pond','ponds','reservoir','river','rivers','creek','creeks','stream','streams','beach','beaches','bay','bays','ocean','sea','inlet','pass','pier','piers','jetty','jetties','marina','water','fishing']);
     const tokens=queryNorm.split(' ').filter(t=>t.length>2);
-    const matched=tokens.filter(t=>normalizeFishingPlaceName(place.name+' '+place.city+' '+place.state).split(' ').includes(t));
-    const waterIntent=/\b(lake|lakes|pond|ponds|reservoir|river|rivers|creek|creeks|stream|streams|beach|beaches|bay|bays|ocean|sea|inlet|pass|pier|piers|jetty|jetties|marina|boat ramp|fishing pier)\b/.test(queryNorm);
+    const nameTokens=new Set(normalizeFishingPlaceName(place.name+' '+place.city+' '+place.state).split(' '));
+    const matched=tokens.filter(t=>nameTokens.has(t));
+    const nameTokensRequired=tokens.filter(t=>!(category==='water'&&featureWords.has(t))&&!(category==='access'&&featureWords.has(t)));
+    const matchedRequired=nameTokensRequired.filter(t=>nameTokens.has(t));
+    const waterIntent=tokens.some(t=>featureWords.has(t));
     const exact=nameNorm===queryNorm;
-    const score=(category==='water'?60:category==='access'?55:category==='settlement'?25:0)+(exact?35:0)+(tokens.length?Math.round(20*matched.length/tokens.length):0);
+    const nameMatchRatio=nameTokensRequired.length?matchedRequired.length/nameTokensRequired.length:(matched.length?1:0);
+    const score=(category==='water'?65:category==='access'?60:category==='settlement'?25:0)+(exact?35:0)+Math.round(25*nameMatchRatio);
     if(category==='unknown'||(waterIntent&&category!=='water'&&category!=='access'))return {accepted:false,category,score:0,confidence:'rejected'};
-    if(tokens.length&&matched.length===0)return {accepted:false,category,score:0,confidence:'rejected'};
-    if(waterIntent&&category==='water'&&matched.length<tokens.length)return {accepted:false,category,score:0,confidence:'rejected'};
-    const confidence=score>=105?'high':score>=75?'medium':'low';
+    if(nameTokensRequired.length&&matchedRequired.length===0)return {accepted:false,category,score:0,confidence:'rejected'};
+    if(nameTokensRequired.length&&nameMatchRatio<0.5)return {accepted:false,category,score:0,confidence:'rejected'};
+    const confidence=score>=100?'high':score>=70?'medium':'low';
     return {accepted:confidence!=='low',category,score,confidence};
   }
   function isUnitedStatesPhotonPlace(properties){
@@ -2164,7 +2169,8 @@ data-search="castpoint lure selection field guide lures artificial bait lure cho
       if(photonResult.status==='fulfilled')for(const f of (photonResult.value.features||[])){const p=f.properties||{},coords=f.geometry?.coordinates||[];if(!isUnitedStatesPhotonPlace(p))continue;candidates.push({lat:Number(coords[1]),lon:Number(coords[0]),name:p.name||q,city:p.city||p.town||p.village||p.county||'',state:p.state||'',country:p.country||'United States',type:p.osm_value||p.type||'Mapped feature',source:'photon',featureKey:p.osm_key||p.type||'',featureValue:p.osm_value||''});}
       const miles=(a,b)=>{const rad=v=>v*Math.PI/180,dLat=rad(b.lat-a.lat),dLon=rad(b.lon-a.lon),h=Math.sin(dLat/2)**2+Math.cos(rad(a.lat))*Math.cos(rad(b.lat))*Math.sin(dLon/2)**2;return 3958.8*2*Math.atan2(Math.sqrt(h),Math.sqrt(1-h));};
       const stopWords=new Set(['the','a','an','near','in','at','on','by','of','and','recreation','area','fishing','location']);
-      const meaningful=normalized.split(' ').filter(t=>t.length>2&&!stopWords.has(t));
+      const featureWords=new Set(['lake','lakes','pond','ponds','reservoir','river','rivers','creek','creeks','stream','streams','beach','beaches','bay','bays','ocean','sea','inlet','pass','pier','piers','jetty','jetties','marina','water','fishing']);
+      const meaningful=normalized.split(' ').filter(t=>t.length>2&&!stopWords.has(t)&&!featureWords.has(t));
       const unique=[];
       for(const p of candidates){
         if(!Number.isFinite(p.lat)||!Number.isFinite(p.lon))continue;
