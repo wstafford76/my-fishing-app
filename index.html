@@ -2177,6 +2177,7 @@ data-search="castpoint lure selection field guide lures artificial bait lure cho
         photon:photonResult.status==='fulfilled'?{returned:(photonResult.value.features||[]).length,status:'ok'}:{status:'error',message:String(photonResult.reason?.message||photonResult.reason||'unknown')}
       };
       const filterDiagnostics={invalidCoordinates:0,notFishingFeature:0,lowConfidence:0,noNameMatch:0,accepted:0};
+      const rejectedSamples={notFishingFeature:[],lowConfidence:[]};
       if(geoResult.status==='fulfilled')for(const p of (geoResult.value.results||[]))candidates.push({lat:Number(p.latitude),lon:Number(p.longitude),name:p.name||q,city:p.name||'',state:p.admin1||'',country:p.country||'United States',type:p.feature||p.type||'Place',source:'open-meteo',featureKey:'place',featureValue:p.feature||p.type||'place'});
       if(landmarkResult.status==='fulfilled')for(const p of (landmarkResult.value||[])){const x=p.address||{};candidates.push({lat:Number(p.lat),lon:Number(p.lon),name:p.name||p.display_name.split(',')[0]||q,city:x.city||x.town||x.village||x.county||'',state:x.state||x.state_district||'',country:'United States',type:p.type||p.class||'Landmark',source:'nominatim',featureKey:p.class||'',featureValue:p.type||'',extraTags:p.extratags||{}});}
       if(photonResult.status==='fulfilled')for(const f of (photonResult.value.features||[])){const p=f.properties||{},coords=f.geometry?.coordinates||[];if(!isUnitedStatesPhotonPlace(p))continue;candidates.push({lat:Number(coords[1]),lon:Number(coords[0]),name:p.name||q,city:p.city||p.town||p.village||p.county||'',state:p.state||'',country:p.country||'United States',type:p.osm_value||p.type||'Mapped feature',source:'photon',featureKey:p.osm_key||p.type||'',featureValue:p.osm_value||'',extraTags:p});}
@@ -2187,9 +2188,17 @@ data-search="castpoint lure selection field guide lures artificial bait lure cho
       const unique=[];
       for(const p of candidates){
         if(!Number.isFinite(p.lat)||!Number.isFinite(p.lon)){filterDiagnostics.invalidCoordinates++;continue;}
-        if(!isFishingRelevantSearchFeature(p.source,p.featureKey,p.featureValue,p.extraTags)){filterDiagnostics.notFishingFeature++;continue;}
+        if(!isFishingRelevantSearchFeature(p.source,p.featureKey,p.featureValue,p.extraTags)){
+          filterDiagnostics.notFishingFeature++;
+          if(rejectedSamples.notFishingFeature.length<8)rejectedSamples.notFishingFeature.push([p.source,p.name,p.featureKey,p.featureValue].join(' / '));
+          continue;
+        }
         const quality=scoreFishingSearchCandidate(p,q);
-        if(!quality.accepted){filterDiagnostics.lowConfidence++;continue;}
+        if(!quality.accepted){
+          filterDiagnostics.lowConfidence++;
+          if(rejectedSamples.lowConfidence.length<8)rejectedSamples.lowConfidence.push([p.source,p.name,p.featureKey,p.featureValue,quality.category,quality.score,quality.confidence].join(' / '));
+          continue;
+        }
         p.qualityScore=quality.score;p.confidence=quality.confidence;p.category=quality.category;
         const nameText=(p.name+' '+p.city).toLowerCase();
         p.matchCount=meaningful.filter(t=>nameText.includes(t)).length;
@@ -2215,7 +2224,7 @@ data-search="castpoint lure selection field guide lures artificial bait lure cho
       });
       if(!unique.length){
         const heading=document.createElement('p');heading.className='small-note';
-        heading.textContent='No reliable match found. Search diagnostics — '+Object.entries(providerDiagnostics).map(([name,d])=>name+': '+(d.status==='ok'?d.returned+' returned':'error')).join(' | ')+'; filters: '+Object.entries(filterDiagnostics).map(([name,count])=>name+' '+count).join(', ')+'.';
+        heading.textContent='No reliable match found. Search diagnostics — '+Object.entries(providerDiagnostics).map(([name,d])=>name+': '+(d.status==='ok'?d.returned+' returned':'error')).join(' | ')+'; filters: '+Object.entries(filterDiagnostics).map(([name,count])=>name+' '+count).join(', ')+'. Rejected feature samples: '+rejectedSamples.notFishingFeature.join(' || ')+'; low-confidence samples: '+rejectedSamples.lowConfidence.join(' || ')+'.';
         conditionSearchResults.append(heading);
         showMapLocationFallback();
         conditionSearchResults.hidden=false;clearConditionSearchResults.hidden=false;
