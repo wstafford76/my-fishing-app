@@ -1676,7 +1676,7 @@ data-search="castpoint lure selection field guide lures artificial bait lure cho
       ...library['Blacktip Shark'],
       forage:'Primarily small schooling fish such as mullet, menhaden, sardines, herring, and anchovies; also eats other fish, smaller sharks and rays, squid, and crustaceans.',
       live:'No universal live-bait prescription. If legally targeting blacktip shark, use bait appropriate to the fishery and current shark regulations.',
-      cut:'Fish-based natural baits may be used in shark fisheries, but this finder does not prescribe a cut-bait setup. Check current Texas and federal rules before targeting or retaining a shark.',
+      cut:'Fish-based natural baits may be used in shark fisheries, but this finder does not prescribe a cut-bait setup. Check the current rules for the state and waters where you are fishing; federal shark rules may also apply offshore or to federally permitted vessels.',
       artificial:'No generic artificial-lure recommendation. Prioritize lawful, safe handling and release practices.',
       sources:[
         {label:'Texas A&M — Blacktip Shark species profile',url:'https://txmarspecies.tamug.edu/fishdetails.cfm?scinameID=Carcharhinus+limbatus'},
@@ -1753,12 +1753,12 @@ data-search="castpoint lure selection field guide lures artificial bait lure cho
       live:'Live mullet or other locally abundant baitfish such as menhaden are practical choices. Match bait size to the shark and use only bait species legal to possess and use in the waters you are fishing.',
       cut:'Fresh cut mullet, menhaden, or other oily local baitfish are practical choices for bottom or drift presentations. In Gulf federal waters, do not use shark parts or shark trim as bait.',
       artificial:'For an artificial presentation, try a large, durable fish-profile swimbait or heavy paddle-tail worked around visible feeding activity. Baitfish presentations are more typical for targeting large bull sharks.',
-      warning:'Bull sharks are powerful and potentially dangerous. Use heavy tackle, a non-offset non-stainless-steel circle hook in Texas state waters, and a planned release or landing procedure. Keep hands clear of the mouth and gills; minimize time out of the water. Check current size, bag, and protected-species rules before keeping one.'
+      warning:'Bull sharks are powerful and potentially dangerous. Use tackle and hooks that meet the rules for your location. Federal shark rules can apply in federal waters and to federally permitted vessels; state rules differ in state waters. Check the current state fish and wildlife agency rules and applicable NOAA federal rules before targeting or retaining a shark. Keep hands clear of the mouth and gills; minimize time out of the water. Check current size, bag, and protected-species rules before keeping one.'
     };
     verifiedSpeciesSources['Bull Shark']=[
       ['Florida Museum — Bull Shark: food habits and biology','https://www.floridamuseum.ufl.edu/discover-fish/species-profiles/bull-shark/'],
-      ['Texas Parks & Wildlife — Shark limits and identification','https://tpwd.texas.gov/regulations/outdoor-annual/fishing/shark-regulations/shark-limits'],
-      ['Texas Parks & Wildlife — Shark catch-and-release techniques','https://tpwd.texas.gov/regulations/outdoor-annual/fishing/saltwater-fishing/catch-and-release-techniques-for-sharks'],
+      ['NOAA Fisheries — Recreational shark regulations (Atlantic, Gulf, and Caribbean federal waters)','https://www.fisheries.noaa.gov/topic/atlantic-highly-migratory-species/recreational-fishing'],
+      ['NOAA Fisheries — State fishing regulations and licenses','https://www.fisheries.noaa.gov/topic/resources-fishing/recreational-fishing'],
       ['NOAA Fisheries — Shark bait restrictions in Gulf federal waters','https://www.fisheries.noaa.gov/bulletin/clarifications-use-shark-bait-gulf-mexico-fisheries']
     ];
 
@@ -1770,7 +1770,7 @@ data-search="castpoint lure selection field guide lures artificial bait lure cho
       live:'Live mullet or other locally present schooling baitfish are practical choices, especially when blacktips are feeding near the surface or around bait schools.',
       cut:'Fresh cut mullet, menhaden, or other oily baitfish can be fished on the bottom or while drifting. Use bait that is legal for the waterbody and fishery.',
       artificial:'Try a large baitfish-profile swimbait, metal spoon, or fast-moving plug when blacktips are visibly chasing bait near the surface.',
-      warning:'Blacktip sharks are powerful and can thrash or bite during landing. Use appropriate tackle and a planned release procedure. In Texas state waters, shark fishing requires a non-offset, non-stainless-steel circle hook when using natural bait; check current size, bag, and species rules before keeping one.'
+      warning:'Blacktip sharks are powerful and can thrash or bite during landing. Use appropriate tackle and a planned release procedure. Hook, permit, size, bag, and retention rules depend on the state, species, and whether you are in state or federal waters. Verify the current state regulations and applicable NOAA federal shark rules before fishing or keeping a shark.'
     };
     library['Bonnethead']={
       ...library['Bonnethead'],
@@ -1780,6 +1780,13 @@ data-search="castpoint lure selection field guide lures artificial bait lure cho
       artificial:'Try small crab-imitation flies, crab-style soft plastics, or shrimp imitations worked slowly over shallow flats. Bonnetheads are also caught on light tackle and fly gear.',
       warning:'Bonnetheads are generally less aggressive than larger sharks, but they can bite or thrash when handled. Use appropriate tackle, keep hands clear of the mouth, and follow current shark regulations.'
     };
+    // U.S.-wide regulation context: NOAA federal rules do not replace state/territorial rules.
+    const nationwideRegulationLinks=[
+      {label:'NOAA Fisheries — Federal and state recreational fishing regulations',url:'https://www.fisheries.noaa.gov/topic/resources-fishing/recreational-fishing'}
+    ];
+    ['Bull Shark','Blacktip Shark','Bonnethead'].forEach(name=>{
+      if(library[name])library[name].sources=[...(library[name].sources||[]),...nationwideRegulationLinks];
+    });
     // Bull Shark profile above retains its species-specific bait and handling guidance.
 
 
