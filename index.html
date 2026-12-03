@@ -656,6 +656,31 @@ button:focus-visible,a:focus-visible{outline:3px solid #d7b56e;outline-offset:3p
     </button>
   </div>
 
+  <div class="log-form" id="locationBaitSection" style="margin-top:18px">
+    <h3 style="color:var(--navy);margin:0 0 4px">What Are They Biting?</h3>
+    <p class="small-note">Choose a fish to see its natural forage and recommended live bait, cut bait, and artificial lures. No fishing location required.</p>
+    <p id="baitLocationLabel" class="catch-meta">Search for a fish or browse by water type to see what it eats and which baits to try.</p>
+    <label for="baitSpeciesSearch" class="small-note">Find a target species</label>
+    <div class="species-search-wrap">
+      <input id="baitSpeciesSearch" type="search" autocomplete="off" placeholder="Search common or scientific name…" aria-label="Search fish species">
+      <button id="baitSpeciesClear" class="species-search-clear" type="button" aria-label="Clear target species search" title="Clear search" hidden>×</button>
+    </div>
+    <div class="species-filter-row" role="group" aria-label="Fishing environment">
+      <button type="button" class="species-filter active" data-water="all">All waters</button>
+      <button type="button" class="species-filter" data-water="freshwater">Freshwater</button>
+      <button type="button" class="species-filter" data-water="saltwater">Saltwater</button>
+      <button type="button" class="species-filter" data-water="brackish">Brackish</button>
+    </div>
+    <label for="baitSpeciesGroup" class="small-note">Browse fish group</label>
+    <select id="baitSpeciesGroup" style="width:100%;margin:4px 0 10px">
+      <option value="all">All fish groups</option><option value="bass">Bass</option><option value="catfish">Catfish</option><option value="trout">Trout and salmon</option><option value="drum">Drum and croakers</option><option value="flatfish">Flounder and flatfish</option><option value="panfish">Panfish</option><option value="sharks">Sharks and rays</option><option value="other">Other fish</option>
+    </select>
+    <p id="baitSpeciesStatus" class="small-note" aria-live="polite">Search by a fish's common or scientific name. Online search expands the catalog beyond the built-in species list.</p>
+    <div id="baitSpeciesResults" class="species-results" role="listbox" aria-label="Species search results"></div>
+    <div id="baitSpeciesSelected" class="species-selected" hidden></div>
+    <div id="baitRecommendations" class="conditions-grid"></div>
+  </div>
+
   <p class="home-footnote">Your fishing records and inventory stay in this browser on this device. Export backups regularly from the relevant sections.</p>
 </section>
 <section id="guidesPanel" class="panel" hidden>
@@ -971,30 +996,6 @@ data-search="castpoint lure selection field guide lures artificial bait lure cho
       <p><a id="usgsWaterLink" href="https://waterdata.usgs.gov/nwis/rt" target="_blank" rel="noopener">Open USGS real-time water data</a> <span class="small-note">for nearby stream and lake monitoring sites, where available.</span></p>
     </div>
 
-  </div>
-  <div class="log-form" id="locationBaitSection" style="margin-top:18px" hidden>
-    <h3 style="color:var(--navy);margin:0 0 4px">Species-Based Bait Recommendations</h3>
-    <p class="small-note">Choose your target species. Recommendations start with its natural forage, then account for freshwater or Gulf Coast fishing style.</p>
-    <p id="baitLocationLabel" class="catch-meta"></p>
-    <label for="baitSpeciesSearch" class="small-note">Find a target species</label>
-    <div class="species-search-wrap">
-      <input id="baitSpeciesSearch" type="search" autocomplete="off" placeholder="Search common or scientific name…" aria-label="Search fish species">
-      <button id="baitSpeciesClear" class="species-search-clear" type="button" aria-label="Clear target species search" title="Clear search" hidden>×</button>
-    </div>
-    <div class="species-filter-row" role="group" aria-label="Fishing environment">
-      <button type="button" class="species-filter active" data-water="all">All waters</button>
-      <button type="button" class="species-filter" data-water="freshwater">Freshwater</button>
-      <button type="button" class="species-filter" data-water="saltwater">Saltwater</button>
-      <button type="button" class="species-filter" data-water="brackish">Brackish</button>
-    </div>
-    <label for="baitSpeciesGroup" class="small-note">Browse fish group</label>
-    <select id="baitSpeciesGroup" style="width:100%;margin:4px 0 10px">
-      <option value="all">All fish groups</option><option value="bass">Bass</option><option value="catfish">Catfish</option><option value="trout">Trout and salmon</option><option value="drum">Drum and croakers</option><option value="flatfish">Flounder and flatfish</option><option value="panfish">Panfish</option><option value="sharks">Sharks and rays</option><option value="other">Other fish</option>
-    </select>
-    <p id="baitSpeciesStatus" class="small-note" aria-live="polite">Search by a fish's common or scientific name. Online search expands the catalog beyond the built-in species list.</p>
-    <div id="baitSpeciesResults" class="species-results" role="listbox" aria-label="Species search results"></div>
-    <div id="baitSpeciesSelected" class="species-selected" hidden></div>
-    <div id="baitRecommendations" class="conditions-grid"></div>
   </div>
 </section>
 <section id="inventoryPanel" class="panel" hidden>
@@ -1612,9 +1613,8 @@ data-search="castpoint lure selection field guide lures artificial bait lure cho
   }));
   function renderBaitHelp(){
     const section=document.getElementById('locationBaitSection'),label=document.getElementById('baitLocationLabel'),cards=document.getElementById('baitRecommendations');
-    const place=conditionCoords?.label||document.getElementById('conditionPlace').value.trim(),surf=fishingMode==='surf';
-    section.hidden=!place;if(!place){label.textContent='';cards.innerHTML='';return;}
-    label.textContent=place+' · '+(surf?'Surf / Gulf Coast':'Freshwater');
+    section.hidden=false;
+    label.textContent='Choose a target species to view its natural forage and bait recommendations. These are general starting points; local conditions and regulations still matter.';
     const species=baitSpeciesCurrent?.common||'';
     const library={
       'Speckled Trout':{forage:'Shrimp, small mullet, menhaden, and other small baitfish',live:'Live shrimp under a popping cork; live or fresh finger mullet',cut:'Small pieces of fresh shrimp or cut bait when trout are feeding near bottom',artificial:'Soft-plastic shrimp and paddle tails, small suspending twitch baits, and topwater plugs'},
