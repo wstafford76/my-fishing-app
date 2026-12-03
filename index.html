@@ -1775,7 +1775,7 @@ data-search="castpoint lure selection field guide lures artificial bait lure cho
     const queryNorm=normalizeFishingPlaceName(query),nameNorm=normalizeFishingPlaceName(place.name);
     const tokens=queryNorm.split(' ').filter(t=>t.length>2);
     const matched=tokens.filter(t=>normalizeFishingPlaceName(place.name+' '+place.city+' '+place.state).split(' ').includes(t));
-    const waterIntent=/\\b(lake|lakes|pond|ponds|reservoir|river|rivers|creek|creeks|stream|streams|beach|beaches|bay|bays|ocean|sea|inlet|pass|pier|piers|jetty|jetties|marina|boat ramp|fishing pier)\\b/.test(queryNorm);
+    const waterIntent=/\b(lake|lakes|pond|ponds|reservoir|river|rivers|creek|creeks|stream|streams|beach|beaches|bay|bays|ocean|sea|inlet|pass|pier|piers|jetty|jetties|marina|boat ramp|fishing pier)\b/.test(queryNorm);
     const exact=nameNorm===queryNorm;
     const score=(category==='water'?60:category==='access'?55:category==='settlement'?25:0)+(exact?35:0)+(tokens.length?Math.round(20*matched.length/tokens.length):0);
     if(category==='unknown'||(waterIntent&&category!=='water'&&category!=='access'))return {accepted:false,category,score:0,confidence:'rejected'};
