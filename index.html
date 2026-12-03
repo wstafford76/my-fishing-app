@@ -1749,7 +1749,9 @@ data-search="castpoint lure selection field guide lures artificial bait lure cho
   }
   function isFishingRelevantSearchFeature(source,key,value){
     const k=String(key||'').toLowerCase(),v=String(value||'').toLowerCase(),type=(k+' '+v).trim();
-    // Reject transport, utility and other infrastructure even when its name matches a waterbody query.
+    // Reject roads, transport, utility and unrelated infrastructure even when names resemble a waterbody.
+    if(/^(highway|aeroway|railway|building|office|shop|amenity|craft|emergency|healthcare)$/.test(k))return false;
+    if(/^(motorway|trunk|primary|secondary|tertiary|unclassified|residential|service|living_street|pedestrian|footway|cycleway|track|road|street|lane|drive|path|bus_stop|platform|airport|aerodrome|airfield|dam|power_station|industrial|commercial|retail|hotel|restaurant|fire_station|school|hospital|parking|train_station)$/.test(v))return false;
     if(/airport|aerodrome|airfield|dam|power station|industrial|commercial|retail|hotel|restaurant|fire station|school|hospital|road|street|residential|parking|railway|train station/.test(type))return false;
     if(/natural (beach|bay|water|strait|coastline|reef|spring|wetland|waterfall)|waterway (river|stream|canal|riverbank|dock|boatyard)|leisure (marina|fishing|slipway)|man_made (pier|jetty|breakwater|slipway)|sport fishing|water (lake|pond|reservoir|lagoon|river|canal)|landuse reservoir|place (city|town|village|hamlet|suburb|neighbourhood|locality|island)/.test(type))return true;
     if(source==='open-meteo')return /^(city|town|village|hamlet|suburb|municipality|locality|lake|river|water|sea|ocean|island)$/.test(v);
@@ -2136,7 +2138,7 @@ data-search="castpoint lure selection field guide lures artificial bait lure cho
       if(landmarkResult.status==='fulfilled')for(const p of (landmarkResult.value||[])){const x=p.address||{};candidates.push({lat:Number(p.lat),lon:Number(p.lon),name:p.name||p.display_name.split(',')[0]||q,city:x.city||x.town||x.village||x.county||'',state:x.state||x.state_district||'',country:'United States',type:p.type||p.class||'Landmark',source:'nominatim',featureKey:p.class||'',featureValue:p.type||''});}
       if(photonResult.status==='fulfilled')for(const f of (photonResult.value.features||[])){const p=f.properties||{},coords=f.geometry?.coordinates||[];if(!isUnitedStatesPhotonPlace(p))continue;candidates.push({lat:Number(coords[1]),lon:Number(coords[0]),name:p.name||q,city:p.city||p.town||p.village||p.county||'',state:p.state||'',country:p.country||'United States',type:p.osm_value||p.type||'Mapped feature',source:'photon',featureKey:p.osm_key||p.type||'',featureValue:p.osm_value||''});}
       const miles=(a,b)=>{const rad=v=>v*Math.PI/180,dLat=rad(b.lat-a.lat),dLon=rad(b.lon-a.lon),h=Math.sin(dLat/2)**2+Math.cos(rad(a.lat))*Math.cos(rad(b.lat))*Math.sin(dLon/2)**2;return 3958.8*2*Math.atan2(Math.sqrt(h),Math.sqrt(1-h));};
-      const stopWords=new Set(['the','a','an','near','in','at','on','by','of','and','lake','lakes','pond','ponds','recreation','area','park','preserve','reservoir','fishing','location']);
+      const stopWords=new Set(['the','a','an','near','in','at','on','by','of','and','recreation','area','fishing','location']);
       const meaningful=normalized.split(' ').filter(t=>t.length>2&&!stopWords.has(t));
       const unique=[];
       for(const p of candidates){
@@ -2172,7 +2174,7 @@ data-search="castpoint lure selection field guide lures artificial bait lure cho
         return;
       }
       const heading=document.createElement('p');heading.className='small-note';
-      heading.textContent=unique.length+' relevant match'+(unique.length===1?'':'es')+' found. Results are ranked by name match, then distance. Choose the correct place before loading conditions.';
+      heading.textContent=unique.length+' relevant match'+(unique.length===1?'':'es')+' found. Choose the correct geographic location before loading conditions.';
       conditionSearchResults.append(heading);
       unique.slice(0,8).forEach(p=>{
         const button=document.createElement('button');button.type='button';button.className='action secondary';button.style.display='block';button.style.width='100%';button.style.textAlign='left';button.style.margin='6px 0';
