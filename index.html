@@ -690,6 +690,16 @@ button:focus-visible,a:focus-visible{outline:3px solid #d7b56e;outline-offset:3p
   <p class="home-footnote">Your fishing records and inventory stay in this browser on this device. Export backups regularly from the relevant sections.</p>
 </section>
 <section id="guidesPanel" class="panel" hidden>
+<input
+  id="search"
+  class="search"
+  type="search"
+  placeholder="Search fish, rigs, knots, or tackle…"
+  aria-label="Search fishing guides"
+>
+
+
+
 <div class="log-form species-reference-panel" id="speciesReferencePanel" style="margin-bottom:16px">
   <h2 style="color:var(--navy);margin:0 0 4px">Fish Species Reference</h2>
   <p class="small-note">Look up less commonly targeted, unusual, protected, or incidental species. Find identification, scientific names, natural diet, safety information, and available sources.</p>
@@ -701,14 +711,6 @@ button:focus-visible,a:focus-visible{outline:3px solid #d7b56e;outline-offset:3p
   <div id="speciesReferenceResults" class="species-results" role="listbox" aria-label="Species reference results"></div>
   <div id="speciesReferenceDetail" class="species-reference-detail" hidden></div>
 </div>
-<input
-  id="search"
-  class="search"
-  type="search"
-  placeholder="Search fish, rigs, knots, or tackle…"
-  aria-label="Search fishing guides"
->
-
 <nav aria-label="Guide categories">
   <button class="filter active" data-filter="all">All guides</button>
   <button class="filter" data-filter="freshwater">Freshwater</button>
