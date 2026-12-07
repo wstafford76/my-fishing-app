@@ -701,6 +701,7 @@ button:focus-visible,a:focus-visible{outline:3px solid #d7b56e;outline-offset:3p
   <button class="main-tab" data-panel="inventoryPanel">Tackle</button>
   <button class="main-tab" data-panel="logPanel">Log</button>
   <button class="main-tab" data-panel="guidesPanel">Guides</button>
+  <button class="main-tab" data-panel="baitPanel">Bait</button>
   <button class="main-tab" data-panel="dataManagementPanel">Data Management</button>
   <button class="main-tab" data-panel="helpPanel">Help</button>
 </nav>
@@ -728,9 +729,16 @@ button:focus-visible,a:focus-visible{outline:3px solid #d7b56e;outline-offset:3p
     <button class="home-action-card" type="button" data-open-panel="guidesPanel">
       <span class="home-card-icon" aria-hidden="true">▣</span><span class="home-card-title">Fishing guides</span><span class="home-card-copy">Find rig setups, lure references, and fishing tips.</span><span class="home-card-link">Browse guides →</span>
     </button>
+    <button class="home-action-card" type="button" data-open-panel="baitPanel">
+      <span class="home-card-icon" aria-hidden="true">◉</span><span class="home-card-title">What are they biting?</span><span class="home-card-copy">Find natural forage and recommended baits for your target fish.</span><span class="home-card-link">Find the right bait →</span>
+    </button>
   </div>
 
-  <div class="log-form" id="locationBaitSection" style="margin-top:18px">
+  <p class="home-footnote">Your fishing records and inventory stay in this browser on this device. Export backups regularly from the relevant sections.</p>
+</section>
+<section id="baitPanel" class="panel" hidden>
+  <div class="home-section-heading"><h2>What Are They Biting?</h2></div>
+  <div class="log-form" id="locationBaitSection">
     <h3 style="color:var(--navy);margin:0 0 4px">What Are They Biting?</h3>
     <p class="small-note">Choose a fish to see its natural forage and recommended live bait, cut bait, and artificial lures. For even better local insight, check with nearby bait shops and experienced anglers about what is working in your area.</p>
     <p id="baitLocationLabel" class="catch-meta">Search for a fish or browse by water type to see what it eats and which baits to try.</p>
@@ -754,8 +762,6 @@ button:focus-visible,a:focus-visible{outline:3px solid #d7b56e;outline-offset:3p
     <div id="baitSpeciesSelected" class="species-selected" hidden></div>
     <div id="baitRecommendations" class="conditions-grid"></div>
   </div>
-
-  <p class="home-footnote">Your fishing records and inventory stay in this browser on this device. Export backups regularly from the relevant sections.</p>
 </section>
 <section id="guidesPanel" class="panel" hidden>
 <input
