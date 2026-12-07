@@ -1743,7 +1743,7 @@ data-search="castpoint lure selection field guide lures artificial bait lure cho
     // Natural forage is separated from angler presentations; lure suggestions are not presented as proven species-specific facts.
     // CP-052: Never attach generic habitat/fishing pages as species references.
     // Profiles without a verified species-specific source intentionally omit the Sources card.
-    const addProfile=(names,profile)=>names.forEach(name=>{if(!library[name])library[name]={...profile,sources:profile.sources||[]};});
+    const addProfile=(names,profile)=>names.forEach(name=>{library[name]={...(library[name]||{}),...profile,sources:profile.sources||library[name]?.sources||[]};});
     const predatorFresh={water:'freshwater',forage:'Primarily small fish and/or aquatic invertebrates; exact prey changes with fish size, season, and the waterbody.',live:'Where legal, use appropriately sized minnows or other locally present natural prey.',cut:'Cut bait is not a standard first choice for this predator; use only where local regulations allow and the fishery supports it.',artificial:'Match local forage with appropriately sized minnow-imitating lures, jigs, or other presentations suited to the species and depth.'};
     const insectPanfish={water:'freshwater',forage:'Aquatic insects and larvae, small crustaceans, and tiny fish; diet varies by species and size.',live:'Worm pieces, insect larvae, or small insects such as crickets are practical natural baits.',cut:'Cut fish is generally unnecessary for these small panfish.',artificial:'Small jigs, tiny soft plastics, flies, and miniature spinners; keep lure size proportional to the fish.'};
     const catfishProfile={water:'freshwater',forage:'Bottom-oriented opportunistic feeder; foods can include aquatic insects, worms, crustaceans, mollusks, and fish.',live:'Worms, shrimp, or small live baitfish where legal and appropriate for the species.',cut:'Fresh cut shad or other locally available fish; prepared/stink baits are commonly used for channel and blue catfish.',artificial:'Natural bait is usually the more reliable starting point; some catfish will take lures, but this is not the primary recommendation.'};
@@ -1857,7 +1857,36 @@ data-search="castpoint lure selection field guide lures artificial bait lure cho
       ['NOAA Fisheries — Shark bait restrictions in Gulf federal waters','https://www.fisheries.noaa.gov/bulletin/clarifications-use-shark-bait-gulf-mexico-fisheries']
     ];
 
-    Object.entries(library).forEach(([name,item])=>{item.sources=(verifiedSpeciesSources[name]||[]).map(([label,url])=>({label,url}));});
+    // CP-052: species-specific authoritative reference sources for the ray/skate library.
+    Object.assign(verifiedSpeciesSources,{
+      'Southern Stingray':[['Florida Museum — Southern Stingray: identification, habitat and diet','https://www.floridamuseum.ufl.edu/discover-fish/species-profiles/southern-stingray/']],
+      'Atlantic Stingray':[['Florida Museum — Atlantic Stingray: biology and food habits','https://www.floridamuseum.ufl.edu/discover-fish/species-profiles/atlantic-stingray/']],
+      'Bluntnose Stingray':[['Florida Museum — Bluntnose Stingray: identification, habitat and diet','https://www.floridamuseum.ufl.edu/discover-fish/species-profiles/bluntnose-stingray/']],
+      'Roughtail Stingray':[['Florida Museum — Roughtail Stingray: habitat and food habits','https://www.floridamuseum.ufl.edu/discover-fish/species-profiles/roughtail-stingray/']],
+      'Yellow Stingray':[['Florida Museum — Yellow Stingray: identification and habitat','https://www.floridamuseum.ufl.edu/discover-fish/species-profiles/yellow-stingray/']],
+      'Round Stingray':[['Florida Museum — Round Stingray: habitat and food habits','https://www.floridamuseum.ufl.edu/discover-fish/species-profiles/round-stingray/']],
+      'Cownose Ray':[['Florida Museum — Cownose Ray: identification and food habits','https://www.floridamuseum.ufl.edu/discover-fish/species-profiles/cownose-ray/']],
+      'Spotted Eagle Ray':[['Florida Museum — Spotted Eagle Ray: identification and biology','https://www.floridamuseum.ufl.edu/discover-fish/species-profiles/spotted-eagle-ray/']],
+      'Bat Ray':[['Florida Museum — Bat Ray: diet and distribution','https://www.floridamuseum.ufl.edu/discover-fish/species-profiles/bat-ray/']],
+      'Bullnose Ray':[['Florida Museum — Bullnose Ray: identification and food habits','https://www.floridamuseum.ufl.edu/discover-fish/species-profiles/bullnose-ray/']],
+      'Smooth Butterfly Ray':[['Florida Museum — Smooth Butterfly Ray: identification and habitat','https://www.floridamuseum.ufl.edu/discover-fish/species-profiles/smooth-butterfly-ray/']],
+      'Spiny Butterfly Ray':[['Florida Museum — Spiny Butterfly Ray: identification and food habits','https://www.floridamuseum.ufl.edu/discover-fish/species-profiles/spiny-butterfly-ray/']],
+      'Lesser Electric Ray':[['Florida Museum — Lesser Electric Ray: biology and electric defense','https://www.floridamuseum.ufl.edu/discover-fish/species-profiles/lesser-electric-ray/']],
+      'Pacific Electric Ray':[['Florida Museum — Pacific Electric Ray: habitat and food habits','https://www.floridamuseum.ufl.edu/discover-fish/species-profiles/pacific-electric-ray/']],
+      'Atlantic Torpedo':[['Florida Museum — Atlantic Torpedo: identification and electric defense','https://www.floridamuseum.ufl.edu/discover-fish/species-profiles/atlantic-torpedo/']],
+      'Clearnose Skate':[['Florida Museum — Clearnose Skate: identification and habitat','https://www.floridamuseum.ufl.edu/discover-fish/species-profiles/clearnose-skate/']],
+      'Roundel Skate':[['Florida Museum — Roundel Skate: identification and food habits','https://www.floridamuseum.ufl.edu/discover-fish/species-profiles/roundel-skate/']],
+      'Little Skate':[['Florida Museum — Little Skate: identification and biology','https://www.floridamuseum.ufl.edu/discover-fish/species-profiles/little-skate/']],
+      'Winter Skate':[['Florida Museum — Winter Skate: habitat and food habits','https://www.floridamuseum.ufl.edu/discover-fish/species-profiles/winter-skate/']],
+      'Thorny Skate':[['Florida Museum — Thorny Skate: identification and biology','https://www.floridamuseum.ufl.edu/discover-fish/species-profiles/thorny-skate/']],
+      'Big Skate':[['Florida Museum — Big Skate: identification and habitat','https://www.floridamuseum.ufl.edu/discover-fish/species-profiles/big-skate/']],
+      'Longnose Skate':[['Florida Museum — Longnose Skate: identification and food habits','https://www.floridamuseum.ufl.edu/discover-fish/species-profiles/longnose-skate/']],
+      'Atlantic Guitarfish':[['Florida Museum — Atlantic Guitarfish: identification and food habits','https://www.floridamuseum.ufl.edu/discover-fish/species-profiles/atlantic-guitarfish/']],
+      'Smalltooth Sawfish':[['NOAA Fisheries — Smalltooth Sawfish: identification, diet and endangered status','https://www.fisheries.noaa.gov/species/smalltooth-sawfish'],['Florida Fish and Wildlife — Smalltooth Sawfish: identification and protections','https://myfwc.com/wildlifehabitats/profiles/saltwater/smalltooth-sawfish/']],
+      'Atlantic Devil Ray':[['Florida Museum — Atlantic Devil Ray: identification and food habits','https://www.floridamuseum.ufl.edu/discover-fish/species-profiles/atlantic-devil-ray/']],
+      'Giant Manta Ray':[['Florida Museum — Manta Ray: identification, filter-feeding and habitat','https://www.floridamuseum.ufl.edu/discover-fish/species-profiles/manta-ray/']]
+    });
+    Object.entries(library).forEach(([name,item])=>{item.sources=verifiedSpeciesSources[name]?verifiedSpeciesSources[name].map(([label,url])=>({label,url})):(item.sources||[]);});
     // CP-052: species-specific, practical shark fishing guidance (prey-based).
     library['Blacktip Shark']={
       ...library['Blacktip Shark'],
