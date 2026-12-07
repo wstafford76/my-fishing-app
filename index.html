@@ -631,6 +631,13 @@ button:focus-visible,a:focus-visible{outline:3px solid #d7b56e;outline-offset:3p
 .species-reference-panel .species-result:hover>span:last-child{background:#e5bd61;border-color:#946b1e}
 .species-reference-panel .species-result:focus-visible{outline:3px solid #d7a83d;outline-offset:2px}
 
+
+/* CP-052: species reference opens as a dedicated guide, keeping the guide index compact */
+.species-reference-view{margin-top:8px}
+.species-reference-toolbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.species-reference-toolbar strong{font-size:1rem}
+#guides .card[data-category="reference"] .tag{background:#d9b45d;color:#142536}
+
 </style>
 </head>
 
@@ -723,16 +730,7 @@ button:focus-visible,a:focus-visible{outline:3px solid #d7b56e;outline-offset:3p
 
 
 
-<div class="species-reference-panel" id="speciesReferencePanel">
-  <h3 class="species-reference-heading">Fish Species Reference</h3>
-  <div class="species-reference-controls">
-    <div class="species-search-wrap"><input id="speciesReferenceSearch" type="search" autocomplete="off" placeholder="Search species…" aria-label="Search species reference"><button id="speciesReferenceClear" class="species-search-clear" type="button" aria-label="Clear species reference search" hidden>×</button></div>
-    <select id="speciesReferenceGroup" class="species-group-select" aria-label="Filter species group"><option value="all">All species groups</option><option value="stingrays">Stingrays</option><option value="eagle-rays">Eagle rays</option><option value="butterfly-rays">Butterfly rays</option><option value="electric-rays">Electric rays</option><option value="skates">Skates</option><option value="guitarfish">Guitarfish</option><option value="sawfish">Sawfish</option><option value="manta-rays">Manta / devil rays</option></select>
-  </div>
-  <p id="speciesReferenceStatus" class="species-reference-status" aria-live="polite">Search or browse species.</p>
-  <div id="speciesReferenceResults" class="species-results" role="listbox" aria-label="Species reference results"></div>
-  <div id="speciesReferenceDetail" class="species-reference-detail" hidden></div>
-</div>
+
 <nav aria-label="Guide categories">
   <button class="filter active" data-filter="all">All guides</button>
   <button class="filter" data-filter="freshwater">Freshwater</button>
@@ -741,6 +739,13 @@ button:focus-visible,a:focus-visible{outline:3px solid #d7b56e;outline-offset:3p
 </nav>
 
 <section id="guides" class="grid" aria-live="polite">
+<article class="card" data-category="reference" data-search="fish species reference identification scientific names diet habitat safety rays skates stingrays sharks freshwater saltwater">
+  <span class="tag">SPECIES</span>
+  <h2>Fish Species Reference</h2>
+  <p>Look up species identification, natural diet, habitat, safety, and reference sources.</p>
+  <button class="open" type="button" id="openSpeciesReference">Open reference</button>
+</article>
+
 
 <article class="card"
 data-category="freshwater"
@@ -1238,6 +1243,23 @@ data-search="castpoint lure selection field guide lures artificial bait lure cho
   <div id="catchList" class="catch-list"><p class="small-note">Your saved catches will appear here.</p></div>
 </section>
 
+<section id="speciesReferenceView" class="species-reference-view" hidden>
+  <div class="pdf-toolbar species-reference-toolbar">
+    <button type="button" id="closeSpeciesReference">← Back to guides</button>
+    <strong>Fish Species Reference</strong>
+  </div>
+  <div class="species-reference-panel" id="speciesReferencePanel">
+  <h3 class="species-reference-heading">Fish Species Reference</h3>
+  <div class="species-reference-controls">
+    <div class="species-search-wrap"><input id="speciesReferenceSearch" type="search" autocomplete="off" placeholder="Search species…" aria-label="Search species reference"><button id="speciesReferenceClear" class="species-search-clear" type="button" aria-label="Clear species reference search" hidden>×</button></div>
+    <select id="speciesReferenceGroup" class="species-group-select" aria-label="Filter species group"><option value="all">All species groups</option><option value="stingrays">Stingrays</option><option value="eagle-rays">Eagle rays</option><option value="butterfly-rays">Butterfly rays</option><option value="electric-rays">Electric rays</option><option value="skates">Skates</option><option value="guitarfish">Guitarfish</option><option value="sawfish">Sawfish</option><option value="manta-rays">Manta / devil rays</option></select>
+  </div>
+  <p id="speciesReferenceStatus" class="species-reference-status" aria-live="polite">Search or browse species.</p>
+  <div id="speciesReferenceResults" class="species-results" role="listbox" aria-label="Species reference results"></div>
+  <div id="speciesReferenceDetail" class="species-reference-detail" hidden></div>
+</div>
+</section>
+
 </main>
 
 <footer>ModusCast · Your fishing companion</footer>
@@ -1292,7 +1314,8 @@ data-search="castpoint lure selection field guide lures artificial bait lure cho
 
       const categoryMatches =
         selectedCategory === 'all' ||
-        card.dataset.category === selectedCategory;
+        card.dataset.category === selectedCategory ||
+        card.dataset.category === 'reference';
 
       const searchMatches =
         query === '' ||
@@ -1345,6 +1368,22 @@ data-search="castpoint lure selection field guide lures artificial bait lure cho
 
   updateGuides();
 
+  // Open the species reference as a dedicated guide view, not inline on the guides page.
+  const speciesReferenceView=document.getElementById('speciesReferenceView');
+  const openSpeciesReference=document.getElementById('openSpeciesReference');
+  const closeSpeciesReference=document.getElementById('closeSpeciesReference');
+  const guideSearch=document.getElementById('search');
+  const guideFilters=document.querySelector('nav[aria-label="Guide categories"]');
+  function showSpeciesReference(show){
+    speciesReferenceView.hidden=!show;
+    guideSearch.hidden=show;
+    guideFilters.hidden=show;
+    guideList.hidden=show;
+    if(!show){guideSearch.focus();}
+    else{document.getElementById('speciesReferenceSearch')?.focus();}
+  }
+  openSpeciesReference?.addEventListener('click',()=>showSpeciesReference(true));
+  closeSpeciesReference?.addEventListener('click',()=>showSpeciesReference(false));
 
   // Main section tabs
   const mainTabs = Array.from(document.querySelectorAll('.main-tab'));
