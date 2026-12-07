@@ -1714,7 +1714,7 @@ data-search="castpoint lure selection field guide lures artificial bait lure cho
   function renderBaitHelp(){
     const section=document.getElementById('locationBaitSection'),label=document.getElementById('baitLocationLabel'),referenceMode=baitSpeciesIsReference(baitSpeciesCurrent||{}),cards=(referenceMode?document.getElementById('speciesReferenceRecommendations'):null)||document.getElementById('baitRecommendations');
     section.hidden=false;
-    const referenceView=baitSpeciesMode==='reference'||baitSpeciesIsReference(baitSpeciesCurrent||{});
+    const referenceView=baitSpeciesIsReference(baitSpeciesCurrent||{});
     label.textContent=referenceView?'Species reference: identification, natural diet, and safety information. These species are not commonly targeted with recreational fishing gear.':'Choose a target species to view its natural forage and practical bait and lure recommendations. These are general starting points; local conditions and regulations still matter.';
     const species=baitSpeciesCurrent?.common||'';
     const library={
