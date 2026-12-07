@@ -1621,7 +1621,7 @@ data-search="castpoint lure selection field guide lures artificial bait lure cho
       const button=document.createElement('button');button.type='button';button.className='species-result';button.setAttribute('role','option');
       const wrap=document.createElement('span'),name=document.createElement('strong'),scientific=document.createElement('small'),action=document.createElement('span');
       name.textContent=item.common;scientific.textContent=(item.scientific||'Scientific name unavailable')+' · '+(item.water||'Habitat not classified');wrap.append(name,scientific);action.textContent='View';button.append(wrap,action);
-      button.addEventListener('click',()=>{baitSpeciesCurrent=item;speciesReferenceDetail.hidden=false;speciesReferenceDetail.replaceChildren();const title=document.createElement('h3');title.textContent=item.common;const meta=document.createElement('p');meta.className='small-note';meta.textContent=item.scientific||'Scientific name unavailable';const detail=document.createElement('div');detail.id='baitRecommendations';detail.className='conditions-grid';speciesReferenceDetail.append(title,meta,detail);renderBaitHelp();});
+      button.addEventListener('click',()=>{baitSpeciesCurrent=item;speciesReferenceDetail.hidden=false;speciesReferenceDetail.replaceChildren();const title=document.createElement('h3');title.textContent=item.common;const meta=document.createElement('p');meta.className='small-note';meta.textContent=item.scientific||'Scientific name unavailable';const detail=document.createElement('div');detail.id='speciesReferenceRecommendations';detail.className='conditions-grid';speciesReferenceDetail.append(title,meta,detail);renderBaitHelp();});
       speciesReferenceResults.append(button);
     });
     speciesReferenceStatus.textContent=matches.length+' reference species in this catalog.';
@@ -1688,7 +1688,7 @@ data-search="castpoint lure selection field guide lures artificial bait lure cho
     baitSpeciesWater=button.dataset.water;document.querySelectorAll('.species-filter').forEach(item=>item.classList.toggle('active',item===button));baitSpeciesSearchRun();
   }));
   function renderBaitHelp(){
-    const section=document.getElementById('locationBaitSection'),label=document.getElementById('baitLocationLabel'),cards=document.getElementById('baitRecommendations');
+    const section=document.getElementById('locationBaitSection'),label=document.getElementById('baitLocationLabel'),cards=(baitSpeciesMode==='reference'?document.getElementById('speciesReferenceRecommendations'):null)||document.getElementById('baitRecommendations');
     section.hidden=false;
     const referenceView=baitSpeciesMode==='reference'||baitSpeciesIsReference(baitSpeciesCurrent||{});
     label.textContent=referenceView?'Species reference: identification, natural diet, and safety information. These species are not commonly targeted with recreational fishing gear.':'Choose a target species to view its natural forage and practical bait and lure recommendations. These are general starting points; local conditions and regulations still matter.';
