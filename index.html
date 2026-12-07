@@ -1448,10 +1448,23 @@ data-search="castpoint lure selection field guide lures artificial bait lure cho
 
   // Main section tabs
   const mainTabs = Array.from(document.querySelectorAll('.main-tab'));
+  let activeMainPanel = 'homePanel';
   mainTabs.forEach(tab => tab.addEventListener('click', () => {
+    const nextPanel = tab.dataset.panel;
+    // Fully close the previously selected section before opening the next one.
+    document.querySelectorAll('main > .panel').forEach(panel => {
+      panel.hidden = panel.id !== nextPanel;
+      panel.setAttribute('aria-hidden', panel.id !== nextPanel ? 'true' : 'false');
+    });
     mainTabs.forEach(t => t.classList.toggle('active', t === tab));
-    document.querySelectorAll('.panel').forEach(p => p.hidden = p.id !== tab.dataset.panel);
-    if(tab.dataset.panel==='conditionsPanel'){initFishingMap();if(fishingMap)setTimeout(()=>fishingMap.invalidateSize(),180);renderBaitHelp();}
+    // Close transient guide subviews when navigating away from Guides.
+    if(nextPanel !== 'guidesPanel' && typeof showSpeciesReference === 'function') showSpeciesReference(false);
+    if(nextPanel !== 'guidesPanel') {
+      const speciesDetail = document.getElementById('speciesReferenceDetail');
+      if(speciesDetail) speciesDetail.hidden = true;
+    }
+    activeMainPanel = nextPanel;
+    if(nextPanel==='conditionsPanel'){initFishingMap();if(fishingMap)setTimeout(()=>fishingMap.invalidateSize(),180);renderBaitHelp();}
   }));
   // Home dashboard shortcuts use the same section navigation as the main tabs.
   document.querySelectorAll('[data-open-panel]').forEach(button => button.addEventListener('click', () => {
