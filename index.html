@@ -696,53 +696,59 @@ button:focus-visible,a:focus-visible{outline:3px solid #d7b56e;outline-offset:3p
 }
 
 
-/* Responsive rig guides — dark-shell heading contrast, readable cards, stacked mobile assembly */
-.rig-guide-view{position:fixed;inset:0;z-index:1200;background:#0b1b2b;color:#f4f7fa;overflow-y:auto;padding:0 0 calc(24px + env(safe-area-inset-bottom))}
-.rig-guide-top{position:sticky;top:0;z-index:2;background:linear-gradient(120deg,#0b1b2b,#153650);color:#fff;border-bottom:4px solid #d7a83d;padding:12px 16px;display:flex;align-items:center;gap:14px}
-.rig-guide-top button{background:#fff;color:#0b1b2b;border:0;border-radius:9px;padding:9px 13px;font:inherit;font-weight:700}
-.rig-guide-top strong{font-size:1rem;line-height:1.2;color:#fff}
-.rig-guide-content{max-width:900px;margin:0 auto;padding:18px 16px 34px;color:#f4f7fa}
-.rig-guide-content h2{font-size:clamp(1.45rem,5vw,2rem);line-height:1.15;color:#fff!important;margin:12px 0 8px;text-shadow:none}
-.rig-guide-content .tag{display:inline-block;color:#65470a!important;background:#fff2cc;border:1px solid #dfbd67;border-radius:999px;padding:4px 10px;font-weight:800}
-.rig-guide-intro{color:#d8e3ec!important;font-size:1rem;line-height:1.55;margin:0 0 16px;opacity:1!important}
-.rig-guide-section{background:#fff;color:#182735;border:1px solid #d8e0e6;border-radius:14px;padding:16px;margin:14px 0;box-shadow:0 2px 8px rgba(16,36,58,.05)}
-.rig-guide-section h3{font-size:1.05rem;color:#0b1b2b!important;margin:0 0 10px}
-.rig-guide-section p,.rig-guide-section li{color:#263746!important;opacity:1!important;line-height:1.6}
-.rig-guide-section p{margin:0 0 9px}
-.rig-guide-section ul{padding-left:21px;margin:8px 0 0}
-.rig-guide-section li{margin:7px 0}
-.rig-guide-section .small-note{color:#526779!important;opacity:1!important}
-.rig-component-list{display:grid;gap:9px}
-.rig-component{display:grid;grid-template-columns:38px minmax(0,1fr);gap:10px;align-items:start;padding:10px 0;border-bottom:1px solid #d8e0e6}
-.rig-component:last-child{border-bottom:0}
-.rig-component-num{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:#0b1b2b;color:#f2c14e;font-weight:800}
-.rig-component strong{display:block;color:#0b1b2b!important;margin-bottom:2px}
-.rig-component p{margin:0;color:#263746!important;opacity:1!important;font-size:.96rem;line-height:1.55}
-.rig-assembly{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 8px;align-items:start;padding:8px 0 4px;overflow:visible}
-.rig-assembly-item{min-width:0;text-align:center;position:relative}
-.rig-assembly-item .node{height:38px;display:grid;place-items:center;position:relative}
-.rig-assembly-item .node:before{content:"";position:absolute;left:0;right:0;top:17px;height:3px;background:#21845e}
-.rig-assembly-item:first-child .node:before{left:50%}
-.rig-assembly-item .dot{z-index:1;width:17px;height:17px;border-radius:50%;background:#d7a83d;border:3px solid #0b1b2b;box-shadow:0 0 0 3px #fff}
-.rig-assembly-item strong{display:block;font-size:.82rem;color:#0b1b2b!important;line-height:1.3;overflow-wrap:anywhere}
-.rig-assembly-item small{display:block;color:#526779!important;font-size:.75rem;margin-top:3px}
-.rig-guide-tip{background:#fff6dc;color:#263746;border:1px solid #ead49b;border-left:5px solid #d7a83d;border-radius:10px;padding:13px 15px;margin-top:14px;line-height:1.55}
-.rig-guide-tip strong{color:#0b1b2b!important}
-@media(max-width:600px){
- .rig-guide-content{padding:14px 12px 28px}
- .rig-guide-section{padding:14px;border-radius:12px}
- .rig-guide-top{padding:10px 12px}
- .rig-guide-top strong{font-size:.92rem}
- .rig-guide-section p,.rig-guide-section li,.rig-component p{font-size:.95rem}
- .rig-assembly{grid-template-columns:minmax(0,1fr);gap:0;padding:0}
- .rig-assembly-item{display:grid;grid-template-columns:38px minmax(0,1fr);column-gap:10px;align-items:center;text-align:left;padding:9px 0;border-bottom:1px solid #e5ebef}
- .rig-assembly-item:last-child{border-bottom:0}
- .rig-assembly-item .node{grid-column:1;grid-row:1 / span 2;height:34px}
- .rig-assembly-item .node:before{left:17px;right:auto;top:-9px;bottom:-9px;width:3px;height:auto}
- .rig-assembly-item:first-child .node:before{top:17px}
- .rig-assembly-item strong{grid-column:2;grid-row:1;font-size:.94rem}
- .rig-assembly-item small{grid-column:2;grid-row:2;font-size:.8rem;margin-top:1px}
-}
+/* ModusCast interactive rigging tools */
+.rig-guide-view{position:fixed;inset:0;z-index:1200;background:#071827;color:#f4f7fa;overflow-y:auto;padding-bottom:calc(86px + env(safe-area-inset-bottom))}
+.rig-guide-top{position:sticky;top:0;z-index:5;background:#0b2236;border-bottom:3px solid #d7a83d;padding:11px 14px;display:flex;align-items:center;gap:12px}
+.rig-guide-top button,.rig-action{border:1px solid #d6b45e;border-radius:10px;background:#f8e7b6;color:#142b3d;padding:10px 13px;font-weight:800;font-size:.9rem}
+.rig-guide-top strong{color:#fff;font-size:.96rem}
+.rig-guide-content{max-width:760px;margin:auto;padding:16px 13px 24px}
+.rig-guide-content h2{font-size:1.55rem;color:#fff;margin:10px 0 6px}
+.rig-guide-content .tag{display:inline-block;background:#f8e7b6;color:#5b410e;border-radius:99px;padding:5px 11px;font-size:.75rem;font-weight:900}
+.rig-guide-intro{color:#d9e5ed;line-height:1.55;margin:0 0 14px}
+.rig-guide-section{background:#fff;color:#172b3a;border:1px solid #d6e0e7;border-radius:15px;padding:15px;margin:13px 0;box-shadow:0 3px 12px #0002}
+.rig-guide-section h3{font-size:1.08rem;color:#0b2236;margin:0 0 10px}
+.rig-guide-section p,.rig-guide-section li{color:#263b4b;line-height:1.55}
+.rig-guide-section p{margin:0 0 8px}
+.rig-guide-section ul{padding-left:21px;margin:7px 0}
+.rig-guide-section li{margin:6px 0}
+.rig-guide-section .small-note{font-size:.82rem;color:#536b7c}
+.rig-context-tags{display:flex;flex-wrap:wrap;gap:7px;margin:9px 0 14px}
+.rig-context-tags span{background:#173b53;color:#fff;border:1px solid #42647a;border-radius:99px;padding:6px 10px;font-size:.76rem;font-weight:750}
+.rig-anatomy{display:grid;gap:8px;margin-top:8px}
+.rig-anatomy-item{display:grid;grid-template-columns:42px minmax(0,1fr);gap:10px;align-items:center;width:100%;text-align:left;background:#f3f7fa;border:1px solid #d7e1e8;border-radius:11px;padding:9px;color:#172b3a}
+.rig-anatomy-item[aria-pressed="true"]{border:2px solid #b98720;background:#fff8e6}
+.rig-anatomy-num{width:34px;height:34px;display:grid;place-items:center;border-radius:50%;background:#0b2a43;color:#f7d26f;font-weight:900}
+.rig-anatomy-item strong{display:block;font-size:.92rem;color:#10283b}
+.rig-anatomy-item small{display:block;color:#52697a;font-size:.78rem;margin-top:2px}
+.rig-inspect{background:#eaf2f7;border-left:4px solid #c6952c;padding:11px 12px;border-radius:8px;margin-top:10px;color:#1b3345}
+.rig-inspect strong{color:#0b2236}
+.rig-checklist{display:grid;gap:8px}
+.rig-check-item{display:flex;gap:10px;align-items:center;border:1px solid #d7e1e8;border-radius:10px;padding:10px;background:#f8fafb}
+.rig-check-item input{width:21px;height:21px;accent-color:#176b50;flex:0 0 auto}
+.rig-check-item span{font-weight:700;color:#1b3345}
+.rig-progress{height:8px;border-radius:99px;background:#e1e8ed;overflow:hidden;margin:9px 0}
+.rig-progress>span{display:block;height:100%;background:#19835e;width:0;transition:width .2s}
+.rig-accordion{border:1px solid #d7e1e8;border-radius:11px;margin:8px 0;overflow:hidden}
+.rig-accordion summary{cursor:pointer;list-style:none;padding:12px;background:#f3f7fa;color:#10283b;font-weight:800;display:flex;gap:9px;align-items:center}
+.rig-accordion summary::-webkit-details-marker{display:none}
+.rig-accordion summary:before{content:"+";font-size:1.2rem;color:#9b7018}
+.rig-accordion[open] summary:before{content:"−"}
+.rig-step-body{padding:12px;color:#263b4b;line-height:1.55}
+.rig-step-body p{margin:0 0 7px}
+.rig-mini-illustration{display:flex;align-items:center;gap:6px;flex-wrap:wrap;background:#eaf2f7;padding:9px;border-radius:8px;margin-top:8px;font-size:.78rem;font-weight:750;color:#15364d}
+.rig-mini-illustration span{background:#fff;border:1px solid #c9d8e2;border-radius:6px;padding:5px 7px}
+.rig-sim{background:#0b263c;border-radius:12px;padding:13px;color:#fff}
+.rig-sim label{display:block;color:#fff;font-weight:800;margin-bottom:8px}
+.rig-sim input{width:100%;accent-color:#f0c75b}
+.rig-sim-track{height:92px;position:relative;margin-top:8px;border-bottom:5px solid #c5a45c;background:linear-gradient(#b9d8e8,#e7f0f4);border-radius:8px;overflow:hidden}
+.rig-sim-weight{position:absolute;left:var(--weight-x,45%);bottom:7px;width:19px;height:19px;border-radius:50%;background:#68737c;border:2px solid #36434d;transition:left .2s}
+.rig-sim-bait{position:absolute;left:var(--bait-x,65%);bottom:24px;width:32px;height:9px;border-radius:50%;background:#4e9b64;transform:rotate(-10deg);transition:left .2s,bottom .2s}
+.rig-sim-status{font-size:.84rem;color:#e8edf2;margin:8px 0 0}
+.rig-bottom-actions{position:fixed;z-index:6;bottom:0;left:0;right:0;background:#0b2236;border-top:1px solid #476174;padding:10px 13px calc(10px + env(safe-area-inset-bottom));display:flex;gap:9px;justify-content:center}
+.rig-bottom-actions button{flex:1;max-width:340px}
+.rig-save-status{font-size:.82rem;color:#476174;margin-top:8px}
+@media(min-width:650px){.rig-guide-content{padding:22px 18px}.rig-anatomy{grid-template-columns:1fr 1fr}.rig-guide-top{padding:13px max(18px,calc((100vw - 760px)/2))}}
+@media(prefers-reduced-motion:reduce){.rig-progress>span,.rig-sim-weight,.rig-sim-bait{transition:none}}
 
 </style>
 </head>
@@ -1385,7 +1391,7 @@ data-search="castpoint lure selection field guide lures artificial bait lure cho
 
 
 <section id="rigGuideView" class="rig-guide-view" hidden aria-label="Interactive fishing rig guide">
-  <div class="rig-guide-top"><button type="button" id="rigGuideClose">← Guides</button><strong id="rigGuideBarTitle">Rig guide</strong></div>
+  <div class="rig-guide-top"><button type="button" id="rigGuideClose">← Guides</button><strong id="rigGuideBarTitle">Rig guide</strong></div><div class="rig-bottom-actions"><button type="button" class="rig-action" id="rigSaveSetup">Save setup</button><button type="button" class="rig-action" id="rigKnotShortcut">Knot guide</button></div>
   <div class="rig-guide-content" id="rigGuideContent"></div>
 </section>
 
@@ -1459,26 +1465,125 @@ data-search="castpoint lure selection field guide lures artificial bait lure cho
   const rigGuideView=document.getElementById('rigGuideView');
   const rigGuideContent=document.getElementById('rigGuideContent');
   const rigGuideBarTitle=document.getElementById('rigGuideBarTitle');
+  const rigGuideEnhancements={
+    "freshwater-carolina":{
+      tags:["Bottom contact","Slow presentation","Cover adaptable","Freshwater"],
+      details:[
+        "Use a smooth sliding weight that can pass freely on the main line. Select a weight only heavy enough to maintain useful bottom contact.",
+        "A bead is optional. It can cushion contact between the weight and the swivel knot; material and color are preference choices, not requirements.",
+        "The sliding bullet weight moves along the main line. Choose its mass for depth, wind, current, casting needs, and the rod's rating.",
+        "The second bead is optional and can protect the swivel knot from repeated weight contact.",
+        "Use a swivel suited to the line diameter and expected load. It joins the main line to the leader.",
+        "Leader material and length depend on cover, abrasion, water clarity, and how freely the bait should move.",
+        "Choose hook style and size to fit the bait or lure and the fish being pursued. Do not assume one hook fits every species."
+      ],
+      checklist:["Main line","Sliding bullet weight","Bead(s) — optional","Swivel","Leader line","Hook","Bait or lure"],
+      steps:[
+        ["Slide the weight and optional bead onto the main line","Thread the main line through the sliding weight. Add a bead if you want a buffer between the weight and swivel.","Main line → optional bead → sliding weight → optional second bead"],
+        ["Connect the main line to the swivel","Tie the main line to one end of the swivel using a knot appropriate for your line type and diameter. Check that the weight slides freely above it.","Main line → swivel"],
+        ["Attach the leader","Tie leader material to the other end of the swivel. Adjust length for cover, clarity, abrasion, and desired movement.","Swivel → leader"],
+        ["Tie on the hook and bait","Attach a hook suited to the bait or lure. Rig soft plastics straight if using them; choose exposed or weedless presentation for the cover.","Leader → hook → bait or lure"]
+      ],
+      inspect:"Use depth, wind, current, cover, line diameter, and rod rating to choose components. There is no single correct weight, leader length, or hook size for every fishery."
+    },
+    "saltwater-carolina":{
+      tags:["Bottom contact","Current edges","Bait presentation","Fresh or saltwater tackle not interchangeable"],
+      details:[
+        "Select main-line material and strength to suit the reel, rod, structure, and expected fish.",
+        "An optional bead can cushion contact between the sliding sinker and the swivel connection.",
+        "The egg sinker slides on the main line and helps keep bait near the bottom. Select weight for depth and current rather than using one fixed size.",
+        "An optional second bead can protect the swivel knot from the sinker.",
+        "Choose a corrosion-resistant swivel with a suitable strength rating for the line and leader.",
+        "Leader material, strength, and length depend on abrasion, clarity, current, and bait movement.",
+        "Match hook style and size to bait and the fish being pursued. Use tackle appropriate to the expected load."
+      ],
+      checklist:["Main line","Sliding egg sinker","Bead(s) — optional","Saltwater-rated swivel","Leader line","Hook","Bait"],
+      steps:[
+        ["Slide sinker and optional beads onto the main line","Thread the main line through the egg sinker. Add one or two beads only if you want the cushioning they provide.","Main line → optional bead → egg sinker → optional bead"],
+        ["Tie the main line to the swivel","Connect the main line to a corrosion-resistant swivel with a knot suited to your line.","Main line → swivel"],
+        ["Attach a suitable leader","Tie the leader to the other end of the swivel. Adjust length for current, water clarity, abrasion, and bait movement.","Swivel → leader"],
+        ["Attach hook and bait","Choose a hook that fits the bait and target fish. Check the leader and knots after fishing around shell, rock, or other abrasive structure.","Leader → hook → bait"]
+      ],
+      inspect:"The sinker weight and leader are condition-dependent. Consider current, depth, surf or boat movement, bottom type, abrasion, and the tackle's rated capacity."
+    },
+    "surf-fish-finder":{
+      tags:["Surf and current","Larger bait","Sliding sinker","Heavy tackle"],
+      details:[
+        "Choose line strength to match the rod, reel, drag, casting load, and expected fish.",
+        "A sinker slide lets the sinker move independently on the main line. Confirm that the slide fits the line and sinker attachment.",
+        "A bead can cushion the connection between the slide and swivel.",
+        "Use a corrosion-resistant heavy-duty swivel rated for the expected load.",
+        "Choose abrasion-resistant leader material and length for surf, structure, bait size, and target fish.",
+        "A circle hook can be useful with bait. Match its size and gap to the bait and fish; follow proper circle-hook use.",
+        "Select a compatible sinker shape and weight for bottom type and current. Never exceed the rod's casting rating."
+      ],
+      checklist:["Main line","Sinker slide","Compatible surf sinker","Bead","Heavy-duty swivel","Abrasion-resistant leader","Hook","Bait"],
+      steps:[
+        ["Fit the sinker slide and bead","Thread the main line through the sinker slide. Add a bead to cushion the swivel connection if desired.","Main line → sinker slide → bead"],
+        ["Connect the swivel","Tie the main line to a corrosion-resistant swivel with a knot suited to the line and expected load.","Main line → swivel"],
+        ["Attach the leader","Connect abrasion-resistant leader material to the other end of the swivel. Select length for surf, bait, and structure.","Swivel → heavy leader"],
+        ["Attach the hook and bait","Choose a hook matched to bait size and target fish. Check that the complete rig is within rod, reel, line, and drag ratings.","Leader → hook → bait"]
+      ],
+      inspect:"For surf use, consider wave action, current, casting distance, bottom type, abrasion, sinker retention, and the rod's printed sinker/casting range."
+    },
+    "soft-plastic":{
+      tags:["Search water","Adjustable depth","Multiple hook styles","Forage imitation"],
+      details:[
+        "Select main line for casting distance, sensitivity, cover, and the rod and reel combination.",
+        "A leader may provide abrasion resistance or a useful connection between braid and terminal tackle. Select material for the water and cover.",
+        "A swivel is optional and not required for every soft-plastic presentation.",
+        "Choose a jighead, weighted hook, or unweighted hook to suit lure profile, depth, current, and cover.",
+        "Select soft-plastic shape, size, buoyancy, and action to represent available forage and the desired presentation.",
+        "Use a reliable connection knot suited to the line and terminal tackle. A knot reference can be added as a separate guide."
+      ],
+      checklist:["Main line","Leader — as needed","Jighead or suitable hook","Optional weight","Soft-plastic lure","Connection knot checked"],
+      steps:[
+        ["Choose the hook and weight style","Use a jighead for a combined hook-and-weight setup, or select a weighted/unweighted hook for the cover and depth.","Jighead OR weighted/unweighted hook"],
+        ["Connect the leader if using one","Join leader to main line with a suitable connection. A swivel is optional and should only be added when useful for the presentation.","Main line → optional leader"],
+        ["Rig the soft plastic straight","Align the lure body with the hook so it tracks naturally. Select exposed or weedless positioning based on snags and cover.","Hook → soft plastic"],
+        ["Check the action before casting","Inspect the lure for a straight body, secure head, and natural movement. Adjust weight and retrieve to hold the intended depth.","Check alignment → test action"]
+      ],
+      inspect:"Depth, current, lure buoyancy, hook design, and cover determine the best hook/weight combination. A jighead is common, but it is not the only way to rig a soft plastic."
+    }
+  };
+  const rigChecklistKey='moduscast-rig-checklists-v1';
+  const rigSavedKey='moduscast-saved-rigs-v1';
+  let activeRigKey=null;
+  let activeRigComponent=0;
+  function readRigStore(key){try{return JSON.parse(localStorage.getItem(key)||'{}')}catch(e){return {}}}
+  function saveRigStore(key,value){try{localStorage.setItem(key,JSON.stringify(value));return true}catch(e){return false}}
   function openRigGuide(key){
-    const g=rigGuideData[key]; if(!g)return;
+    const g=rigGuideData[key],x=rigGuideEnhancements[key]; if(!g||!x)return;
+    activeRigKey=key;activeRigComponent=0;
     rigGuideBarTitle.textContent=g.title;
-    const assembly=g.components.map((item,i)=>'<div class="rig-assembly-item"><div class="node"><span class="dot"></span></div><strong>'+item[0].replace(/</g,'&lt;')+'</strong><small>Step '+(i+1)+'</small></div>').join('');
-    const componentRows=g.components.map((item,i)=>'<div class="rig-component"><span class="rig-component-num">'+(i+1)+'</span><div><strong>'+item[0]+'</strong><p>'+item[1]+'</p></div></div>').join('');
-    const list=(items)=>'<ul>'+items.map(x=>'<li>'+x+'</li>').join('')+'</ul>';
-    rigGuideContent.innerHTML='<span class="tag">'+g.category+'</span><h2>'+g.title+'</h2><p class="rig-guide-intro">'+g.intro+'</p>'+
-      '<section class="rig-guide-section"><h3>How the rig is arranged</h3><div class="rig-assembly" aria-label="Scroll horizontally to follow assembly order">'+assembly+'</div><p class="small-note">Follow the assembly from the reel toward the hook. Optional components are identified in the descriptions below.</p></section>'+
-      '<section class="rig-guide-section"><h3>What it does</h3><p>'+g.purpose+'</p></section>'+
-      '<section class="rig-guide-section"><h3>When to use it</h3>'+list(g.when)+'</section>'+
-      '<section class="rig-guide-section"><h3>Components and their purpose</h3><div class="rig-component-list">'+componentRows+'</div></section>'+
-      '<section class="rig-guide-section"><h3>How to fish it</h3><p>'+g.presentation+'</p></section>'+
-      '<section class="rig-guide-section"><h3>Adjusting the setup</h3>'+list(g.adjust)+'</section>'+
-      '<section class="rig-guide-section"><h3>Common mistakes</h3>'+list(g.avoid)+'</section>'+
-      '<div class="rig-guide-tip"><strong>Key point:</strong> '+g.tip+'</div>';
-    rigGuideView.hidden=false; document.body.style.overflow='hidden'; rigGuideView.scrollTop=0;
+    const checked=(readRigStore(rigChecklistKey)[key]||[]);
+    const anatomy=g.components.map((item,i)=>'<button type="button" class="rig-anatomy-item" data-rig-component="'+i+'" aria-pressed="'+(i===0?'true':'false')+'"><span class="rig-anatomy-num">'+(i+1)+'</span><span><strong>'+item[0]+'</strong><small>Tap to inspect component</small></span></button>').join('');
+    const checklist=x.checklist.map((item,i)=>'<label class="rig-check-item"><input type="checkbox" data-rig-check="'+i+'" '+(checked.includes(i)?'checked':'')+'><span>'+item+'</span></label>').join('');
+    const steps=x.steps.map((step,i)=>'<details class="rig-accordion" '+(i===0?'open':'')+'><summary>Step '+(i+1)+': '+step[0]+'</summary><div class="rig-step-body"><p>'+step[1]+'</p><div class="rig-mini-illustration">'+step[2].split(' → ').map(v=>'<span>'+v+'</span>').join('<b>→</b>')+'</div></div></details>').join('');
+    const tags=x.tags.map(t=>'<span>'+t+'</span>').join('');
+    rigGuideContent.innerHTML='<span class="tag">'+g.category+'</span><h2>'+g.title+'</h2><p class="rig-guide-intro">'+g.intro+'</p><div class="rig-context-tags">'+tags+'</div>'+
+      '<section class="rig-guide-section"><h3>Rig anatomy</h3><p>Tap a numbered component to see what it does and what to consider when selecting it.</p><div class="rig-anatomy">'+anatomy+'</div><div class="rig-inspect" id="rigInspect" aria-live="polite"><strong>1. '+g.components[0][0]+'</strong><p>'+x.details[0]+'</p></div></section>'+
+      '<section class="rig-guide-section"><h3>Tackle checklist</h3><p>Check off what you have ready. Your checklist is saved on this device.</p><div class="rig-progress"><span id="rigProgress"></span></div><div id="rigProgressText" class="small-note"></div><div class="rig-checklist">'+checklist+'</div></section>'+
+      '<section class="rig-guide-section"><h3>Rigging steps</h3><p>Open each step as you build the setup.</p>'+steps+'</section>'+
+      '<section class="rig-guide-section"><h3>When this presentation helps</h3><ul>'+g.when.map(v=>'<li>'+v+'</li>').join('')+'</ul></section>'+
+      '<section class="rig-guide-section"><h3>How to fish it</h3><p>'+g.presentation+'</p><p><strong>Adjust for conditions:</strong> '+g.adjust.join(' ')+'</p></section>'+
+      '<section class="rig-guide-section"><h3>See how it moves</h3><div class="rig-sim"><label for="rigMotion">Move the presentation along the bottom</label><input id="rigMotion" type="range" min="0" max="100" value="45"><div class="rig-sim-track" id="rigSimTrack"><span class="rig-sim-weight"></span><span class="rig-sim-bait"></span></div><p class="rig-sim-status" id="rigSimStatus">The weight is settling while the bait trails behind. This is a simplified concept illustration, not a measured motion model.</p></div></section>'+
+      '<div class="rig-guide-tip"><strong>Key point:</strong> '+g.tip+'<p>'+x.inspect+'</p></div>'+
+      '<div class="rig-save-status" id="rigSaveStatus" aria-live="polite">Checklist and saved setup stay on this device for offline use.</div>';
+    const updateProgress=()=>{const boxes=[...rigGuideContent.querySelectorAll('[data-rig-check]')],n=boxes.filter(b=>b.checked).length,pct=boxes.length?Math.round(n/boxes.length*100):0;rigGuideContent.querySelector('#rigProgress').style.width=pct+'%';rigGuideContent.querySelector('#rigProgressText').textContent=n+' of '+boxes.length+' items ready';};
+    const showComponent=(i)=>{activeRigComponent=i;const d=rigGuideContent.querySelector('#rigInspect');d.innerHTML='<strong>'+(i+1)+'. '+g.components[i][0]+'</strong><p>'+x.details[i]+'</p>';rigGuideContent.querySelectorAll('[data-rig-component]').forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.rigComponent)===i)));};
+    rigGuideContent.querySelectorAll('[data-rig-component]').forEach(b=>b.addEventListener('click',()=>showComponent(Number(b.dataset.rigComponent))));
+    rigGuideContent.querySelectorAll('[data-rig-check]').forEach(b=>b.addEventListener('change',()=>{const store=readRigStore(rigChecklistKey);store[key]=[...rigGuideContent.querySelectorAll('[data-rig-check]:checked')].map(v=>Number(v.dataset.rigCheck));saveRigStore(rigChecklistKey,store);updateProgress();}));
+    const slider=rigGuideContent.querySelector('#rigMotion');slider.addEventListener('input',()=>{const v=Number(slider.value),track=rigGuideContent.querySelector('#rigSimTrack');track.style.setProperty('--weight-x',(12+v*.72)+'%');track.style.setProperty('--bait-x',(25+v*.65)+'%');rigGuideContent.querySelector('#rigSimStatus').textContent=v<30?'Short lift: the weight moves while the bait follows behind.':v>70?'Longer drag: the weight travels across the bottom and the bait trails.':'The weight is moving along the bottom while the bait trails behind.';});
+    updateProgress();
+    rigGuideView.hidden=false;document.body.style.overflow='hidden';rigGuideView.scrollTop=0;
   }
-  function closeRigGuide(){rigGuideView.hidden=true;document.body.style.overflow='';}
+  function closeRigGuide(){rigGuideView.hidden=true;document.body.style.overflow='';activeRigKey=null;}
   document.querySelectorAll('[data-rig-guide]').forEach(btn=>btn.addEventListener('click',()=>openRigGuide(btn.dataset.rigGuide)));
   document.getElementById('rigGuideClose')?.addEventListener('click',closeRigGuide);
+  document.getElementById('rigSaveSetup')?.addEventListener('click',()=>{if(!activeRigKey)return;const store=readRigStore(rigSavedKey);store[activeRigKey]={savedAt:new Date().toISOString(),checked:readRigStore(rigChecklistKey)[activeRigKey]||[]};const ok=saveRigStore(rigSavedKey,store);const s=document.getElementById('rigSaveStatus');if(s)s.textContent=ok?'Setup saved on this device for offline reference.':'Could not save: device storage is unavailable.';});
+  document.getElementById('rigKnotShortcut')?.addEventListener('click',()=>{const s=document.getElementById('rigSaveStatus');if(s)s.textContent='Knot instructions are not yet available as an in-app guide. The shortcut is reserved; no external page is required for this offline guide.';});
+
 
   const searchBox = document.getElementById('search');
   const buttons = Array.from(document.querySelectorAll('.filter'));
