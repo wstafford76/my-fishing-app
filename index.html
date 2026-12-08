@@ -722,12 +722,6 @@ button:focus-visible,a:focus-visible{outline:3px solid #d7b56e;outline-offset:3p
 .rig-anatomy-item small{display:block;color:#52697a;font-size:.78rem;margin-top:2px}
 .rig-inspect{background:#eaf2f7;border-left:4px solid #c6952c;padding:11px 12px;border-radius:8px;margin-top:10px;color:#1b3345}
 .rig-inspect strong{color:#0b2236}
-.rig-checklist{display:grid;gap:8px}
-.rig-check-item{display:flex;gap:10px;align-items:center;border:1px solid #d7e1e8;border-radius:10px;padding:10px;background:#f8fafb}
-.rig-check-item input{width:21px;height:21px;accent-color:#176b50;flex:0 0 auto}
-.rig-check-item span{font-weight:700;color:#1b3345}
-.rig-progress{height:8px;border-radius:99px;background:#e1e8ed;overflow:hidden;margin:9px 0}
-.rig-progress>span{display:block;height:100%;background:#19835e;width:0;transition:width .2s}
 .rig-accordion{border:1px solid #d7e1e8;border-radius:11px;margin:8px 0;overflow:hidden}
 .rig-accordion summary{cursor:pointer;list-style:none;padding:12px;background:#f3f7fa;color:#10283b;font-weight:800;display:flex;gap:9px;align-items:center}
 .rig-accordion summary::-webkit-details-marker{display:none}
@@ -1392,7 +1386,7 @@ data-search="castpoint lure selection field guide lures artificial bait lure cho
 
 
 <section id="rigGuideView" class="rig-guide-view" hidden aria-label="Interactive fishing rig guide">
-  <div class="rig-guide-top"><button type="button" id="rigGuideClose">← Guides</button><strong id="rigGuideBarTitle">Rig guide</strong></div><div class="rig-bottom-actions"><button type="button" class="rig-action" id="rigSaveSetup">Save setup</button><button type="button" class="rig-action" id="rigKnotShortcut">Knot guide</button></div>
+  <div class="rig-guide-top"><button type="button" id="rigGuideClose">← Guides</button><strong id="rigGuideBarTitle">Rig guide</strong></div><div class="rig-bottom-actions"><button type="button" class="rig-action" id="rigKnotShortcut">Knot guide</button></div>
   <div class="rig-guide-content" id="rigGuideContent"></div>
 </section>
 
@@ -1547,42 +1541,31 @@ data-search="castpoint lure selection field guide lures artificial bait lure cho
       inspect:"Depth, current, lure buoyancy, hook design, and cover determine the best hook/weight combination. A jighead is common, but it is not the only way to rig a soft plastic."
     }
   };
-  const rigChecklistKey='moduscast-rig-checklists-v1';
-  const rigSavedKey='moduscast-saved-rigs-v1';
-  let activeRigKey=null;
+    let activeRigKey=null;
   let activeRigComponent=0;
-  function readRigStore(key){try{return JSON.parse(localStorage.getItem(key)||'{}')}catch(e){return {}}}
-  function saveRigStore(key,value){try{localStorage.setItem(key,JSON.stringify(value));return true}catch(e){return false}}
   function openRigGuide(key){
     const g=rigGuideData[key],x=rigGuideEnhancements[key]; if(!g||!x)return;
     activeRigKey=key;activeRigComponent=0;
     rigGuideBarTitle.textContent=g.title;
-    const checked=(readRigStore(rigChecklistKey)[key]||[]);
     const anatomy=g.components.map((item,i)=>'<button type="button" class="rig-anatomy-item" data-rig-component="'+i+'" aria-pressed="'+(i===0?'true':'false')+'"><span class="rig-anatomy-num">'+(i+1)+'</span><span><strong>'+item[0]+'</strong><small>Tap to inspect component</small></span></button>').join('');
-    const checklist=x.checklist.map((item,i)=>'<label class="rig-check-item"><input type="checkbox" data-rig-check="'+i+'" '+(checked.includes(i)?'checked':'')+'><span>'+item+'</span></label>').join('');
     const steps=x.steps.map((step,i)=>'<details class="rig-accordion" '+(i===0?'open':'')+'><summary>Step '+(i+1)+': '+step[0]+'</summary><div class="rig-step-body"><p>'+step[1]+'</p><div class="rig-mini-illustration">'+step[2].split(' → ').map(v=>'<span>'+v+'</span>').join('<b>→</b>')+'</div></div></details>').join('');
     const tags=x.tags.map(t=>'<span>'+t+'</span>').join('');
     rigGuideContent.innerHTML='<span class="tag">'+g.category+'</span><h2>'+g.title+'</h2><p class="rig-guide-intro">'+g.intro+'</p><div class="rig-context-tags">'+tags+'</div>'+
       '<section class="rig-guide-section"><h3>Rig anatomy</h3><p>Tap a numbered component to see what it does and what to consider when selecting it.</p><div class="rig-anatomy">'+anatomy+'</div><div class="rig-inspect" id="rigInspect" aria-live="polite"><strong>1. '+g.components[0][0]+'</strong><p>'+x.details[0]+'</p></div></section>'+
-      '<section class="rig-guide-section"><h3>Tackle checklist</h3><p>Check off what you have ready. Your checklist is saved on this device.</p><div class="rig-progress"><span id="rigProgress"></span></div><div id="rigProgressText" class="small-note"></div><div class="rig-checklist">'+checklist+'</div></section>'+
       '<section class="rig-guide-section"><h3>Rigging steps</h3><p>Open each step as you build the setup.</p>'+steps+'</section>'+
       '<section class="rig-guide-section"><h3>When this presentation helps</h3><ul>'+g.when.map(v=>'<li>'+v+'</li>').join('')+'</ul></section>'+
       '<section class="rig-guide-section"><h3>How to fish it</h3><p>'+g.presentation+'</p><p><strong>Adjust for conditions:</strong> '+g.adjust.join(' ')+'</p></section>'+
       '<section class="rig-guide-section"><h3>See how it moves</h3><div class="rig-sim"><label for="rigMotion">Move the presentation along the bottom</label><input id="rigMotion" type="range" min="0" max="100" value="45"><div class="rig-sim-track" id="rigSimTrack"><span class="rig-sim-weight"></span><span class="rig-sim-bait"></span></div><p class="rig-sim-status" id="rigSimStatus">The weight is settling while the bait trails behind. This is a simplified concept illustration, not a measured motion model.</p></div></section>'+
       '<div class="rig-guide-tip"><strong>Key point:</strong> '+g.tip+'<p>'+x.inspect+'</p></div>'+
-      '<div class="rig-save-status" id="rigSaveStatus" aria-live="polite">Checklist and saved setup stay on this device for offline use.</div>';
-    const updateProgress=()=>{const boxes=[...rigGuideContent.querySelectorAll('[data-rig-check]')],n=boxes.filter(b=>b.checked).length,pct=boxes.length?Math.round(n/boxes.length*100):0;rigGuideContent.querySelector('#rigProgress').style.width=pct+'%';rigGuideContent.querySelector('#rigProgressText').textContent=n+' of '+boxes.length+' items ready';};
+      '';
     const showComponent=(i)=>{activeRigComponent=i;const d=rigGuideContent.querySelector('#rigInspect');d.innerHTML='<strong>'+(i+1)+'. '+g.components[i][0]+'</strong><p>'+x.details[i]+'</p>';rigGuideContent.querySelectorAll('[data-rig-component]').forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.rigComponent)===i)));};
     rigGuideContent.querySelectorAll('[data-rig-component]').forEach(b=>b.addEventListener('click',()=>showComponent(Number(b.dataset.rigComponent))));
-    rigGuideContent.querySelectorAll('[data-rig-check]').forEach(b=>b.addEventListener('change',()=>{const store=readRigStore(rigChecklistKey);store[key]=[...rigGuideContent.querySelectorAll('[data-rig-check]:checked')].map(v=>Number(v.dataset.rigCheck));saveRigStore(rigChecklistKey,store);updateProgress();}));
     const slider=rigGuideContent.querySelector('#rigMotion');slider.addEventListener('input',()=>{const v=Number(slider.value),track=rigGuideContent.querySelector('#rigSimTrack');track.style.setProperty('--weight-x',(12+v*.72)+'%');track.style.setProperty('--bait-x',(25+v*.65)+'%');rigGuideContent.querySelector('#rigSimStatus').textContent=v<30?'Short lift: the weight moves while the bait follows behind.':v>70?'Longer drag: the weight travels across the bottom and the bait trails.':'The weight is moving along the bottom while the bait trails behind.';});
-    updateProgress();
     rigGuideView.hidden=false;document.body.style.overflow='hidden';rigGuideView.scrollTop=0;
   }
   function closeRigGuide(){rigGuideView.hidden=true;document.body.style.overflow='';activeRigKey=null;}
   document.querySelectorAll('[data-rig-guide]').forEach(btn=>btn.addEventListener('click',()=>openRigGuide(btn.dataset.rigGuide)));
   document.getElementById('rigGuideClose')?.addEventListener('click',closeRigGuide);
-  document.getElementById('rigSaveSetup')?.addEventListener('click',()=>{if(!activeRigKey)return;const store=readRigStore(rigSavedKey);store[activeRigKey]={savedAt:new Date().toISOString(),checked:readRigStore(rigChecklistKey)[activeRigKey]||[]};const ok=saveRigStore(rigSavedKey,store);const s=document.getElementById('rigSaveStatus');if(s)s.textContent=ok?'Setup saved on this device for offline reference.':'Could not save: device storage is unavailable.';});
   document.getElementById('rigKnotShortcut')?.addEventListener('click',()=>{const s=document.getElementById('rigSaveStatus');if(s)s.textContent='Knot instructions are not yet available as an in-app guide. The shortcut is reserved; no external page is required for this offline guide.';});
 
 
