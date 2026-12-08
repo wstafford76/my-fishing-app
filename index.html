@@ -1676,7 +1676,6 @@ data-search="castpoint lure selection field guide lures artificial bait lure cho
       ctx.restore();
     }
     function animate(){
-      if(root.closest('#rigGuideView')?.hidden){cancelAnimationFrame(raf);return;}
       time++;jerk=lerp(jerk,phase==='twitch'?1:0,.08);draw();raf=requestAnimationFrame(animate);
     }
     phaseButtons.forEach(b=>b.addEventListener('click',()=>{phase=b.dataset.phase;phaseButtons.forEach(x=>x.classList.toggle('active',x===b));status.textContent=messages[phase];}));
