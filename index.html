@@ -3657,8 +3657,21 @@ data-search="castpoint lure selection field guide lures artificial bait lure cho
   window.addEventListener('resize',()=>{if(activePdf&&!pdfViewer.hidden)renderPdfPage().catch(()=>{});});
 
   if ('serviceWorker' in navigator) {
-    window.addEventListener('load', () => {
-      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    window.addEventListener('load', async () => {
+      const hadController = !!navigator.serviceWorker.controller;
+      let reloadedForWorkerUpdate = false;
+      if (hadController) {
+        navigator.serviceWorker.addEventListener('controllerchange', () => {
+          if (!reloadedForWorkerUpdate) {
+            reloadedForWorkerUpdate = true;
+            window.location.reload();
+          }
+        });
+      }
+      try {
+        const registration = await navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' });
+        await registration.update();
+      } catch (_) {}
     });
   }
 
