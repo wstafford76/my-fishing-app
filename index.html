@@ -884,12 +884,7 @@ button:focus-visible,a:focus-visible{outline:3px solid #d7b56e;outline-offset:3p
 
 
 
-<nav aria-label="Guide categories">
-  <button class="filter active" data-filter="all">All guides</button>
-  <button class="filter" data-filter="freshwater">Freshwater</button>
-  <button class="filter" data-filter="saltwater">Saltwater</button>
-  <button class="filter" data-filter="lures">Lures</button>
-</nav>
+
 
 <section id="guides" class="grid" aria-live="polite">
 <article class="card" data-category="reference" data-search="fish species reference identification scientific names diet habitat safety rays skates stingrays sharks freshwater saltwater">
@@ -1816,11 +1811,8 @@ function initSoftPlasticAnimation(root){
 
 
   const searchBox = document.getElementById('search');
-  const buttons = Array.from(document.querySelectorAll('.filter'));
   const cards = Array.from(document.querySelectorAll('#guides .card'));
   const guideList = document.getElementById('guides');
-
-  let selectedCategory = 'all';
 
   function updateGuides() {
 
@@ -1836,16 +1828,10 @@ function initSoftPlasticAnimation(root){
         card.dataset.category || ''
       ].join(' ').toLowerCase();
 
-      const categoryMatches =
-        selectedCategory === 'all' ||
-        card.dataset.category === selectedCategory ||
-        card.dataset.category === 'reference' ||
-        card.dataset.category === 'rigs';
-
       const searchMatches =
         query === '' ||
         searchableText.includes(query);
-      const showCard = categoryMatches && searchMatches;
+      const showCard = searchMatches;
 
       card.hidden = !showCard;
 
@@ -1875,22 +1861,6 @@ function initSoftPlasticAnimation(root){
   searchBox.addEventListener('search', updateGuides);
 
 
-  buttons.forEach(button => {
-
-    button.addEventListener('click', () => {
-
-      selectedCategory = button.dataset.filter || 'all';
-
-      buttons.forEach(item => {
-        item.classList.toggle('active', item === button);
-      });
-
-      updateGuides();
-
-    });
-
-  });
-
   updateGuides();
 
   // Open the species reference as a dedicated guide view, not inline on the guides page.
@@ -1898,11 +1868,9 @@ function initSoftPlasticAnimation(root){
   const openSpeciesReference=document.getElementById('openSpeciesReference');
   const closeSpeciesReference=document.getElementById('closeSpeciesReference');
   const guideSearch=document.getElementById('search');
-  const guideFilters=document.querySelector('nav[aria-label="Guide categories"]');
   function showSpeciesReference(show){
     speciesReferenceView.hidden=!show;
     guideSearch.hidden=show;
-    guideFilters.hidden=show;
     guideList.hidden=show;
     if(!show){guideSearch.focus();}
     else{document.getElementById('speciesReferenceSearch')?.focus();}
