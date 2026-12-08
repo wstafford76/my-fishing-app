@@ -1517,7 +1517,6 @@ data-search="castpoint lure selection field guide lures artificial bait lure cho
     rigGuideContent.innerHTML='<span class="tag">'+g.category+'</span><h2>'+g.title+'</h2><p class="rig-guide-intro">'+g.intro+'</p><div class="rig-context-tags">'+tags+'</div>'+
       '<section class="rig-guide-section"><h3>Rig anatomy</h3><p>Tap a numbered component to see what it does and what to consider when selecting it.</p><div class="rig-anatomy">'+anatomy+'</div><div class="rig-inspect" id="rigInspect" aria-live="polite"><strong>1. '+g.components[0][0]+'</strong><p>'+x.details[0]+'</p></div></section>'+
       '<section class="rig-guide-section"><h3>Freshwater vs. saltwater</h3><div class="rig-differences">'+g.differences.map(d=>'<div class="rig-difference"><strong>'+d[0]+'</strong><p>'+d[1]+'</p></div>').join('')+'</div></section>'+
-      (g.differences?'<section class="rig-guide-section"><h3>Using it in different water</h3><div class="rig-differences">'+g.differences.map(d=>'<div class="rig-difference"><strong>'+d[0]+'</strong><p>'+d[1]+'</p></div>').join('')+'</div></section>':'')+
       '<section class="rig-guide-section"><h3>Rigging steps</h3><p>Open each step as you build the setup.</p>'+steps+'</section>'+
       '<section class="rig-guide-section"><h3>When this presentation helps</h3><ul>'+g.when.map(v=>'<li>'+v+'</li>').join('')+'</ul></section>'+
       '<section class="rig-guide-section"><h3>How to fish it</h3><p>'+g.presentation+'</p><p><strong>Adjust for conditions:</strong> '+g.adjust.join(' ')+'</p></section>'+
