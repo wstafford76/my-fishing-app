@@ -1573,6 +1573,7 @@ data-search="castpoint lure selection field guide lures artificial bait lure cho
     const currentSlider=root.querySelector('[data-current]');
     let mode='hold',showLabels=true,currentSpeed=1,time=0,legRelease=0,linePull=0,lift=0,offset=0,raf=0;
     let W=820,H=430,dpr=1;
+    const lerp=(a,b,t)=>a+(b-a)*t;
     const particles=Array.from({length:34},()=>({x:Math.random()*820,y:Math.random()*320,len:12+Math.random()*24,speed:.5+Math.random()}));
     const grains=Array.from({length:110},()=>({x:Math.random(),y:Math.random(),r:1+Math.random()*2}));
     function resize(){const box=canvas.parentElement.getBoundingClientRect();dpr=window.devicePixelRatio||1;W=Math.max(320,box.width);H=Math.max(260,Math.min(430,box.height||430));canvas.width=W*dpr;canvas.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);}
