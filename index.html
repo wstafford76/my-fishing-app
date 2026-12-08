@@ -865,27 +865,27 @@ button:focus-visible,a:focus-visible{outline:3px solid #d7b56e;outline-offset:3p
 
 
 <article class="card"
-data-category="freshwater saltwater"
+data-category="rigs"
 data-search="carolina rig freshwater saltwater bass crappie catfish sunfish carp trout redfish flounder bait live bait dead bait soft plastic worms creature baits shrimp mullet hooks weights sliding sinker bullet weight egg sinker leader knots fishing line tackle bank pond lake river bay estuary surf bottom fishing">
-  <span class="tag">FRESHWATER + SALTWATER</span>
+  <span class="tag">RIGGING GUIDE</span>
   <h2>Carolina Rig</h2>
   <p>A versatile sliding-sinker presentation for bait or lures near the bottom, adaptable to freshwater and saltwater.</p>
   <button class="open" type="button" data-rig-guide="carolina-rig">Open guide</button>
 </article>
 
 <article class="card"
-data-category="saltwater"
+data-category="rigs"
 data-search="bull drum black drum red drum sheepshead pompano whiting surf fishing beach fishing fish finder rig bait cut bait mullet shrimp crab circle hooks pyramid sinkers weights leader fishing line tackle big drum">
-  <span class="tag">SALTWATER</span>
+  <span class="tag">RIGGING GUIDE</span>
   <h2>Heavy-Duty Surf Fish Finder Rig</h2>
   <p>A sliding-sinker setup for presenting larger baits near the bottom in surf and current.</p>
   <button class="open" type="button" data-rig-guide="surf-fish-finder">Open guide</button>
 </article>
 
 <article class="card"
-data-category="saltwater"
+data-category="rigs"
 data-search="saltwater inshore artificial bait lures soft plastics paddle tails shrimp imitation jerk shad flukes jig heads speckled trout redfish flounder sheepshead spanish mackerel fishing hooks retrieve artificial shrimp plastic bait fishing tackle">
-  <span class="tag">SALTWATER</span>
+  <span class="tag">RIGGING GUIDE</span>
   <h2>Soft-Plastic Lure Rigging</h2>
   <p>How to rig and present soft plastics at different depths and retrieve speeds.</p>
   <button class="open" type="button" data-rig-guide="soft-plastic">Open guide</button>
@@ -1409,7 +1409,7 @@ data-search="castpoint lure selection field guide lures artificial bait lure cho
   // Responsive, text-first rig guide views for phone and desktop.
   const rigGuideData = {
     "carolina-rig": {
-      title:"Carolina Rig",category:"FRESHWATER + SALTWATER",
+      title:"Carolina Rig",category:"RIGGING GUIDE",
       intro:"A versatile bottom-oriented presentation that lets bait or a lure move behind a sliding sinker.",
       purpose:"The sinker slides on the main line ahead of a swivel and leader. It helps maintain bottom contact while the bait or lure can move more freely behind it. The basic arrangement works in both freshwater and saltwater; component materials and choices should match the environment.",
       when:["Fish are holding near the bottom or just above it.","You want to work flats, points, channels, drop-offs, edges, or other bottom features.","You want to feel changes in bottom composition while moving the rig slowly.","A separated weight and bait presentation is useful for the cover, current, or forage in the area."],
@@ -1522,6 +1522,7 @@ data-search="castpoint lure selection field guide lures artificial bait lure cho
     rigGuideContent.innerHTML='<span class="tag">'+g.category+'</span><h2>'+g.title+'</h2><p class="rig-guide-intro">'+g.intro+'</p><div class="rig-context-tags">'+tags+'</div>'+
       '<section class="rig-guide-section"><h3>Rig anatomy</h3><p>Tap a numbered component to see what it does and what to consider when selecting it.</p><div class="rig-anatomy">'+anatomy+'</div><div class="rig-inspect" id="rigInspect" aria-live="polite"><strong>1. '+g.components[0][0]+'</strong><p>'+x.details[0]+'</p></div></section>'+
       '<section class="rig-guide-section"><h3>Freshwater vs. saltwater</h3><div class="rig-differences">'+g.differences.map(d=>'<div class="rig-difference"><strong>'+d[0]+'</strong><p>'+d[1]+'</p></div>').join('')+'</div></section>'+
+      (g.differences?'<section class="rig-guide-section"><h3>Using it in different water</h3><div class="rig-differences">'+g.differences.map(d=>'<div class="rig-difference"><strong>'+d[0]+'</strong><p>'+d[1]+'</p></div>').join('')+'</div></section>':'')+
       '<section class="rig-guide-section"><h3>Rigging steps</h3><p>Open each step as you build the setup.</p>'+steps+'</section>'+
       '<section class="rig-guide-section"><h3>When this presentation helps</h3><ul>'+g.when.map(v=>'<li>'+v+'</li>').join('')+'</ul></section>'+
       '<section class="rig-guide-section"><h3>How to fish it</h3><p>'+g.presentation+'</p><p><strong>Adjust for conditions:</strong> '+g.adjust.join(' ')+'</p></section>'+
@@ -1563,7 +1564,8 @@ data-search="castpoint lure selection field guide lures artificial bait lure cho
       const categoryMatches =
         selectedCategory === 'all' ||
         card.dataset.category === selectedCategory ||
-        card.dataset.category === 'reference';
+        card.dataset.category === 'reference' ||
+        card.dataset.category === 'rigs';
 
       const searchMatches =
         query === '' ||
