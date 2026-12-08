@@ -873,19 +873,6 @@ button:focus-visible,a:focus-visible{outline:3px solid #d7b56e;outline-offset:3p
   </div>
 </section>
 <section id="guidesPanel" class="panel" hidden>
-<input
-  id="search"
-  class="search"
-  type="search"
-  placeholder="Search fish, rigs, knots, or tackle…"
-  aria-label="Search fishing guides"
->
-
-
-
-
-
-
 <section id="guides" class="grid" aria-live="polite">
 <article class="card" data-category="reference" data-search="fish species reference identification scientific names diet habitat safety rays skates stingrays sharks freshwater saltwater">
   <h2>Fish Species Reference</h2>
@@ -1280,9 +1267,7 @@ data-search="castpoint lure selection field guide lures artificial bait lure cho
     <details><summary><strong>Guides — Browse fishing references</strong></summary>
       <p class="small-note"><strong>Purpose:</strong> Guides contains reference material for rigs, knots, lures, and fishing techniques.</p>
       <ol class="small-note">
-        <li>Enter a fish, rig, knot, or tackle term in the search box to find matching guides.</li>
-        <li>Use All guides, Freshwater, Saltwater, or Lures to filter the guide list.</li>
-        <li>Review the guide title and description, then select <strong>Open guide</strong> to view its reference document.</li>
+        <li>Browse the available guide cards and select <strong>Open guide</strong> to view a reference document.</li>
         <li>Use the document viewer controls to move between pages, zoom in or out, or close the guide and return to the list.</li>
       </ol>
       <p class="small-note"><strong>Offline use:</strong> Open a guide while online first so the device has an opportunity to save it for offline use. Offline availability is not guaranteed for every guide or device.</p>
@@ -1810,70 +1795,16 @@ function initSoftPlasticAnimation(root){
   document.getElementById('rigKnotShortcut')?.addEventListener('click',()=>{const s=document.getElementById('rigSaveStatus');if(s)s.textContent='Knot instructions are not yet available as an in-app guide. The shortcut is reserved; no external page is required for this offline guide.';});
 
 
-  const searchBox = document.getElementById('search');
-  const cards = Array.from(document.querySelectorAll('#guides .card'));
   const guideList = document.getElementById('guides');
-
-  function updateGuides() {
-
-    const query = searchBox.value.trim().toLowerCase();
-    let visibleCount = 0;
-
-    cards.forEach(card => {
-
-      const searchableText = [
-        card.querySelector('h2')?.textContent || '',
-        card.querySelector('p')?.textContent || '',
-        card.dataset.search || '',
-        card.dataset.category || ''
-      ].join(' ').toLowerCase();
-
-      const searchMatches =
-        query === '' ||
-        searchableText.includes(query);
-      const showCard = searchMatches;
-
-      card.hidden = !showCard;
-
-      if (showCard) visibleCount++;
-
-    });
-
-
-    let emptyMessage = guideList.querySelector('.empty');
-
-    if (visibleCount === 0) {
-
-      if (!emptyMessage) {
-        emptyMessage = document.createElement('p');
-        emptyMessage.className = 'empty';
-        emptyMessage.textContent = 'No guides match that search.';
-        guideList.appendChild(emptyMessage);
-      }
-
-    } else if (emptyMessage) {
-      emptyMessage.remove();
-    }
-
-  }
-
-  searchBox.addEventListener('input', updateGuides);
-  searchBox.addEventListener('search', updateGuides);
-
-
-  updateGuides();
 
   // Open the species reference as a dedicated guide view, not inline on the guides page.
   const speciesReferenceView=document.getElementById('speciesReferenceView');
   const openSpeciesReference=document.getElementById('openSpeciesReference');
   const closeSpeciesReference=document.getElementById('closeSpeciesReference');
-  const guideSearch=document.getElementById('search');
   function showSpeciesReference(show){
     speciesReferenceView.hidden=!show;
-    guideSearch.hidden=show;
     guideList.hidden=show;
-    if(!show){guideSearch.focus();}
-    else{document.getElementById('speciesReferenceSearch')?.focus();}
+    if(show){document.getElementById('speciesReferenceSearch')?.focus();}
   }
   openSpeciesReference?.addEventListener('click',()=>showSpeciesReference(true));
   closeSpeciesReference?.addEventListener('click',()=>showSpeciesReference(false));
