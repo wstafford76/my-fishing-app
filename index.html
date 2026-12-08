@@ -97,7 +97,8 @@ nav {
 .guide-category-card{min-height:190px;padding:22px 18px;border:1px solid #456078;border-left:4px solid #b99a57;border-radius:16px;background:linear-gradient(145deg,#1a3449,#102638);color:#f2f5f7;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:9px;text-align:left;cursor:pointer;box-shadow:0 5px 16px #020b1280}
 .guide-category-card strong{font-size:1.25rem;color:#f4f6f8}
 .guide-category-card>span:last-child{font-size:.92rem;line-height:1.4;color:#c0ccd5}
-.guide-category-icon{font-size:1.8rem;line-height:1;filter:saturate(.75)}
+.guide-category-icon{display:block;width:42px;height:42px;color:#c8ad72;line-height:1}
+.guide-category-icon svg{display:block;width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .guide-category-card:hover{transform:translateY(-2px);border-color:#b99a57;background:linear-gradient(145deg,#203e55,#142d40);box-shadow:0 9px 20px #020b1280}
 .guide-back{margin-bottom:4px}
 .card[hidden] { display: none !important; }
@@ -885,12 +886,12 @@ button:focus-visible,a:focus-visible{outline:3px solid #d7b56e;outline-offset:3p
     <p class="small-note" style="margin:0 0 14px">Choose what you want to reference.</p>
     <div class="guide-category-grid">
       <button type="button" class="guide-category-card" id="showRigsCategory">
-        <span class="guide-category-icon" aria-hidden="true">⚓</span>
+        <span class="guide-category-icon" aria-hidden="true"><svg viewBox="0 0 48 48" focusable="false"><path d="M30 7c-1 8-5 13-11 18-4 4-7 8-7 13 0 5 4 8 8 7 4-1 6-5 4-9-1-2-3-3-5-3" /><path d="M30 7l7-3M30 7l-1-7M12 38l-5 5" /></svg></span>
         <strong>Fishing Rigs</strong>
         <span>Rig diagrams, components, and setup instructions</span>
       </button>
       <button type="button" class="guide-category-card" id="showGuidesCategory">
-        <span class="guide-category-icon" aria-hidden="true">📘</span>
+        <span class="guide-category-icon" aria-hidden="true"><svg viewBox="0 0 48 48" focusable="false"><path d="M24 12c-6-5-13-5-19-3v29c7-2 13-1 19 4 6-5 12-6 19-4V9c-6-2-13-2-19 3Z" /><path d="M24 12v30M11 16c4-1 7 0 10 2M37 16c-4-1-7 0-10 2M11 23c4-1 7 0 10 2M37 23c-4-1-7 0-10 2" /></svg></span>
         <strong>Fishing Guides</strong>
         <span>Species references, lure selection, and fishing knowledge</span>
       </button>
