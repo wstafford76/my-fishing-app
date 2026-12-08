@@ -695,6 +695,40 @@ button:focus-visible,a:focus-visible{outline:3px solid #d7b56e;outline-offset:3p
   color:#172432 !important;
 }
 
+
+/* Responsive, text-first rig guides */
+.rig-guide-view{position:fixed;inset:0;z-index:1200;background:var(--paper);overflow-y:auto;padding:0 0 calc(24px + env(safe-area-inset-bottom));}
+.rig-guide-top{position:sticky;top:0;z-index:2;background:linear-gradient(120deg,var(--navy),var(--blue));color:#fff;border-bottom:4px solid var(--gold);padding:12px 16px;display:flex;align-items:center;gap:14px}
+.rig-guide-top button{background:#fff;color:var(--navy);border:0;border-radius:9px;padding:9px 13px;font:inherit;font-weight:700}
+.rig-guide-top strong{font-size:1rem;line-height:1.2}
+.rig-guide-content{max-width:860px;margin:0 auto;padding:18px 16px 34px}
+.rig-guide-content h2{font-size:clamp(1.45rem,5vw,2rem);line-height:1.15;color:var(--navy);margin:4px 0 8px}
+.rig-guide-intro{color:var(--muted);font-size:1rem;margin:0 0 16px}
+.rig-guide-section{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;margin:14px 0;box-shadow:0 2px 8px rgba(16,36,58,.05)}
+.rig-guide-section h3{font-size:1.05rem;color:var(--navy);margin:0 0 10px}
+.rig-guide-section p{margin:0 0 9px}
+.rig-guide-section ul{padding-left:21px;margin:8px 0 0}
+.rig-guide-section li{margin:7px 0}
+.rig-component-list{display:grid;gap:9px}
+.rig-component{display:grid;grid-template-columns:38px minmax(0,1fr);gap:10px;align-items:start;padding:10px 0;border-bottom:1px solid var(--line)}
+.rig-component:last-child{border-bottom:0}
+.rig-component-num{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--navy);color:var(--gold);font-weight:800}
+.rig-component strong{display:block;color:var(--navy);margin-bottom:2px}
+.rig-component p{margin:0;color:var(--ink);font-size:.96rem}
+.rig-assembly{display:flex;align-items:stretch;gap:8px;overflow-x:auto;padding:6px 2px 12px;scroll-snap-type:x mandatory}
+.rig-assembly-item{flex:0 0 112px;scroll-snap-align:start;text-align:center;position:relative}
+.rig-assembly-item .node{height:42px;display:grid;place-items:center;position:relative}
+.rig-assembly-item .node:before{content:"";position:absolute;left:-10px;right:-10px;top:20px;height:4px;background:#21845e}
+.rig-assembly-item:first-child .node:before{left:50%}
+.rig-assembly-item:last-child .node:before{right:50%}
+.rig-assembly-item .dot{z-index:1;width:17px;height:17px;border-radius:50%;background:var(--gold);border:3px solid var(--navy);box-shadow:0 0 0 3px #fff}
+.rig-assembly-item strong{display:block;font-size:.82rem;color:var(--navy);line-height:1.2}
+.rig-assembly-item small{display:block;color:var(--muted);font-size:.75rem;margin-top:3px}
+.rig-guide-tip{background:#fff8e3;border-left:5px solid var(--gold);border-radius:10px;padding:13px 15px;margin-top:14px}
+.rig-guide-tip strong{color:var(--navy)}
+@media(max-width:600px){.rig-guide-content{padding:14px 12px 28px}.rig-guide-section{padding:14px;border-radius:12px}.rig-guide-top{padding:10px 12px}.rig-guide-top strong{font-size:.92rem}.rig-guide-section p,.rig-component p{font-size:.94rem}.rig-assembly-item{flex-basis:104px}}
+@media(min-width:700px){.rig-component-list.two-col{grid-template-columns:1fr 1fr;column-gap:22px}}
+
 </style>
 </head>
 
@@ -814,35 +848,35 @@ data-category="freshwater"
 data-search="freshwater bass largemouth smallmouth catfish channel catfish blue catfish flathead catfish crappie white crappie black crappie sunfish bluegill redear gar carp carolina rig fishing bait soft plastic worms creature baits hooks weights sinkers bullet weight leader knots fishing line tackle bank fishing pond fishing texas rig wacky rig frog topwater">
   <span class="tag">FRESHWATER</span>
   <h2>Freshwater Carolina Rig</h2>
-  <p>Approved setup guide with recommended knots for freshwater fishing.</p>
-  <button class="open" type="button" data-pdf-url="assets/guides/Freshwater_Carolina_Rig_Reviewed.pdf" data-pdf-title="Freshwater Carolina Rig">Open guide</button>
+  <p>A sliding-weight setup for presenting bait or lures near the bottom.</p>
+  <button class="open" type="button" data-rig-guide="freshwater-carolina">Open guide</button>
 </article>
 
 <article class="card"
 data-category="saltwater"
 data-search="saltwater gulf coast inshore surf fishing beach fishing speckled trout spotted seatrout redfish red drum flounder sheepshead pompano whiting gulf kingfish spanish mackerel bluefish snapper grouper bait live bait dead bait shrimp mullet croaker fish hooks sinkers weights leader fishing line tackle">
   <span class="tag">SALTWATER</span>
-  <h2>Saltwater Carolina Rig — Gulf Coast</h2>
-  <p>Gulf Coast Carolina rig reference for inshore saltwater fishing.</p>
-  <button class="open" type="button" data-pdf-url="assets/guides/Saltwater_Carolina_Rig_Gulf_Coast_Reviewed.pdf" data-pdf-title="Saltwater Carolina Rig — Gulf Coast">Open guide</button>
+  <h2>Saltwater Carolina Rig</h2>
+  <p>A sliding-sinker bait presentation for bottom-oriented fishing in current or open water.</p>
+  <button class="open" type="button" data-rig-guide="saltwater-carolina">Open guide</button>
 </article>
 
 <article class="card"
 data-category="saltwater"
 data-search="bull drum black drum red drum sheepshead pompano whiting surf fishing beach fishing fish finder rig bait cut bait mullet shrimp crab circle hooks pyramid sinkers weights leader fishing line tackle big drum">
   <span class="tag">SALTWATER</span>
-  <h2>Bull Drum Fish Finder Rig</h2>
-  <p>Approved fish-finder rig reference for targeting bull drum.</p>
-  <button class="open" type="button" data-pdf-url="assets/guides/Heavy_Duty_Surf_Fish_Finder_Rig_Reviewed.pdf" data-pdf-title="Heavy-Duty Surf Fish Finder Rig">Open guide</button>
+  <h2>Heavy-Duty Surf Fish Finder Rig</h2>
+  <p>A sliding-sinker setup for presenting larger baits near the bottom in surf and current.</p>
+  <button class="open" type="button" data-rig-guide="surf-fish-finder">Open guide</button>
 </article>
 
 <article class="card"
 data-category="saltwater"
 data-search="saltwater inshore artificial bait lures soft plastics paddle tails shrimp imitation jerk shad flukes jig heads speckled trout redfish flounder sheepshead spanish mackerel fishing hooks retrieve artificial shrimp plastic bait fishing tackle">
   <span class="tag">SALTWATER</span>
-  <h2>Saltwater Artificial Soft Plastics</h2>
-  <p>Approved soft-plastic rig and lure reference for Gulf Coast species.</p>
-  <button class="open" type="button" data-pdf-url="assets/guides/Saltwater_Artificial_Soft_Plastic_Rig_Reviewed.pdf" data-pdf-title="Saltwater Artificial Soft Plastics">Open guide</button>
+  <h2>Soft-Plastic Lure Rigging</h2>
+  <p>How to rig and present soft plastics at different depths and retrieve speeds.</p>
+  <button class="open" type="button" data-rig-guide="soft-plastic">Open guide</button>
 </article>
 
 <article class="card"
@@ -1334,6 +1368,12 @@ data-search="castpoint lure selection field guide lures artificial bait lure cho
   <iframe id="appGuideFrame" title="Interactive ModusCast Lure Selection Field Guide" src="about:blank" style="border:0;flex:1;width:100%;background:#071a27"></iframe>
 </section>
 
+
+<section id="rigGuideView" class="rig-guide-view" hidden aria-label="Interactive fishing rig guide">
+  <div class="rig-guide-top"><button type="button" id="rigGuideClose">← Guides</button><strong id="rigGuideBarTitle">Rig guide</strong></div>
+  <div class="rig-guide-content" id="rigGuideContent"></div>
+</section>
+
 <section id="pdfViewer" class="pdf-viewer" hidden aria-label="PDF guide viewer">
   <div class="pdf-toolbar">
     <button type="button" id="pdfClose">Close</button>
@@ -1352,6 +1392,78 @@ data-search="castpoint lure selection field guide lures artificial bait lure cho
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script>
 (() => {
+
+
+  // Responsive, text-first rig guide views for phone and desktop.
+  const rigGuideData = {
+    "freshwater-carolina": {
+      title:"Freshwater Carolina Rig",category:"FRESHWATER",
+      intro:"A bottom-oriented presentation that lets bait or a lure move behind a sliding weight.",
+      purpose:"The weight travels on the main line ahead of a swivel and leader. The weight helps maintain contact with the bottom while the bait or lure has room to move behind it.",
+      when:["Fish are holding close to the bottom.","You want to work flats, points, channels, drop-offs, or other bottom features.","You want to feel changes in bottom composition while moving slowly.","A bottom presentation is useful around vegetation or other cover, with hook and bait choices adjusted to the cover."],
+      components:[["Main line","The line from the reel; choose material and strength for the cover and tackle."],["Bead (optional)","Can cushion the knot and reduce contact between the sliding weight and swivel knot."],["Sliding bullet weight","Runs on the main line and helps the rig stay near the bottom. Use only enough weight for control."],["Second bead (optional)","Can protect the swivel knot from the sliding weight."],["Swivel","Connects the main line to the leader and helps reduce line twist."],["Leader","Separates the bait from the weight. Adjust length for cover, clarity, and desired bait movement."],["Hook + bait or lure","Choose hook style, size, and presentation to match the bait, conditions, and fish being pursued."]],
+      presentation:"Let the weight reach bottom. Move the rig with slow drags, short lifts, and pauses. Maintain enough contact to understand what the weight is moving over without constantly pulling the bait out of the area.",
+      adjust:["Use a lighter weight when possible; increase it when depth, wind, or current makes bottom contact difficult.","Shorten the leader for better control around cover; lengthen it when more freedom of movement is useful.","The Texas rig is a separate rig style; the term is a rig name, not a geographic restriction."],
+      avoid:["Using more weight than needed.","Dragging so quickly that the bait leaves the intended zone.","Assuming the rig is limited to one species."],
+      tip:"Adapt the hook, bait, leader, and weight to the fish and conditions. The rig itself is a presentation method, not a species label."
+    },
+    "saltwater-carolina": {
+      title:"Saltwater Carolina Rig",category:"SALTWATER",
+      intro:"A sliding-sinker bait rig for keeping a presentation near the bottom while allowing the bait to move behind the weight.",
+      purpose:"The sliding sinker helps hold the bait near the bottom. A swivel connects the main line to a leader, allowing the bait to move more freely in current or moving water.",
+      when:["Fish are feeding close to the bottom.","Current is moving natural forage along channels, edges, passes, or structure.","You need to keep bait down while allowing some movement behind the sinker.","A leader between the sinker and hook is useful for the bottom or structure being fished."],
+      components:[["Main line","Braid or monofilament selected for the reel, conditions, and target fish."],["First bead (optional)","Can cushion the knot and reduce impact from the sliding sinker."],["Sliding egg sinker","Adds casting weight and helps keep bait near the bottom. Select weight for depth and current."],["Second bead (optional)","Can protect the swivel knot from the sinker."],["Saltwater-rated swivel","Joins the main line to the leader and helps reduce line twist."],["Leader","Choose material, strength, and length for abrasion, clarity, current, and bait movement."],["Hook + bait","Select hook style and size to suit the bait and fish; follow applicable handling and local regulations."]],
+      presentation:"Cast or position the bait in the chosen zone and allow the sinker to settle. Keep the line controlled and reposition if current moves the bait away from the productive area.",
+      adjust:["Use the lightest sinker that maintains the desired position.","A shorter leader can provide more control in turbulent water; a longer leader can allow more movement when conditions permit.","Inspect leader and knots after contact with shell, rocks, or other abrasive structure."],
+      avoid:["Treating one sinker weight or leader length as correct everywhere.","Using freshwater hardware in corrosive saltwater conditions.","Assuming the rig is only for a particular inshore species."],
+      tip:"This rig is defined by how it presents bait near the bottom. Choose bait and terminal tackle for the species and conditions at hand."
+    },
+    "surf-fish-finder": {
+      title:"Heavy-Duty Surf Fish Finder Rig",category:"SURF / COASTAL",
+      intro:"A sliding-sinker setup for presenting larger baits near the bottom in surf, current, and deeper coastal zones.",
+      purpose:"A sinker slide allows the sinker to move independently on the main line while a leader carries the baited hook. The heavier components are selected for surf conditions and the tackle being used.",
+      when:["Fishing troughs, cuts, deeper surf zones, or other areas where bait should remain near the bottom.","Wave action or current requires more sinker weight to hold position.","Presenting larger live, whole, or cut baits with heavier tackle.","A sliding sinker arrangement is preferred to a fixed-weight setup."],
+      components:[["Main line","Choose braid or monofilament strength to match the reel, rod, drag, and conditions."],["Sinker slide","Allows the sinker to travel on the main line. Use a slide and sinker compatible with one another."],["Bead","Cushions the connection and helps protect the swivel knot."],["Heavy-duty swivel","Connects the main line to the leader; select corrosion-resistant hardware with suitable strength."],["Leader","Use abrasion-resistant material and a length suited to bait, surf, and target fish."],["Circle hook + bait","Match hook size to bait and fish. Give a circle hook time to load rather than striking aggressively."],["Surf sinker","Choose a compatible sliding sinker for bottom type and current; never exceed rod or reel ratings."]],
+      presentation:"Cast into the target zone and allow the sinker to settle. Keep the line controlled and monitor for a pickup. A rod holder can help maintain a consistent presentation where safe and appropriate.",
+      adjust:["Increase sinker weight only as needed to hold the zone.","Adjust leader length and hook size to the bait and conditions.","Use tackle that is balanced as a system; line, leader, hook, sinker, rod, reel, and drag must work together."],
+      avoid:["Overloading the rod with a sinker beyond its rating.","Locking the drag so tightly that the tackle cannot give line safely.","Treating this as a bull-drum-only rig; it is a general-purpose heavy surf presentation."],
+      tip:"The fish finder rig describes the sliding-sinker presentation. The target species determines the bait, hook, leader, and tackle strength."
+    },
+    "soft-plastic": {
+      title:"Soft-Plastic Lure Rigging",category:"ARTIFICIAL LURES",
+      intro:"Soft plastics imitate different types of forage and can be worked through the water column or near the bottom.",
+      purpose:"A jighead combines a hook and weight. The weight controls sink rate and depth while the soft-plastic body supplies the profile and action. Other hook-and-weight arrangements can be selected for different cover and presentations.",
+      when:["You want to cover water and search for actively feeding fish.","Fish are feeding on baitfish, shrimp-like forage, or other soft-bodied prey.","You need to work a lure at a chosen depth or near structure.","Changing profile, size, color, or retrieve may help match forage and visibility."],
+      components:[["Main line","Choose braid or monofilament for casting, sensitivity, cover, and tackle."],["Leader","Mono or fluorocarbon can provide abrasion resistance and a less visible connection where useful."],["Optional swivel","Can help reduce line twist in some setups; it is not required for every soft-plastic rig."],["Jighead or hook + weight","Choose hook style, size, and weight to fit the lure, depth, current, and cover."],["Soft plastic","Select a profile and size that suit the forage and desired action."],["Connection knot","Use a reliable knot suited to the line and terminal tackle; consult the knot reference for tying instructions."]],
+      presentation:"Let the lure reach the intended depth. Retrieve with a steady swim, slow roll, pauses, or short twitches. Keep it in the zone where fish are likely to be holding and vary cadence to find what works.",
+      adjust:["Use less weight in shallow or calm water; increase weight when depth or current requires it.","Paddle tails create vibration; jerk shads and flukes can dart; shrimp profiles offer a different silhouette.","Rig the body straight so it tracks naturally. Change hook style for weedless or exposed-hook presentations as conditions require."],
+      avoid:["Choosing jighead weight by habit instead of depth and current.","Rigging the soft plastic crooked so it spins or tracks poorly.","Assuming soft plastics or a specific profile are limited to one species."],
+      tip:"Think about depth, forage, cover, and retrieve first. Then select a soft-plastic profile and hook/weight combination to suit the situation."
+    }
+  };
+  const rigGuideView=document.getElementById('rigGuideView');
+  const rigGuideContent=document.getElementById('rigGuideContent');
+  const rigGuideBarTitle=document.getElementById('rigGuideBarTitle');
+  function openRigGuide(key){
+    const g=rigGuideData[key]; if(!g)return;
+    rigGuideBarTitle.textContent=g.title;
+    const assembly=g.components.map((item,i)=>'<div class="rig-assembly-item"><div class="node"><span class="dot"></span></div><strong>'+item[0].replace(/</g,'&lt;')+'</strong><small>Step '+(i+1)+'</small></div>').join('');
+    const componentRows=g.components.map((item,i)=>'<div class="rig-component"><span class="rig-component-num">'+(i+1)+'</span><div><strong>'+item[0]+'</strong><p>'+item[1]+'</p></div></div>').join('');
+    const list=(items)=>'<ul>'+items.map(x=>'<li>'+x+'</li>').join('')+'</ul>';
+    rigGuideContent.innerHTML='<span class="tag">'+g.category+'</span><h2>'+g.title+'</h2><p class="rig-guide-intro">'+g.intro+'</p>'+
+      '<section class="rig-guide-section"><h3>How the rig is arranged</h3><div class="rig-assembly" aria-label="Scroll horizontally to follow assembly order">'+assembly+'</div><p class="small-note">Follow the assembly from the reel toward the hook. Optional components are identified in the descriptions below.</p></section>'+
+      '<section class="rig-guide-section"><h3>What it does</h3><p>'+g.purpose+'</p></section>'+
+      '<section class="rig-guide-section"><h3>When to use it</h3>'+list(g.when)+'</section>'+
+      '<section class="rig-guide-section"><h3>Components and their purpose</h3><div class="rig-component-list">'+componentRows+'</div></section>'+
+      '<section class="rig-guide-section"><h3>How to fish it</h3><p>'+g.presentation+'</p></section>'+
+      '<section class="rig-guide-section"><h3>Adjusting the setup</h3>'+list(g.adjust)+'</section>'+
+      '<section class="rig-guide-section"><h3>Common mistakes</h3>'+list(g.avoid)+'</section>'+
+      '<div class="rig-guide-tip"><strong>Key point:</strong> '+g.tip+'</div>';
+    rigGuideView.hidden=false; document.body.style.overflow='hidden'; rigGuideView.scrollTop=0;
+  }
+  function closeRigGuide(){rigGuideView.hidden=true;document.body.style.overflow='';}
+  document.querySelectorAll('[data-rig-guide]').forEach(btn=>btn.addEventListener('click',()=>openRigGuide(btn.dataset.rigGuide)));
+  document.getElementById('rigGuideClose')?.addEventListener('click',closeRigGuide);
 
   const searchBox = document.getElementById('search');
   const buttons = Array.from(document.querySelectorAll('.filter'));
