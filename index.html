@@ -93,6 +93,13 @@ nav {
   gap: 14px;
 }
 
+.guide-category-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px;margin:16px 0 22px}
+.guide-category-card{min-height:190px;padding:22px 18px;border:1px solid #d7b45f;border-radius:16px;background:linear-gradient(145deg,#f7e5b0,#d9b66d);color:#142c40;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:9px;text-align:left;cursor:pointer;box-shadow:0 5px 16px #10243a16}
+.guide-category-card strong{font-size:1.25rem}
+.guide-category-card>span:last-child{font-size:.92rem;line-height:1.4;color:#33495a}
+.guide-category-icon{font-size:1.8rem;line-height:1}
+.guide-category-card:hover{transform:translateY(-2px);filter:brightness(1.03);box-shadow:0 9px 20px #10243a20}
+.guide-back{margin-bottom:4px}
 .card[hidden] { display: none !important; }
 
 .card {
@@ -873,14 +880,26 @@ button:focus-visible,a:focus-visible{outline:3px solid #d7b56e;outline-offset:3p
   </div>
 </section>
 <section id="guidesPanel" class="panel" hidden>
-<section id="guides" class="grid" aria-live="polite">
-<article class="card" data-category="reference" data-search="fish species reference identification scientific names diet habitat safety rays skates stingrays sharks freshwater saltwater">
-  <h2>Fish Species Reference</h2>
-  <p>Look up species identification, natural diet, habitat, safety, and reference sources.</p>
-  <button class="open" type="button" id="openSpeciesReference">Open reference</button>
-</article>
-
-
+  <div id="guideCategorySelect" class="guide-category-select">
+    <h2 style="color:var(--navy);margin:0 0 6px">Rigs and Guides</h2>
+    <p class="small-note" style="margin:0 0 14px">Choose what you want to reference.</p>
+    <div class="guide-category-grid">
+      <button type="button" class="guide-category-card" id="showRigsCategory">
+        <span class="guide-category-icon" aria-hidden="true">⚓</span>
+        <strong>Fishing Rigs</strong>
+        <span>Rig diagrams, components, and setup instructions</span>
+      </button>
+      <button type="button" class="guide-category-card" id="showGuidesCategory">
+        <span class="guide-category-icon" aria-hidden="true">📘</span>
+        <strong>Fishing Guides</strong>
+        <span>Species references, lure selection, and fishing knowledge</span>
+      </button>
+    </div>
+  </div>
+  <div id="rigsCategoryView" hidden>
+    <button type="button" class="action secondary guide-back" id="backToGuideCategories">← Rigs and Guides</button>
+    <h2 style="color:var(--navy);margin:12px 0">Fishing Rigs</h2>
+    <section id="rigGuides" class="grid" aria-live="polite">
 <article class="card"
 data-category="rigs"
 data-search="carolina rig freshwater saltwater bass crappie catfish sunfish carp trout redfish flounder bait live bait dead bait soft plastic worms creature baits shrimp mullet hooks weights sliding sinker bullet weight egg sinker leader knots fishing line tackle bank pond lake river bay estuary surf bottom fishing">
@@ -910,6 +929,17 @@ data-search="saltwater inshore artificial bait lures soft plastics paddle tails 
 <article class="card" data-category="rigs" data-search="double drop pompano rig two hook surf rig dropper loop floats beads sand fleas shrimp pompano whiting beach fishing sinker leader"><h2>Double-Drop Pompano Rig</h2><p>A two-hook surf rig with floats and beads that presents bait at two heights above a bottom sinker.</p><button class="open" type="button" data-rig-guide="double-drop-pompano">Open guide</button></article>
 
 <article class="card" data-category="rigs" data-search="single drop knocker rig knocker rig sliding egg sinker bank sinker leader bead barrel swivel bottom fishing structure jetty piling reef shrimp fiddler crab cut crab drum redfish sheepshead"><h2>Single-Drop Knocker Rig</h2><p>A bottom presentation with a free-sliding sinker directly on the leader, protected by a bead above the baited hook.</p><button class="open" type="button" data-rig-guide="single-drop-knocker">Open guide</button></article>
+    </section>
+  </div>
+  <div id="guidesCategoryView" hidden>
+    <button type="button" class="action secondary guide-back" id="backToGuideCategoriesFromGuides">← Rigs and Guides</button>
+    <h2 style="color:var(--navy);margin:12px 0">Fishing Guides</h2>
+    <section id="guides" class="grid" aria-live="polite">
+<article class="card" data-category="reference" data-search="fish species reference identification scientific names diet habitat safety rays skates stingrays sharks freshwater saltwater">
+  <h2>Fish Species Reference</h2>
+  <p>Look up species identification, natural diet, habitat, safety, and reference sources.</p>
+  <button class="open" type="button" id="openSpeciesReference">Open reference</button>
+</article>
 
 <article class="card"
 data-category="lures"
@@ -918,13 +948,11 @@ data-search="castpoint lure selection field guide lures artificial bait lure cho
   <p>Field reference for selecting lures based on fishing conditions.</p>
   <button class="open" type="button" data-app-guide-url="assets/guides/moduscast-lure-selection.html" data-pdf-title="ModusCast Lure Selection Field Guide">Open guide</button>
 </article>
-
-</section>
-
-<div class="note">
-  Tip: Open each guide once while online so your phone has a chance to save it for offline use. Use Safari on iPhone to add this app to your Home Screen.
-</div>
-
+    </section>
+  </div>
+  <div class="note">
+    Tip: Open each guide once while online so your phone has a chance to save it for offline use. Use Safari on iPhone to add this app to your Home Screen.
+  </div>
 </section>
 <section id="dataManagementPanel" class="panel" hidden>
   <h2 style="color:var(--navy);margin:0">Data Management</h2>
@@ -1267,7 +1295,8 @@ data-search="castpoint lure selection field guide lures artificial bait lure cho
     <details><summary><strong>Guides — Browse fishing references</strong></summary>
       <p class="small-note"><strong>Purpose:</strong> Guides contains reference material for rigs, knots, lures, and fishing techniques.</p>
       <ol class="small-note">
-        <li>Browse the available guide cards and select <strong>Open guide</strong> to view a reference document.</li>
+        <li>Choose <strong>Fishing Rigs</strong> for rig setups or <strong>Fishing Guides</strong> for species and lure references.</li>
+        <li>Browse the cards and select <strong>Open guide</strong> to view a reference document.</li>
         <li>Use the document viewer controls to move between pages, zoom in or out, or close the guide and return to the list.</li>
       </ol>
       <p class="small-note"><strong>Offline use:</strong> Open a guide while online first so the device has an opportunity to save it for offline use. Offline availability is not guaranteed for every guide or device.</p>
@@ -1796,14 +1825,29 @@ function initSoftPlasticAnimation(root){
 
 
   const guideList = document.getElementById('guides');
+  const guideCategorySelect = document.getElementById('guideCategorySelect');
+  const rigsCategoryView = document.getElementById('rigsCategoryView');
+  const guidesCategoryView = document.getElementById('guidesCategoryView');
+  const speciesReferenceView=document.getElementById('speciesReferenceView');
+  function showGuideCategory(category){
+    guideCategorySelect.hidden=!!category;
+    rigsCategoryView.hidden=category!=='rigs';
+    guidesCategoryView.hidden=category!=='guides';
+    speciesReferenceView.hidden=true;
+  }
+  document.getElementById('showRigsCategory')?.addEventListener('click',()=>showGuideCategory('rigs'));
+  document.getElementById('showGuidesCategory')?.addEventListener('click',()=>showGuideCategory('guides'));
+  document.getElementById('backToGuideCategories')?.addEventListener('click',()=>showGuideCategory(null));
+  document.getElementById('backToGuideCategoriesFromGuides')?.addEventListener('click',()=>showGuideCategory(null));
 
   // Open the species reference as a dedicated guide view, not inline on the guides page.
-  const speciesReferenceView=document.getElementById('speciesReferenceView');
   const openSpeciesReference=document.getElementById('openSpeciesReference');
   const closeSpeciesReference=document.getElementById('closeSpeciesReference');
   function showSpeciesReference(show){
     speciesReferenceView.hidden=!show;
-    guideList.hidden=show;
+    guideCategorySelect.hidden=show;
+    rigsCategoryView.hidden=true;
+    guidesCategoryView.hidden=true;
     if(show){document.getElementById('speciesReferenceSearch')?.focus();}
   }
   openSpeciesReference?.addEventListener('click',()=>showSpeciesReference(true));
