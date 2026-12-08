@@ -713,6 +713,11 @@ button:focus-visible,a:focus-visible{outline:3px solid #d7b56e;outline-offset:3p
 .rig-guide-section li{margin:6px 0}
 .rig-guide-section .small-note{font-size:.82rem;color:#536b7c}
 .rig-context-tags{display:flex;flex-wrap:wrap;gap:7px;margin:9px 0 14px}
+.rig-differences{display:grid;gap:10px}
+.rig-difference{background:#f3f7fa;border:1px solid #d7e1e8;border-left:4px solid #c6952c;border-radius:9px;padding:11px 12px}
+.rig-difference strong{display:block;color:#10283b;margin-bottom:4px}
+.rig-difference p{margin:0;color:#263b4b;line-height:1.55}
+
 .rig-context-tags span{background:#173b53;color:#fff;border:1px solid #42647a;border-radius:99px;padding:6px 10px;font-size:.76rem;font-weight:750}
 .rig-anatomy{display:grid;gap:8px;margin-top:8px}
 .rig-anatomy-item{display:grid;grid-template-columns:42px minmax(0,1fr);gap:10px;align-items:center;width:100%;text-align:left;background:#f3f7fa;border:1px solid #d7e1e8;border-radius:11px;padding:9px;color:#172b3a}
@@ -860,21 +865,12 @@ button:focus-visible,a:focus-visible{outline:3px solid #d7b56e;outline-offset:3p
 
 
 <article class="card"
-data-category="freshwater"
-data-search="freshwater bass largemouth smallmouth catfish channel catfish blue catfish flathead catfish crappie white crappie black crappie sunfish bluegill redear gar carp carolina rig fishing bait soft plastic worms creature baits hooks weights sinkers bullet weight leader knots fishing line tackle bank fishing pond fishing texas rig wacky rig frog topwater">
-  <span class="tag">FRESHWATER</span>
-  <h2>Freshwater Carolina Rig</h2>
-  <p>A sliding-weight setup for presenting bait or lures near the bottom.</p>
-  <button class="open" type="button" data-rig-guide="freshwater-carolina">Open guide</button>
-</article>
-
-<article class="card"
-data-category="saltwater"
-data-search="saltwater gulf coast inshore surf fishing beach fishing speckled trout spotted seatrout redfish red drum flounder sheepshead pompano whiting gulf kingfish spanish mackerel bluefish snapper grouper bait live bait dead bait shrimp mullet croaker fish hooks sinkers weights leader fishing line tackle">
-  <span class="tag">SALTWATER</span>
-  <h2>Saltwater Carolina Rig</h2>
-  <p>A sliding-sinker bait presentation for bottom-oriented fishing in current or open water.</p>
-  <button class="open" type="button" data-rig-guide="saltwater-carolina">Open guide</button>
+data-category="freshwater saltwater"
+data-search="carolina rig freshwater saltwater bass crappie catfish sunfish carp trout redfish flounder bait live bait dead bait soft plastic worms creature baits shrimp mullet hooks weights sliding sinker bullet weight egg sinker leader knots fishing line tackle bank pond lake river bay estuary surf bottom fishing">
+  <span class="tag">FRESHWATER + SALTWATER</span>
+  <h2>Carolina Rig</h2>
+  <p>A versatile sliding-sinker presentation for bait or lures near the bottom, adaptable to freshwater and saltwater.</p>
+  <button class="open" type="button" data-rig-guide="carolina-rig">Open guide</button>
 </article>
 
 <article class="card"
@@ -1412,27 +1408,21 @@ data-search="castpoint lure selection field guide lures artificial bait lure cho
 
   // Responsive, text-first rig guide views for phone and desktop.
   const rigGuideData = {
-    "freshwater-carolina": {
-      title:"Freshwater Carolina Rig",category:"FRESHWATER",
-      intro:"A bottom-oriented presentation that lets bait or a lure move behind a sliding weight.",
-      purpose:"The weight travels on the main line ahead of a swivel and leader. The weight helps maintain contact with the bottom while the bait or lure has room to move behind it.",
-      when:["Fish are holding close to the bottom.","You want to work flats, points, channels, drop-offs, or other bottom features.","You want to feel changes in bottom composition while moving slowly.","A bottom presentation is useful around vegetation or other cover, with hook and bait choices adjusted to the cover."],
-      components:[["Main line","The line from the reel; choose material and strength for the cover and tackle."],["Bead (optional)","Can cushion the knot and reduce contact between the sliding weight and swivel knot."],["Sliding bullet weight","Runs on the main line and helps the rig stay near the bottom. Use only enough weight for control."],["Second bead (optional)","Can protect the swivel knot from the sliding weight."],["Swivel","Connects the main line to the leader and helps reduce line twist."],["Leader","Separates the bait from the weight. Adjust length for cover, clarity, and desired bait movement."],["Hook + bait or lure","Choose hook style, size, and presentation to match the bait, conditions, and fish being pursued."]],
-      presentation:"Let the weight reach bottom. Move the rig with slow drags, short lifts, and pauses. Maintain enough contact to understand what the weight is moving over without constantly pulling the bait out of the area.",
-      adjust:["Use a lighter weight when possible; increase it when depth, wind, or current makes bottom contact difficult.","Shorten the leader for better control around cover; lengthen it when more freedom of movement is useful.","The Texas rig is a separate rig style; the term is a rig name, not a geographic restriction."],
-      avoid:["Using more weight than needed.","Dragging so quickly that the bait leaves the intended zone.","Assuming the rig is limited to one species."],
-      tip:"Adapt the hook, bait, leader, and weight to the fish and conditions. The rig itself is a presentation method, not a species label."
-    },
-    "saltwater-carolina": {
-      title:"Saltwater Carolina Rig",category:"SALTWATER",
-      intro:"A sliding-sinker bait rig for keeping a presentation near the bottom while allowing the bait to move behind the weight.",
-      purpose:"The sliding sinker helps hold the bait near the bottom. A swivel connects the main line to a leader, allowing the bait to move more freely in current or moving water.",
-      when:["Fish are feeding close to the bottom.","Current is moving natural forage along channels, edges, passes, or structure.","You need to keep bait down while allowing some movement behind the sinker.","A leader between the sinker and hook is useful for the bottom or structure being fished."],
-      components:[["Main line","Braid or monofilament selected for the reel, conditions, and target fish."],["First bead (optional)","Can cushion the knot and reduce impact from the sliding sinker."],["Sliding egg sinker","Adds casting weight and helps keep bait near the bottom. Select weight for depth and current."],["Second bead (optional)","Can protect the swivel knot from the sinker."],["Saltwater-rated swivel","Joins the main line to the leader and helps reduce line twist."],["Leader","Choose material, strength, and length for abrasion, clarity, current, and bait movement."],["Hook + bait","Select hook style and size to suit the bait and fish; follow applicable handling and local regulations."]],
-      presentation:"Cast or position the bait in the chosen zone and allow the sinker to settle. Keep the line controlled and reposition if current moves the bait away from the productive area.",
-      adjust:["Use the lightest sinker that maintains the desired position.","A shorter leader can provide more control in turbulent water; a longer leader can allow more movement when conditions permit.","Inspect leader and knots after contact with shell, rocks, or other abrasive structure."],
-      avoid:["Treating one sinker weight or leader length as correct everywhere.","Using freshwater hardware in corrosive saltwater conditions.","Assuming the rig is only for a particular inshore species."],
-      tip:"This rig is defined by how it presents bait near the bottom. Choose bait and terminal tackle for the species and conditions at hand."
+    "carolina-rig": {
+      title:"Carolina Rig",category:"FRESHWATER + SALTWATER",
+      intro:"A versatile bottom-oriented presentation that lets bait or a lure move behind a sliding sinker.",
+      purpose:"The sinker slides on the main line ahead of a swivel and leader. It helps maintain bottom contact while the bait or lure can move more freely behind it. The basic arrangement works in both freshwater and saltwater; component materials and choices should match the environment.",
+      when:["Fish are holding near the bottom or just above it.","You want to work flats, points, channels, drop-offs, edges, or other bottom features.","You want to feel changes in bottom composition while moving the rig slowly.","A separated weight and bait presentation is useful for the cover, current, or forage in the area."],
+      components:[["Main line","The line from the reel. Choose material and strength for the rod, reel, cover, expected load, and fishing environment."],["Bead (optional)","Can cushion contact between the sliding sinker and swivel knot. One bead is often enough; a second is optional."],["Sliding sinker","Slides on the main line and helps keep the presentation near the bottom. Choose a shape and weight for depth, current, casting needs, and bottom type."],["Second bead (optional)","Can provide another buffer between the sinker and swivel. It is not essential to every setup."],["Swivel","Connects the main line to the leader and can help reduce line twist. Select a size and material suited to the line and environment."],["Leader","Separates the hook and bait from the sinker. Adjust material, strength, and length for clarity, cover, abrasion, current, and desired movement."],["Hook + bait or lure","Choose hook style, size, and bait or lure to match the presentation and fish being pursued. The rig is not limited to one species."]],
+      presentation:"Let the sinker reach the bottom. Move the rig with slow drags, short lifts, and pauses. Maintain enough contact to understand what the sinker is moving over without constantly pulling the bait or lure out of the target area.",
+      adjust:["Use only enough sinker weight to maintain useful contact and control; increase it when depth, wind, or current requires it.","Shorten the leader for more control around cover or in turbulent conditions; lengthen it when more freedom of movement is useful.","Select the sinker shape for the bottom and presentation. A bullet-style sinker is common in many freshwater setups; an egg-style sinker is common in many saltwater bait setups, but neither is an absolute rule."],
+      avoid:["Using more weight than needed.","Dragging so quickly that the bait or lure leaves the intended zone.","Assuming one hook, bait, weight, or leader specification works for every species or location."],
+      tip:"The Carolina rig describes how the weight, leader, and bait are arranged—not which species you can catch. Adapt the components to the fish and conditions.",
+      differences:[
+        ["Freshwater","Standard tackle materials may be suitable when fishing freshwater. Choose sinker shape and weight for the bottom, depth, current, and presentation. Match hooks and leaders to the fish, cover, and bait or lure."],
+        ["Saltwater","Use corrosion-resistant swivels, snaps, and other metal hardware. Choose leader material and strength for abrasion from shell, rock, surf, and structure. Rinse and dry reusable terminal tackle after use."],
+        ["What stays the same","The core order is main line → optional bead → sliding sinker → optional bead → swivel → leader → hook and bait or lure. The environment changes the component choices, not the basic purpose of the rig."]
+      ]
     },
     "surf-fish-finder": {
       title:"Heavy-Duty Surf Fish Finder Rig",category:"SURF / COASTAL",
@@ -1461,45 +1451,24 @@ data-search="castpoint lure selection field guide lures artificial bait lure cho
   const rigGuideContent=document.getElementById('rigGuideContent');
   const rigGuideBarTitle=document.getElementById('rigGuideBarTitle');
   const rigGuideEnhancements={
-    "freshwater-carolina":{
-      tags:["Bottom contact","Slow presentation","Cover adaptable","Freshwater"],
+    "carolina-rig":{
+      tags:["Bottom contact","Slow presentation","Bait or lure","Freshwater + saltwater"],
       details:[
-        "Use a smooth sliding weight that can pass freely on the main line. Select a weight only heavy enough to maintain useful bottom contact.",
-        "A bead is optional. It can cushion contact between the weight and the swivel knot; material and color are preference choices, not requirements.",
-        "The sliding bullet weight moves along the main line. Choose its mass for depth, wind, current, casting needs, and the rod's rating.",
-        "The second bead is optional and can protect the swivel knot from repeated weight contact.",
-        "Use a swivel suited to the line diameter and expected load. It joins the main line to the leader.",
-        "Leader material and length depend on cover, abrasion, water clarity, and how freely the bait should move.",
-        "Choose hook style and size to fit the bait or lure and the fish being pursued. Do not assume one hook fits every species."
+        "Choose main-line material and strength to suit the rod, reel, cover, expected fish, and environment.",
+        "A bead is optional. It can cushion contact between the sinker and swivel knot; use only the number of beads that serve a purpose.",
+        "The sinker slides on the main line. Bullet-style and egg-style sinkers are common options, but choose shape and weight for bottom type, depth, current, and the way you are fishing.",
+        "A second bead is optional and can provide another buffer. It is not required for the rig to work.",
+        "The swivel joins the main line to the leader and can help reduce line twist. In saltwater, choose corrosion-resistant hardware.",
+        "Leader material, strength, and length depend on abrasion, cover, water clarity, current, and how freely the bait or lure should move.",
+        "Choose hook style and size for the bait or lure and the fish being pursued. The Carolina rig can be adapted to many species."
       ],
-      checklist:["Main line","Sliding bullet weight","Bead(s) — optional","Swivel","Leader line","Hook","Bait or lure"],
       steps:[
-        ["Slide the weight and optional bead onto the main line","Thread the main line through the sliding weight. Add a bead if you want a buffer between the weight and swivel.","Main line → optional bead → sliding weight → optional second bead"],
-        ["Connect the main line to the swivel","Tie the main line to one end of the swivel using a knot appropriate for your line type and diameter. Check that the weight slides freely above it.","Main line → swivel"],
-        ["Attach the leader","Tie leader material to the other end of the swivel. Adjust length for cover, clarity, abrasion, and desired movement.","Swivel → leader"],
-        ["Tie on the hook and bait","Attach a hook suited to the bait or lure. Rig soft plastics straight if using them; choose exposed or weedless presentation for the cover.","Leader → hook → bait or lure"]
+        ["Slide the sinker and optional bead onto the main line","Thread the main line through the sliding sinker. Add a bead if you want a buffer between the sinker and swivel. A second bead is optional.","Main line → optional bead → sliding sinker → optional second bead"],
+        ["Connect the main line to the swivel","Tie the main line to one end of the swivel with a knot suited to your line type and diameter. Confirm that the sinker slides freely above it.","Main line → swivel"],
+        ["Attach the leader","Tie leader material to the other end of the swivel. Adjust length and strength for cover, clarity, abrasion, current, and desired movement.","Swivel → leader"],
+        ["Tie on the hook and bait or lure","Choose a hook suited to the bait or lure and target fish. Rig soft plastics straight; use exposed or weedless presentation according to cover.","Leader → hook → bait or lure"]
       ],
-      inspect:"Use depth, wind, current, cover, line diameter, and rod rating to choose components. There is no single correct weight, leader length, or hook size for every fishery."
-    },
-    "saltwater-carolina":{
-      tags:["Bottom contact","Current edges","Bait presentation","Fresh or saltwater tackle not interchangeable"],
-      details:[
-        "Select main-line material and strength to suit the reel, rod, structure, and expected fish.",
-        "An optional bead can cushion contact between the sliding sinker and the swivel connection.",
-        "The egg sinker slides on the main line and helps keep bait near the bottom. Select weight for depth and current rather than using one fixed size.",
-        "An optional second bead can protect the swivel knot from the sinker.",
-        "Choose a corrosion-resistant swivel with a suitable strength rating for the line and leader.",
-        "Leader material, strength, and length depend on abrasion, clarity, current, and bait movement.",
-        "Match hook style and size to bait and the fish being pursued. Use tackle appropriate to the expected load."
-      ],
-      checklist:["Main line","Sliding egg sinker","Bead(s) — optional","Saltwater-rated swivel","Leader line","Hook","Bait"],
-      steps:[
-        ["Slide sinker and optional beads onto the main line","Thread the main line through the egg sinker. Add one or two beads only if you want the cushioning they provide.","Main line → optional bead → egg sinker → optional bead"],
-        ["Tie the main line to the swivel","Connect the main line to a corrosion-resistant swivel with a knot suited to your line.","Main line → swivel"],
-        ["Attach a suitable leader","Tie the leader to the other end of the swivel. Adjust length for current, water clarity, abrasion, and bait movement.","Swivel → leader"],
-        ["Attach hook and bait","Choose a hook that fits the bait and target fish. Check the leader and knots after fishing around shell, rock, or other abrasive structure.","Leader → hook → bait"]
-      ],
-      inspect:"The sinker weight and leader are condition-dependent. Consider current, depth, surf or boat movement, bottom type, abrasion, and the tackle's rated capacity."
+      inspect:"Freshwater and saltwater use the same basic rig arrangement. The main differences are the materials and component choices: saltwater calls for corrosion-resistant hardware and often more attention to abrasion, while sinker shape, leader, hook, and bait should be selected for the actual conditions in either environment."
     },
     "surf-fish-finder":{
       tags:["Surf and current","Larger bait","Sliding sinker","Heavy tackle"],
@@ -1552,6 +1521,7 @@ data-search="castpoint lure selection field guide lures artificial bait lure cho
     const tags=x.tags.map(t=>'<span>'+t+'</span>').join('');
     rigGuideContent.innerHTML='<span class="tag">'+g.category+'</span><h2>'+g.title+'</h2><p class="rig-guide-intro">'+g.intro+'</p><div class="rig-context-tags">'+tags+'</div>'+
       '<section class="rig-guide-section"><h3>Rig anatomy</h3><p>Tap a numbered component to see what it does and what to consider when selecting it.</p><div class="rig-anatomy">'+anatomy+'</div><div class="rig-inspect" id="rigInspect" aria-live="polite"><strong>1. '+g.components[0][0]+'</strong><p>'+x.details[0]+'</p></div></section>'+
+      '<section class="rig-guide-section"><h3>Freshwater vs. saltwater</h3><div class="rig-differences">'+g.differences.map(d=>'<div class="rig-difference"><strong>'+d[0]+'</strong><p>'+d[1]+'</p></div>').join('')+'</div></section>'+
       '<section class="rig-guide-section"><h3>Rigging steps</h3><p>Open each step as you build the setup.</p>'+steps+'</section>'+
       '<section class="rig-guide-section"><h3>When this presentation helps</h3><ul>'+g.when.map(v=>'<li>'+v+'</li>').join('')+'</ul></section>'+
       '<section class="rig-guide-section"><h3>How to fish it</h3><p>'+g.presentation+'</p><p><strong>Adjust for conditions:</strong> '+g.adjust.join(' ')+'</p></section>'+
