@@ -1711,7 +1711,7 @@ data-search="castpoint lure selection field guide lures artificial bait lure cho
     rigGuideContent.querySelectorAll('[data-rig-component]').forEach(b=>b.addEventListener('click',()=>showComponent(Number(b.dataset.rigComponent))));
     rigGuideView.hidden=false;document.body.style.overflow='hidden';rigGuideView.scrollTop=0;
   }
-  function closeRigGuide(){rigGuideView.hidden=true;document.body.style.overflow='';activeRigKey=null;}
+  function closeRigGuide(){const activeAnimation=rigGuideContent.querySelector('#carolinaRigAnimation, #surfFishFinderAnimation, #softPlasticAnimation');activeAnimation?._stopAnimation?.();rigGuideView.hidden=true;document.body.style.overflow='';activeRigKey=null;}
   document.querySelectorAll('[data-rig-guide]').forEach(btn=>btn.addEventListener('click',()=>openRigGuide(btn.dataset.rigGuide)));
   document.getElementById('rigGuideClose')?.addEventListener('click',closeRigGuide);
   document.getElementById('rigKnotShortcut')?.addEventListener('click',()=>{const s=document.getElementById('rigSaveStatus');if(s)s.textContent='Knot instructions are not yet available as an in-app guide. The shortcut is reserved; no external page is required for this offline guide.';});
