@@ -1561,7 +1561,8 @@ data-search="castpoint lure selection field guide lures artificial bait lure cho
     function animate(){t++;if(phase==='pause'){pause+=(1-pause)*.05;strike*=.92;}else if(phase==='strike'){strike+=(1-strike)*.035;pause+=(.4-pause)*.05;}else{pause*=.94;strike*=.94;}draw();raf=requestAnimationFrame(animate);}
     animate();root._stopAnimation=()=>cancelAnimationFrame(raf);
   }
-\n  let activeRigKey=null;
+
+  let activeRigKey=null;
   let activeRigComponent=0;
   function openRigGuide(key){
     const g=rigGuideData[key],x=rigGuideEnhancements[key]; if(!g||!x)return;
