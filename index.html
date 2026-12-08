@@ -746,6 +746,9 @@ button:focus-visible,a:focus-visible{outline:3px solid #d7b56e;outline-offset:3p
 .rig-sim-status{font-size:.84rem;color:#e8edf2;margin:8px 0 0}
 .rig-sim-dual{padding:12px;background:#0b263c;color:#fff}
 
+/* Mask the thin canvas-edge artifact visible at the far right of the embedded rig drawing. */
+#poppingCorkAnimation #canvas-container{position:relative;overflow:hidden}
+#poppingCorkAnimation #canvas-container::after{content:"";position:absolute;top:0;right:0;width:5px;height:100%;background:#09111e;pointer-events:none;z-index:2}
 /* Let the popping-cork animation fill its guide card so no white card edge shows beside it. */
 .rig-popping-cork-section{padding:0!important;overflow:hidden;background:#09111e!important;border-color:#09111e!important;box-shadow:none!important}
 .rig-popping-cork-section h3{padding:15px 15px 10px;margin:0!important;color:#fff!important;background:#09111e}
