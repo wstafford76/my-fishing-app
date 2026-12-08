@@ -1618,6 +1618,75 @@ data-search="castpoint lure selection field guide lures artificial bait lure cho
     animate();root._stopAnimation=()=>{cancelAnimationFrame(raf);observer?.disconnect();};
   }
 
+
+  function initSoftPlasticAnimation(root){
+    if(!root||root.dataset.ready)return;root.dataset.ready='1';
+    const canvas=root.querySelector('canvas'),ctx=canvas.getContext('2d');
+    const status=root.querySelector('[data-status]');
+    const phaseButtons=[...root.querySelectorAll('[data-phase]')];
+    const styleButtons=[...root.querySelectorAll('[data-style]')];
+    const labelsBtn=root.querySelector('[data-labels]');
+    const depthSlider=root.querySelector('[data-depth]');
+    let phase='swim',style='jighead',showLabels=true,depth=1,time=0,travel=0,jerk=0,raf=0,W=820,H=430,dpr=1;
+    const lerp=(a,b,t)=>a+(b-a)*t;
+    const messages={
+      swim:'Steady swim: the paddle tail beats as the lure moves forward at a consistent depth.',
+      hop:'Hop & pause: lift the rod to move the lure up, then let it fall back toward the target depth.',
+      twitch:'Short twitches: the lure darts side to side, then pauses so fish can follow and strike.'
+    };
+    function resize(){const box=canvas.parentElement.getBoundingClientRect();dpr=window.devicePixelRatio||1;W=Math.max(320,box.width);H=Math.max(260,Math.round(W*430/820));canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr);canvas.style.width='100%';canvas.style.height=H+'px';ctx.setTransform(dpr,0,0,dpr,0,0);}
+    function line(x1,y1,x2,y2,color='#dbeafe',width=2){ctx.strokeStyle=color;ctx.lineWidth=width;ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();}
+    function tag(text,x,y,tx,ty){ctx.font='12px system-ui';const w=ctx.measureText(text).width+14;ctx.fillStyle='rgba(7,24,43,.82)';ctx.fillRect(x,y-17,w,23);ctx.strokeStyle='#93c5fd';ctx.strokeRect(x,y-17,w,23);ctx.fillStyle='#eff6ff';ctx.fillText(text,x+7,y-2);line(x+w/2,y+6,tx,ty,'#93c5fd',1);}
+    function draw(){
+      const sx=W/820,sy=H/430;ctx.save();ctx.scale(sx,sy);
+      const grad=ctx.createLinearGradient(0,0,0,430);grad.addColorStop(0,'#0b3152');grad.addColorStop(.65,'#155477');grad.addColorStop(1,'#0a3047');ctx.fillStyle=grad;ctx.fillRect(0,0,820,430);
+      for(let i=0;i<7;i++){const y=70+i*42+Math.sin(time*.018+i)*5;line(0,y,820,y,'rgba(147,197,253,.10)',1);}
+      ctx.fillStyle='#b9a17b';ctx.beginPath();ctx.moveTo(0,370);for(let x=0;x<=820;x+=20)ctx.lineTo(x,370+Math.sin(x*.025)*4+Math.sin(x*.071)*2);ctx.lineTo(820,430);ctx.lineTo(0,430);ctx.closePath();ctx.fill();
+      for(let i=0;i<50;i++){const x=(i*97+time*(.25+(i%4)*.12))%820,y=40+(i*53)%310;ctx.fillStyle='rgba(219,234,254,.24)';ctx.beginPath();ctx.arc(x,y,1+(i%3)*.4,0,Math.PI*2);ctx.fill();}
+      const lureX=490+Math.sin(time*.018)*4+(phase==='twitch'?Math.sin(time*.16)*jerk*17:0);
+      const baseY=285-(depth-1)*62;
+      let bob=phase==='hop'?Math.sin(time*.055)*28:phase==='twitch'?Math.sin(time*.13)*8:Math.sin(time*.025)*3;
+      const ly=baseY-bob;
+      const head=style==='jighead',weighted=style==='weighted';
+      const weightX=head?lureX-30:lureX-24,weightY=ly+3;
+      // Main line and leader
+      line(70,72,lureX-42,ly-12,'#dbeafe',2);
+      // Hook/weight assembly
+      if(head){ctx.fillStyle='#cbd5e1';ctx.beginPath();ctx.moveTo(lureX-39,ly-8);ctx.lineTo(lureX-19,ly);ctx.lineTo(lureX-39,ly+9);ctx.closePath();ctx.fill();ctx.fillStyle='#94a3b8';ctx.beginPath();ctx.arc(lureX-34,ly,7,0,Math.PI*2);ctx.fill();}
+      else if(weighted){ctx.fillStyle='#94a3b8';ctx.beginPath();ctx.ellipse(weightX,weightY,9,5,0,0,Math.PI*2);ctx.fill();}
+      // Hook bend and point
+      ctx.strokeStyle='#e2e8f0';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(lureX-25,ly-1);ctx.quadraticCurveTo(lureX-3,ly-31,lureX+17,ly-11);ctx.quadraticCurveTo(lureX+28,ly+2,lureX+10,ly+14);ctx.stroke();
+      line(lureX+10,ly+14,lureX+20,ly+8,'#e2e8f0',2);
+      // Soft plastic body with fork/paddle tail
+      ctx.save();ctx.translate(lureX,ly);ctx.rotate(phase==='twitch'?Math.sin(time*.13)*.12:0);
+      ctx.fillStyle=style==='unweighted'?'#84cc16':'#65a30d';ctx.beginPath();ctx.moveTo(-24,-8);ctx.quadraticCurveTo(4,-14,34,-7);ctx.quadraticCurveTo(49,-4,56,-13);ctx.quadraticCurveTo(61,0,56,13);ctx.quadraticCurveTo(47,5,34,7);ctx.quadraticCurveTo(3,14,-24,8);ctx.closePath();ctx.fill();
+      ctx.fillStyle='rgba(190,242,100,.55)';ctx.beginPath();ctx.ellipse(5,-4,20,3,-.08,0,Math.PI*2);ctx.fill();
+      ctx.restore();
+      // Hook eye / connection knot
+      ctx.fillStyle='#f8fafc';ctx.beginPath();ctx.arc(lureX-43,ly-12,4,0,Math.PI*2);ctx.fill();
+      if(phase==='hop'){ctx.fillStyle='rgba(191,219,254,.18)';ctx.beginPath();ctx.ellipse(lureX,ly+40,42,12,0,0,Math.PI*2);ctx.fill();}
+      if(showLabels){
+        tag('Main line',55,65,150,115);
+        tag(head?'Jighead (hook + weight)':weighted?'Weighted hook':'Unweighted hook',lureX-95,ly-75,lureX-31,ly-3);
+        tag('Soft-plastic body',lureX+45,ly-54,lureX+15,ly-6);
+        tag(phase==='swim'?'Paddle-tail action':'Lure movement',lureX+90,ly+60,lureX+52,ly+5);
+        tag('Target depth',570,330,650,ly+18);
+      }
+      ctx.fillStyle='rgba(3,15,28,.55)';ctx.fillRect(18,388,230,25);ctx.fillStyle='#e0f2fe';ctx.font='12px system-ui';ctx.fillText(style==='jighead'?'Jighead setup':style==='weighted'?'Weighted-hook setup':'Unweighted-hook setup',29,405);
+      ctx.restore();
+    }
+    function animate(){
+      if(root.closest('#rigGuideView')?.hidden){cancelAnimationFrame(raf);return;}
+      time++;jerk=lerp(jerk,phase==='twitch'?1:0,.08);draw();raf=requestAnimationFrame(animate);
+    }
+    phaseButtons.forEach(b=>b.addEventListener('click',()=>{phase=b.dataset.phase;phaseButtons.forEach(x=>x.classList.toggle('active',x===b));status.textContent=messages[phase];}));
+    styleButtons.forEach(b=>b.addEventListener('click',()=>{style=b.dataset.style;styleButtons.forEach(x=>x.classList.toggle('active',x===b));}));
+    labelsBtn?.addEventListener('change',()=>{showLabels=labelsBtn.checked;});
+    depthSlider?.addEventListener('input',()=>{depth=Number(depthSlider.value);});
+    resize();const observer=typeof ResizeObserver!=='undefined'?new ResizeObserver(resize):null;observer?.observe(canvas.parentElement);
+    animate();root._stopAnimation=()=>{cancelAnimationFrame(raf);observer?.disconnect();};
+  }
+
   let activeRigKey=null;
   let activeRigComponent=0;
   function openRigGuide(key){
@@ -1632,9 +1701,10 @@ data-search="castpoint lure selection field guide lures artificial bait lure cho
       '<section class="rig-guide-section"><h3>Rigging steps</h3><p>Open each step as you build the setup.</p>'+steps+'</section>'+
       '<section class="rig-guide-section"><h3>When this presentation helps</h3><ul>'+g.when.map(v=>'<li>'+v+'</li>').join('')+'</ul></section>'+
       '<section class="rig-guide-section"><h3>How to fish it</h3><p>'+g.presentation+'</p><p><strong>Adjust for conditions:</strong> '+g.adjust.join(' ')+'</p></section>'+
-      (key==='carolina-rig'?'<section class="rig-guide-section"><h3>See how the full rig works</h3><div class="rig-sim rig-sim-dual" id="carolinaRigAnimation"><div class="rig-animation-heading">Carolina rig movement and fish response</div><canvas width="820" height="430" aria-label="Animated Carolina rig with sliding sinker, beads, leader and fish strike"></canvas><div class="rig-animation-controls"><div class="rig-animation-buttons"><button type="button" data-phase="drag" class="active">1. Slow Drag &amp; Clack</button><button type="button" data-phase="pause">2. Pause &amp; Bait Float</button><button type="button" data-phase="strike">3. Fish Strike</button></div><div class="rig-animation-buttons"><button type="button" data-weight="egg" class="active">Egg Sinker</button><button type="button" data-weight="cylinder">Cylinder Weight</button></div><div class="rig-animation-toggles"><label><input type="checkbox" data-front checked> Optional second glass bead</label><label><input type="checkbox" data-labels checked> Show labels</label></div></div><p class="rig-sim-status" data-status aria-live="polite">Slow drag: the sinker moves along the main line and can tap the rear glass bead.</p></div></section>':key==='surf-fish-finder'?'<section class="rig-guide-section"><h3>See how the full rig works</h3><div class="rig-sim rig-sim-dual" id="surfFishFinderAnimation"><div class="rig-animation-heading">Fish finder rig movement and fish pickup</div><canvas width="820" height="430" aria-label="Animated surf fish finder rig with sliding sinker, bead, swivel, leader, circle hook and bait"></canvas><div class="rig-animation-controls"><div class="rig-animation-buttons"><button type="button" data-phase="hold" class="active">1. Bottom Hold</button><button type="button" data-phase="strike">2. Fish Strike</button><button type="button" data-phase="retrieve">3. Breakaway Retrieve</button></div><div class="rig-animation-toggles"><label>Surf current: <input type="range" data-current min="0.2" max="2" step="0.1" value="1"></label></div><div class="rig-animation-toggles"><label><input type="checkbox" data-labels checked> Show labels</label></div></div><p class="rig-sim-status" data-status aria-live="polite">Bottom hold: the surf claw anchors in the sand while the main line remains free to slide through the sinker slide.</p></div></section>':'')+
+      (key==='soft-plastic'?'<section class="rig-guide-section"><h3>See how the lure moves</h3><div class="rig-sim rig-sim-dual" id="softPlasticAnimation"><div class="rig-animation-heading">Soft-plastic rigging and retrieve demonstration</div><canvas width="820" height="430" aria-label="Animated soft plastic lure showing jighead, weighted hook, unweighted hook and retrieve movements"></canvas><div class="rig-animation-controls"><div class="rig-animation-buttons"><button type="button" data-style="jighead" class="active">Jighead</button><button type="button" data-style="weighted">Weighted Hook</button><button type="button" data-style="unweighted">Unweighted Hook</button></div><div class="rig-animation-buttons"><button type="button" data-phase="swim" class="active">1. Steady Swim</button><button type="button" data-phase="hop">2. Hop &amp; Pause</button><button type="button" data-phase="twitch">3. Short Twitches</button></div><div class="rig-animation-toggles"><label>Target depth: <input type="range" data-depth min="0.4" max="1.8" step="0.1" value="1"></label><label><input type="checkbox" data-labels checked> Show labels</label></div><p class="rig-sim-status" data-status aria-live="polite">Steady swim: the paddle tail beats as the lure moves forward at a consistent depth.</p></div></section>':      (key==='carolina-rig'?'<section class="rig-guide-section"><h3>See how the full rig works</h3><div class="rig-sim rig-sim-dual" id="carolinaRigAnimation"><div class="rig-animation-heading">Carolina rig movement and fish response</div><canvas width="820" height="430" aria-label="Animated Carolina rig with sliding sinker, beads, leader and fish strike"></canvas><div class="rig-animation-controls"><div class="rig-animation-buttons"><button type="button" data-phase="drag" class="active">1. Slow Drag &amp; Clack</button><button type="button" data-phase="pause">2. Pause &amp; Bait Float</button><button type="button" data-phase="strike">3. Fish Strike</button></div><div class="rig-animation-buttons"><button type="button" data-weight="egg" class="active">Egg Sinker</button><button type="button" data-weight="cylinder">Cylinder Weight</button></div><div class="rig-animation-toggles"><label><input type="checkbox" data-front checked> Optional second glass bead</label><label><input type="checkbox" data-labels checked> Show labels</label></div></div><p class="rig-sim-status" data-status aria-live="polite">Slow drag: the sinker moves along the main line and can tap the rear glass bead.</p></div></section>':key==='surf-fish-finder'?'<section class="rig-guide-section"><h3>See how the full rig works</h3><div class="rig-sim rig-sim-dual" id="surfFishFinderAnimation"><div class="rig-animation-heading">Fish finder rig movement and fish pickup</div><canvas width="820" height="430" aria-label="Animated surf fish finder rig with sliding sinker, bead, swivel, leader, circle hook and bait"></canvas><div class="rig-animation-controls"><div class="rig-animation-buttons"><button type="button" data-phase="hold" class="active">1. Bottom Hold</button><button type="button" data-phase="strike">2. Fish Strike</button><button type="button" data-phase="retrieve">3. Breakaway Retrieve</button></div><div class="rig-animation-toggles"><label>Surf current: <input type="range" data-current min="0.2" max="2" step="0.1" value="1"></label></div><div class="rig-animation-toggles"><label><input type="checkbox" data-labels checked> Show labels</label></div></div><p class="rig-sim-status" data-status aria-live="polite">Bottom hold: the surf claw anchors in the sand while the main line remains free to slide through the sinker slide.</p></div></section>':'')+
       '<div class="rig-guide-tip"><strong>Key point:</strong> '+g.tip+'<p>'+x.inspect+'</p></div>'+
       '';
+    if(key==='soft-plastic')initSoftPlasticAnimation(rigGuideContent.querySelector('#softPlasticAnimation'));
     if(key==='carolina-rig')initCarolinaRigAnimation(rigGuideContent.querySelector('#carolinaRigAnimation'));
     if(key==='surf-fish-finder')initSurfFishFinderAnimation(rigGuideContent.querySelector('#surfFishFinderAnimation'));
     const showComponent=(i)=>{activeRigComponent=i;const d=rigGuideContent.querySelector('#rigInspect');d.innerHTML='<strong>'+(i+1)+'. '+g.components[i][0]+'</strong><p>'+x.details[i]+'</p>';rigGuideContent.querySelectorAll('[data-rig-component]').forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.rigComponent)===i)));};
