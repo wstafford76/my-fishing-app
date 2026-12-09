@@ -1,0 +1,1000 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cast & Retrieve Lure Setup — Interactive Rig Animation</title>
+<style>
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  body {
+    background-color: #09121c;
+    color: #e2edf7;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    overflow: hidden;
+  }
+  header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 18px;
+    background: #0d1926;
+    border-bottom: 1px solid #1e3348;
+    flex-shrink: 0;
+  }
+  .title-group {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .badge {
+    background: #14324d;
+    color: #5bc0eb;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 3px 8px;
+    border-radius: 4px;
+    border: 1px solid #234e75;
+  }
+  h1 {
+    font-size: 15px;
+    font-weight: 600;
+    color: #f0f6fc;
+    letter-spacing: 0.01em;
+  }
+  .status-pill {
+    font-size: 12px;
+    color: #8fb3d1;
+    background: #102132;
+    border: 1px solid #1f3952;
+    padding: 4px 10px;
+    border-radius: 20px;
+  }
+  .status-pill span {
+    color: #5bc0eb;
+    font-weight: 600;
+  }
+  #canvas-container {
+    position: relative;
+    flex: 1;
+    width: 100%;
+    overflow: hidden;
+  }
+  canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  .controls {
+    background: #0d1926;
+    border-top: 1px solid #1e3348;
+    padding: 10px 16px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 16px;
+    align-items: center;
+    justify-content: space-between;
+    flex-shrink: 0;
+  }
+  .control-group {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .control-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: #7ea1bf;
+    font-weight: 600;
+    margin-right: 2px;
+  }
+  button {
+    background: #132537;
+    color: #b8d2e8;
+    border: 1px solid #24405c;
+    padding: 6px 11px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  button:hover {
+    background: #1a334b;
+    border-color: #365d82;
+    color: #ffffff;
+  }
+  button.active {
+    background: #1b4970;
+    color: #ffffff;
+    border-color: #5bc0eb;
+    box-shadow: 0 0 0 1px rgba(91, 192, 235, 0.25);
+  }
+  .swatch-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .swatch-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.45);
+    display: inline-block;
+  }
+  .slider-wrap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: #112131;
+    border: 1px solid #1f3850;
+    padding: 5px 10px;
+    border-radius: 6px;
+  }
+  input[type="range"] {
+    width: 90px;
+    accent-color: #5bc0eb;
+    cursor: pointer;
+  }
+  .speed-val {
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+    color: #5bc0eb;
+    font-weight: 600;
+    min-width: 44px;
+    text-align: right;
+  }
+  @media (max-width: 900px) {
+    header {
+      padding: 8px 12px;
+    }
+    h1 {
+      font-size: 14px;
+    }
+    .status-pill {
+      display: none;
+    }
+    .controls {
+      padding: 8px 12px;
+      gap: 8px 12px;
+    }
+    button {
+      padding: 5px 8px;
+      font-size: 11px;
+    }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="title-group">
+    <span class="badge">Surf &amp; Inshore</span>
+    <h1>Cast &amp; Retrieve Lure Setup</h1>
+  </div>
+  <div class="status-pill" id="rig-summary">
+    Setup: <span id="summary-text">Casting Spoon • Bone / Chartreuse • Treble</span>
+  </div>
+</header>
+
+<div id="canvas-container">
+  <canvas id="rigCanvas"></canvas>
+</div>
+
+<div class="controls">
+  <div class="control-group">
+    <span class="control-label">Action</span>
+    <button class="mode-btn active" data-mode="steady">Steady Retrieve</button>
+    <button class="mode-btn" data-mode="twitch">Twitch &amp; Dart</button>
+    <button class="mode-btn" data-mode="pause">Pause &amp; Flutter</button>
+  </div>
+
+  <div class="control-group">
+    <span class="control-label">Lure</span>
+    <button class="lure-btn active" data-lure="spoon">Casting Spoon</button>
+    <button class="lure-btn" data-lure="topwater">Walk-the-Dog Plug</button>
+    <button class="lure-btn" data-lure="twitchbait">Suspending Twitchbait</button>
+  </div>
+
+  <div class="control-group">
+    <span class="control-label">Pattern</span>
+    <button class="color-btn swatch-btn active" data-color="bone-chartreuse">
+      <span class="swatch-dot" style="background: linear-gradient(135deg, #c6f600 50%, #f4f1de 50%);"></span>
+      Bone / Chartreuse
+    </button>
+    <button class="color-btn swatch-btn" data-color="gold-black">
+      <span class="swatch-dot" style="background: linear-gradient(135deg, #1b2028 50%, #f2b830 50%);"></span>
+      Gold / Black
+    </button>
+    <button class="color-btn swatch-btn" data-color="silver-mullet">
+      <span class="swatch-dot" style="background: linear-gradient(135deg, #4f6d8a 50%, #dce6f0 50%);"></span>
+      Silver Mullet
+    </button>
+    <button class="color-btn swatch-btn" data-color="pink-pearl">
+      <span class="swatch-dot" style="background: linear-gradient(135deg, #ff4d94 50%, #f8fafc 50%);"></span>
+      Pink / Pearl
+    </button>
+  </div>
+
+  <div class="control-group">
+    <span class="control-label">Hooks</span>
+    <button class="hook-btn active" data-hook="treble">Treble Hooks</button>
+    <button class="hook-btn" data-hook="inline">Single Inline</button>
+  </div>
+
+  <div class="control-group">
+    <div class="slider-wrap">
+      <span class="control-label" style="margin:0;">Retrieve</span>
+      <input type="range" id="speedSlider" min="0.4" max="2.4" step="0.1" value="1.2">
+      <span class="speed-val" id="speedVal">1.2x</span>
+    </div>
+    <button id="labelToggle" class="active">Labels: ON</button>
+  </div>
+</div>
+
+<script>
+(function() {
+  const canvas = document.getElementById('rigCanvas');
+  const ctx = canvas.getContext('2d');
+  const container = document.getElementById('canvas-container');
+
+  // State
+  const state = {
+    mode: 'steady',         // steady | twitch | pause
+    lure: 'spoon',          // spoon | topwater | twitchbait
+    color: 'bone-chartreuse', // bone-chartreuse | gold-black | silver-mullet | pink-pearl
+    hook: 'treble',         // treble | inline
+    speed: 1.2,
+    showLabels: true,
+    time: 0,
+    twitchTimer: 0,
+    twitchImpulse: 0,
+    pauseCycle: 0
+  };
+
+  // Colorway definitions
+  const COLORWAYS = {
+    'bone-chartreuse': {
+      name: 'Bone / Chartreuse',
+      back: '#b8e600',
+      backDark: '#7ea600',
+      belly: '#f3efe0',
+      bellyShade: '#cfc8b0',
+      stripe: '#d4ff1e',
+      glint: 'rgba(218, 255, 80, 0.85)',
+      spoonBase: '#f0ece1',
+      spoonAccent: '#b8e600',
+      eyeRing: '#ffd60a'
+    },
+    'gold-black': {
+      name: 'Gold / Black',
+      back: '#1a222b',
+      backDark: '#0d1217',
+      belly: '#f5b82e',
+      bellyShade: '#b87d0e',
+      stripe: '#ffd966',
+      glint: 'rgba(255, 215, 90, 0.9)',
+      spoonBase: '#f5b82e',
+      spoonAccent: '#232b35',
+      eyeRing: '#ff595e'
+    },
+    'silver-mullet': {
+      name: 'Silver Mullet',
+      back: '#476685',
+      backDark: '#2c4257',
+      belly: '#e2ebf3',
+      bellyShade: '#9fb3c7',
+      stripe: '#8ab4d8',
+      glint: 'rgba(220, 240, 255, 0.92)',
+      spoonBase: '#dce6f0',
+      spoonAccent: '#7d9ab5',
+      eyeRing: '#ffd166'
+    },
+    'pink-pearl': {
+      name: 'Pink / Pearl',
+      back: '#ff4791',
+      backDark: '#c41d63',
+      belly: '#f8fafc',
+      bellyShade: '#cbd5e1',
+      stripe: '#ff85b6',
+      glint: 'rgba(255, 140, 195, 0.88)',
+      spoonBase: '#f8fafc',
+      spoonAccent: '#ff4791',
+      eyeRing: '#ffbe0b'
+    }
+  };
+
+  // UI Wiring
+  const summaryText = document.getElementById('summary-text');
+  function updateSummary() {
+    const lureNames = {
+      spoon: 'Casting Spoon',
+      topwater: 'Walk-the-Dog Plug',
+      twitchbait: 'Suspending Twitchbait'
+    };
+    const hookNames = {
+      treble: 'Treble Hooks',
+      inline: 'Single Inline'
+    };
+    summaryText.textContent = `${lureNames[state.lure]} • ${COLORWAYS[state.color].name} • ${hookNames[state.hook]}`;
+  }
+
+  document.querySelectorAll('.mode-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      state.mode = btn.dataset.mode;
+      state.twitchTimer = 0;
+      state.pauseCycle = 0;
+    });
+  });
+
+  document.querySelectorAll('.lure-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.lure-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      state.lure = btn.dataset.lure;
+      updateSummary();
+    });
+  });
+
+  document.querySelectorAll('.color-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.color-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      state.color = btn.dataset.color;
+      updateSummary();
+    });
+  });
+
+  document.querySelectorAll('.hook-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.hook-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      state.hook = btn.dataset.hook;
+      updateSummary();
+    });
+  });
+
+  const speedSlider = document.getElementById('speedSlider');
+  const speedVal = document.getElementById('speedVal');
+  speedSlider.addEventListener('input', () => {
+    state.speed = parseFloat(speedSlider.value);
+    speedVal.textContent = state.speed.toFixed(1) + 'x';
+  });
+
+  const labelToggle = document.getElementById('labelToggle');
+  labelToggle.addEventListener('click', () => {
+    state.showLabels = !state.showLabels;
+    labelToggle.textContent = state.showLabels ? 'Labels: ON' : 'Labels: OFF';
+    labelToggle.classList.toggle('active', state.showLabels);
+  });
+
+  // Particles & Ripples
+  const particles = Array.from({ length: 58 }, () => ({
+    x: Math.random(),
+    y: Math.random(),
+    r: 1 + Math.random() * 2.1,
+    speed: 0.3 + Math.random() * 0.9,
+    alpha: 0.15 + Math.random() * 0.45
+  }));
+
+  const ripples = [];
+  const glints = [];
+
+  function spawnRipple(x, y, maxR) {
+    ripples.push({ x, y, r: 4, maxR: maxR || 46, alpha: 0.75 });
+  }
+
+  function spawnGlint(x, y, color) {
+    glints.push({ x, y, life: 1.0, size: 12 + Math.random() * 14, color });
+  }
+
+  // Resize handling
+  let width = 0, height = 0, dpr = 1;
+  function resize() {
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    width = container.clientWidth;
+    height = container.clientHeight;
+    canvas.width = width * dpr;
+    canvas.height = height * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  // Helper drawing functions
+  function drawRoundRect(x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.lineTo(x + w - r, y);
+    ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+    ctx.lineTo(x + w, y + h - r);
+    ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    ctx.lineTo(x + r, y + h);
+    ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+    ctx.lineTo(x, y + r);
+    ctx.quadraticCurveTo(x, y, x + r, y);
+    ctx.closePath();
+  }
+
+  function drawCallout(targetX, targetY, labelX, labelY, title, subtitle) {
+    if (!state.showLabels) return;
+    ctx.save();
+    // Leader line
+    ctx.strokeStyle = 'rgba(130, 195, 240, 0.55)';
+    ctx.lineWidth = 1.2;
+    ctx.setLineDash([3, 3]);
+    ctx.beginPath();
+    ctx.moveTo(targetX, targetY);
+    const elbowX = labelX + (labelX < targetX ? 12 : -12);
+    ctx.lineTo(elbowX, labelY);
+    ctx.lineTo(labelX, labelY);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Anchor dot
+    ctx.fillStyle = '#5bc0eb';
+    ctx.beginPath();
+    ctx.arc(targetX, targetY, 3, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Text box
+    ctx.font = '600 11px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+    const titleW = ctx.measureText(title).width;
+    ctx.font = '400 10px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+    const subW = subtitle ? ctx.measureText(subtitle).width : 0;
+    const boxW = Math.max(titleW, subW) + 16;
+    const boxH = subtitle ? 32 : 21;
+
+    const alignRight = labelX < targetX;
+    const bx = alignRight ? labelX - boxW : labelX;
+    const by = labelY - boxH / 2;
+
+    ctx.fillStyle = 'rgba(10, 23, 36, 0.86)';
+    ctx.strokeStyle = 'rgba(65, 125, 175, 0.65)';
+    ctx.lineWidth = 1;
+    drawRoundRect(bx, by, boxW, boxH, 5);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = '#eaf4fc';
+    ctx.font = '600 11px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'top';
+    ctx.fillText(title, bx + 8, by + 4);
+
+    if (subtitle) {
+      ctx.fillStyle = '#86aecf';
+      ctx.font = '400 10px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+      ctx.fillText(subtitle, bx + 8, by + 17);
+    }
+    ctx.restore();
+  }
+
+  function drawBarrelSwivel(x, y, angle) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(angle);
+
+    // Left eye
+    ctx.strokeStyle = '#9db4c8';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(-11, 0, 3.5, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // Right eye
+    ctx.beginPath();
+    ctx.arc(11, 0, 3.5, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // Barrel body
+    const grad = ctx.createLinearGradient(0, -4, 0, 4);
+    grad.addColorStop(0, '#5a6e82');
+    grad.addColorStop(0.45, '#d0dce8');
+    grad.addColorStop(1, '#3b4a59');
+    ctx.fillStyle = grad;
+    drawRoundRect(-7, -3.5, 14, 7, 2.5);
+    ctx.fill();
+    ctx.strokeStyle = '#25323f';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+
+    ctx.restore();
+  }
+
+  function drawSplitRing(x, y, r) {
+    ctx.save();
+    ctx.strokeStyle = '#cbd7e3';
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.strokeStyle = '#6c8299';
+    ctx.lineWidth = 0.8;
+    ctx.beginPath();
+    ctx.arc(x, y, r - 1.2, 0.3, Math.PI * 1.4);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawTrebleHook(x, y, angle, scale) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(angle);
+    ctx.scale(scale, scale);
+
+    ctx.strokeStyle = '#c5d2de';
+    ctx.lineWidth = 2;
+    ctx.lineCap = 'round';
+
+    // Main shank
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(14, 0);
+    ctx.stroke();
+
+    // Top bend & barb
+    ctx.beginPath();
+    ctx.moveTo(14, 0);
+    ctx.bezierCurveTo(21, 0, 22, -10, 14, -10);
+    ctx.lineTo(11, -8);
+    ctx.stroke();
+
+    // Bottom bend & barb
+    ctx.beginPath();
+    ctx.moveTo(14, 0);
+    ctx.bezierCurveTo(21, 0, 22, 10, 14, 10);
+    ctx.lineTo(11, 8);
+    ctx.stroke();
+
+    // Center third tine foreshortened
+    ctx.strokeStyle = '#8ea2b5';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(13, 0);
+    ctx.bezierCurveTo(19, 1, 19, 5, 13, 5);
+    ctx.stroke();
+
+    ctx.restore();
+  }
+
+  function drawSingleInlineHook(x, y, angle, scale, pointUp) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(angle);
+    ctx.scale(scale, pointUp ? 1 : -1);
+
+    // Eye
+    ctx.strokeStyle = '#c5d2de';
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.arc(2, 0, 2.2, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // Wide-gap inline hook bend
+    ctx.lineWidth = 2.2;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(4, 0);
+    ctx.lineTo(15, 0);
+    ctx.bezierCurveTo(23, 0, 24, -11, 15, -11);
+    ctx.lineTo(11.5, -8.5);
+    ctx.stroke();
+
+    ctx.restore();
+  }
+
+  function drawCastingSpoon(x, y, pitch, wobble, cw) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(pitch);
+
+    // Front split ring
+    drawSplitRing(-32, 0, 4.2);
+
+    // Rear split ring + hook
+    const rearX = 32;
+    drawSplitRing(rearX, 0, 4.5);
+    if (state.hook === 'treble') {
+      drawTrebleHook(rearX + 3, 0, wobble * 0.35, 1.05);
+    } else {
+      drawSingleInlineHook(rearX + 3, 0, wobble * 0.35, 1.1, true);
+    }
+
+    // Spoon body with perspective foreshortening from wobble
+    const scaleY = Math.max(0.32, Math.abs(Math.cos(wobble * 1.15)));
+    ctx.save();
+    ctx.scale(1, scaleY);
+
+    // Teardrop / Kastmaster-style contoured blade
+    ctx.beginPath();
+    ctx.moveTo(-30, 0);
+    ctx.bezierCurveTo(-24, -11, 6, -15, 24, -9);
+    ctx.bezierCurveTo(31, -5, 31, 5, 24, 9);
+    ctx.bezierCurveTo(6, 15, -24, 11, -30, 0);
+    ctx.closePath();
+
+    const bladeGrad = ctx.createLinearGradient(-28, -12, 28, 12);
+    bladeGrad.addColorStop(0, cw.spoonBase);
+    bladeGrad.addColorStop(0.5, '#ffffff');
+    bladeGrad.addColorStop(1, cw.bellyShade);
+    ctx.fillStyle = bladeGrad;
+    ctx.fill();
+
+    // Accent stripe / edge finish
+    ctx.save();
+    ctx.clip();
+    ctx.fillStyle = cw.spoonAccent;
+    ctx.globalAlpha = 0.85;
+    ctx.beginPath();
+    ctx.moveTo(-16, -15);
+    ctx.lineTo(28, -15);
+    ctx.lineTo(28, -2);
+    ctx.lineTo(-4, -6);
+    ctx.closePath();
+    ctx.fill();
+
+    // Hammered facets
+    ctx.globalAlpha = 0.22;
+    ctx.fillStyle = '#0f1c29';
+    for (let fx = -16; fx <= 18; fx += 8) {
+      for (let fy = -6; fy <= 6; fy += 6) {
+        ctx.beginPath();
+        ctx.ellipse(fx + (fy === 0 ? 3 : 0), fy, 3, 1.8, 0.2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+    ctx.restore();
+
+    // Crisp rim outline
+    ctx.strokeStyle = '#334659';
+    ctx.lineWidth = 1.4;
+    ctx.stroke();
+
+    ctx.restore();
+    ctx.restore();
+  }
+
+  function drawTopwaterPlug(x, y, pitch, yaw, cw) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(pitch);
+
+    const stretchX = 1 - Math.abs(yaw) * 0.14;
+    ctx.scale(stretchX, 1);
+
+    // Belly hook hanger & hook
+    const bellyX = -2;
+    const bellyY = 10;
+    drawSplitRing(bellyX, bellyY + 2, 3.5);
+    if (state.hook === 'treble') {
+      drawTrebleHook(bellyX, bellyY + 4, Math.PI * 0.52 + yaw * 0.3, 0.92);
+    } else {
+      drawSingleInlineHook(bellyX, bellyY + 4, Math.PI * 0.52 + yaw * 0.3, 0.98, false);
+    }
+
+    // Tail hook hanger & hook
+    const tailX = 42;
+    drawSplitRing(tailX + 2, 0, 3.8);
+    if (state.hook === 'treble') {
+      drawTrebleHook(tailX + 4, 0, yaw * 0.4, 0.95);
+    } else {
+      drawSingleInlineHook(tailX + 4, 0, yaw * 0.4, 1.0, true);
+    }
+
+    // Cigar / Zara Spook walk-the-dog silhouette
+    ctx.beginPath();
+    ctx.moveTo(-42, 0);
+    ctx.bezierCurveTo(-34, -10, -10, -12, 16, -9);
+    ctx.bezierCurveTo(32, -7, 40, -3.5, 42, 0);
+    ctx.bezierCurveTo(40, 3.5, 32, 7, 16, 9);
+    ctx.bezierCurveTo(-10, 12, -34, 10, -42, 0);
+    ctx.closePath();
+
+    const bodyGrad = ctx.createLinearGradient(0, -12, 0, 12);
+    bodyGrad.addColorStop(0, cw.backDark);
+    bodyGrad.addColorStop(0.36, cw.back);
+    bodyGrad.addColorStop(0.55, cw.belly);
+    bodyGrad.addColorStop(1, cw.bellyShade);
+    ctx.fillStyle = bodyGrad;
+    ctx.fill();
+
+    // Subtle lateral flash band & gill plate
+    ctx.save();
+    ctx.clip();
+    ctx.fillStyle = cw.stripe;
+    ctx.globalAlpha = 0.25;
+    ctx.fillRect(-35, -2, 75, 4);
+
+    // Internal rattle chamber hint
+    ctx.globalAlpha = 0.28;
+    ctx.fillStyle = '#0c1824';
+    drawRoundRect(-12, -3, 18, 6, 3);
+    ctx.fill();
+    ctx.fillStyle = '#e2edf7';
+    ctx.beginPath();
+    ctx.arc(-6, 0, 2, 0, Math.PI * 2);
+    ctx.arc(0, 0, 2, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    ctx.strokeStyle = '#1d2d3d';
+    ctx.lineWidth = 1.4;
+    ctx.stroke();
+
+    // Gill line
+    ctx.strokeStyle = 'rgba(20, 35, 50, 0.55)';
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.arc(-22, 0, 7, -0.7, 0.7);
+    ctx.stroke();
+
+    // 3D Eye
+    ctx.fillStyle = cw.eyeRing;
+    ctx.beginPath();
+    ctx.arc(-30, -2.5, 3.4, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#09111a';
+    ctx.beginPath();
+    ctx.arc(-30.6, -2.5, 1.8, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.restore();
+  }
+
+  function drawSuspendingTwitchbait(x, y, pitch, roll, cw) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(pitch);
+
+    const scaleY = 1 - Math.abs(roll) * 0.12;
+    ctx.scale(1, scaleY);
+
+    // Belly hook
+    const bellyX = -3;
+    const bellyY = 13;
+    drawSplitRing(bellyX, bellyY + 2, 3.5);
+    if (state.hook === 'treble') {
+      drawTrebleHook(bellyX, bellyY + 4, Math.PI * 0.52 + roll * 0.25, 0.92);
+    } else {
+      drawSingleInlineHook(bellyX, bellyY + 4, Math.PI * 0.52 + roll * 0.25, 0.98, false);
+    }
+
+    // Tail hook
+    const tailX = 42;
+    drawSplitRing(tailX + 2, 0, 3.8);
+    if (state.hook === 'treble') {
+      drawTrebleHook(tailX + 4, 0, roll * 0.3, 0.95);
+    } else {
+      drawSingleInlineHook(tailX + 4, 0, roll * 0.3, 1.0, true);
+    }
+
+    // Deep-bodied mullet/shad twitchbait silhouette
+    ctx.beginPath();
+    ctx.moveTo(-40, -1);
+    ctx.bezierCurveTo(-30, -13, -6, -15, 18, -9);
+    ctx.lineTo(41, -3);
+    ctx.lineTo(41, 3);
+    ctx.lineTo(18, 10);
+    ctx.bezierCurveTo(-6, 16, -30, 13, -40, -1);
+    ctx.closePath();
+
+    const bodyGrad = ctx.createLinearGradient(0, -14, 0, 14);
+    bodyGrad.addColorStop(0, cw.backDark);
+    bodyGrad.addColorStop(0.34, cw.back);
+    bodyGrad.addColorStop(0.5, cw.belly);
+    bodyGrad.addColorStop(1, cw.bellyShade);
+    ctx.fillStyle = bodyGrad;
+    ctx.fill();
+
+    // Scale / foil crosshatch detail
+    ctx.save();
+    ctx.clip();
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.18)';
+    ctx.lineWidth = 0.8;
+    for (let sx = -24; sx <= 26; sx += 6) {
+      ctx.beginPath();
+      ctx.moveTo(sx, -14);
+      ctx.lineTo(sx + 8, 14);
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    ctx.strokeStyle = '#1b2b3b';
+    ctx.lineWidth = 1.4;
+    ctx.stroke();
+
+    // Gill plate
+    ctx.strokeStyle = 'rgba(20, 35, 50, 0.55)';
+    ctx.lineWidth = 1.3;
+    ctx.beginPath();
+    ctx.arc(-20, 0, 8, -0.75, 0.75);
+    ctx.stroke();
+
+    // Eye
+    ctx.fillStyle = cw.eyeRing;
+    ctx.beginPath();
+    ctx.arc(-29, -2.5, 3.6, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#09111a';
+    ctx.beginPath();
+    ctx.arc(-29.7, -2.5, 1.9, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.restore();
+  }
+
+  function drawLoopKnot(x, y, angle) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(angle);
+    ctx.strokeStyle = 'rgba(175, 225, 255, 0.85)';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.ellipse(-6, 0, 6.5, 2.6, 0, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawLineKnot(x, y) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.fillStyle = '#5bc0eb';
+    drawRoundRect(-7, -2.5, 14, 5, 2);
+    ctx.fill();
+    ctx.strokeStyle = '#112a40';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // Main Animation Loop
+  let lastTimestamp = performance.now();
+  let lastRippleTime = 0;
+  let lastGlintTime = 0;
+
+  function render(now) {
+    const dt = Math.min((now - lastTimestamp) / 1000, 0.05);
+    lastTimestamp = now;
+
+    // Advance phase according to retrieve mode
+    let effectiveSpeed = state.speed;
+    if (state.mode === 'pause') {
+      state.pauseCycle = (state.pauseCycle + dt * 0.42 * state.speed) % 1;
+      // 0..0.42 retrieve, 0.42..1.0 pause & flutter
+      effectiveSpeed = state.pauseCycle < 0.42 ? state.speed * 1.15 : 0.12;
+    } else if (state.mode === 'twitch') {
+      state.twitchTimer += dt * state.speed;
+      if (state.twitchTimer > 1.05) {
+        state.twitchTimer = 0;
+        state.twitchImpulse = 1.0;
+      }
+      state.twitchImpulse = Math.max(0, state.twitchImpulse - dt * 2.4);
+      effectiveSpeed = state.speed * (0.55 + state.twitchImpulse * 1.85);
+    }
+
+    state.time += dt * effectiveSpeed;
+
+    // Background ocean-slate gradient
+    const bgGrad = ctx.createLinearGradient(0, 0, 0, height);
+    bgGrad.addColorStop(0, '#0a1622');
+    bgGrad.addColorStop(0.28, '#0f2234');
+    bgGrad.addColorStop(0.78, '#0b1927');
+    bgGrad.addColorStop(1, '#071019');
+    ctx.fillStyle = bgGrad;
+    ctx.fillRect(0, 0, width, height);
+
+    // Subtle light rays from surface
+    ctx.save();
+    const rayGrad = ctx.createLinearGradient(0, 0, 0, height * 0.72);
+    rayGrad.addColorStop(0, 'rgba(91, 192, 235, 0.06)');
+    rayGrad.addColorStop(1, 'rgba(91, 192, 235, 0)');
+    ctx.fillStyle = rayGrad;
+    for (let i = 0; i < 4; i++) {
+      const rx = width * (0.18 + i * 0.22) + Math.sin(now * 0.0004 + i) * 18;
+      ctx.beginPath();
+      ctx.moveTo(rx - 25, 0);
+      ctx.lineTo(rx + 35, 0);
+      ctx.lineTo(rx + 120, height * 0.75);
+      ctx.lineTo(rx - 65, height * 0.75);
+      ctx.closePath();
+      ctx.fill();
+    }
+    ctx.restore();
+
+    // Waterline position (higher for submerged lures, prominent upper-third for topwater)
+    const waterlineY = state.lure === 'topwater' ? height * 0.36 : height * 0.17;
+
+    // Above-water sky/air band
+    ctx.save();
+    const airGrad = ctx.createLinearGradient(0, 0, 0, waterlineY);
+    airGrad.addColorStop(0, '#071019');
+    airGrad.addColorStop(1, '#0d1e2e');
+    ctx.fillStyle = airGrad;
+    ctx.fillRect(0, 0, width, waterlineY);
+
+    // Animated surface wave line
+    ctx.strokeStyle = 'rgba(115, 205, 245, 0.45)';
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    for (let sx = 0; sx <= width; sx += 12) {
+      const wy = waterlineY + Math.sin(sx * 0.022 + now * 0.0028 * state.speed) * 2.5;
+      if (sx === 0) ctx.moveTo(sx, wy);
+      else ctx.lineTo(sx, wy);
+    }
+    ctx.stroke();
+    ctx.restore();
+
+    // Sandy surf trough seabed along bottom
+    const sandTop = height - 44;
+    ctx.save();
+    const sandGrad = ctx.createLinearGradient(0, sandTop - 8, 0, height);
+    sandGrad.addColorStop(0, '#1c2630');
+    sandGrad.addColorStop(0.35, '#151e27');
+    sandGrad.addColorStop(1, '#0c1218');
+    ctx.fillStyle = sandGrad;
+    ctx.beginPath();
+    ctx.moveTo(0, height);
+    for (let bx = 0; bx <= width; bx += 20) {
+      const by = sandTop + Math.sin(bx * 0.015 + state.time * 0.8) * 3.5;
+      ctx.lineTo(bx, by);
+    }
+    ctx.lineTo(width, height);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.strokeStyle = 'rgba(135, 165, 190, 0.22)';
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    for (let bx = 0; bx <= width; bx += 20) {
+      const by = sandTop + Math.sin(bx * 0.015 + state.time * 0.8) * 3.5;
+      if (bx === 0) ctx.moveTo(bx, by);
+      else ctx.lineTo(bx, by);
+    }
+    ctx.stroke();
+    ctx.restore();
+
+    // Floating water particles moving right (simulating leftward retrieve)
+    ctx.save();
+    particles.forEach(p => {
+      p.x += dt * 0.14 * effectiveSpeed * p.speed;
+      if (p.x > 1.02) p.x = -0.02;
+      const px = p.x * width;
+      const py = waterlineY + 14 + p.y * (sandTop - waterlineY - 24);
+      ctx.fillStyle = `rgba(155, 210, 245, ${p.alpha})`;
+      ctx.beginPath();
+      ctx.arc(px, py, p.r, 0, Math.PI * 2);
+      ctx.fill();
+    });
+    ctx.restore();
+
+    // Calculate Lure Kinematics
+    const centerX = width * 0.56;
+    let baseY = state.lure === 'topwater' ? waterlineY + 1 : height * 0.50;
+
+    let offsetX = 0;
+    let offsetY = 0;
+    let pitch = 0;
+    let secondaryMotion = 0; // wobble / yaw / roll
+
+    if (state.lure === 'spoon') {
+      secondaryMotion = Math.sin(state.time * 7.5);
+      offsetY = Math.sin(state.time * 3.75) * 9;
+      pitch = Math.sin(state.time * 3.75) * 0.12;
+
+      if (state.mode === 'twitch') {
+        offsetX = -state.twitchImpulse * 28;
