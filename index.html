@@ -1982,7 +1982,7 @@ function initSoftPlasticAnimation(root){
     const stages=[
       {name:'1 · DOUBLE THE LINE',text:'Fold about 6 inches of line. Pass the folded bight through the hook eye. Keep the hook hanging freely; the two ends remain together on the standing-line side.',line:[ [3,.2,0],[1.5,.2,0],[.25,.2,0],[-.25,.12,0],[-1.5,.05,.05],[-2.55,.05,.1],[-2.9,-.15,.12],[-2.55,-.42,.1],[-1.5,-.42,0],[-.25,-.2,0],[.25,-.2,0],[1.5,-.2,0],[3,-.2,0] ],loop:true},
       {name:'2 · TIE A LOOSE OVERHAND',text:'With the doubled line, make one loose overhand knot. Keep it open and untwisted. The hook should hang below the loose knot; do not cinch it yet.',line:[[3,.2,0],[1.2,.2,0],[.15,.2,0],[-.55,.55,.22],[-1.15,.88,.32],[-1.8,.55,.22],[-1.65,-.08,-.2],[-1.1,-.48,-.3],[-.62,-.12,.32],[-.2,-.2,.15],[.25,-.2,0],[1.5,-.2,0],[3,-.2,0]],loop:true},
-      {name:'3 · PASS THE HOOK THROUGH THE LOOP',text:'Take the large folded loop and pass the entire hook through it. The loop must clear the hook point and barb completely before you pull it up toward the knot.',line:[[3,.2,0],[1.15,.2,0],[.12,.2,0],[-.55,.55,.22],[-1.15,.88,.32],[-1.8,.55,.22],[-1.65,-.08,-.2],[-1.1,-.48,-.3],[-.62,-.12,.32],[-.2,-.2,.15],[.25,-.2,0],[1.5,-.2,0],[3,-.2,0]],loop:true,pass:true},
+      {name:'3 · PASS THE HOOK THROUGH THE LOOP',text:'Take the large folded loop and pass the entire hook through it. The loop must clear the hook point and barb completely before you pull it up toward the knot.',line:[[3,.2,0],[1.15,.2,0],[.12,.2,0],[-.55,.55,.22],[-1.15,.88,.32],[-1.8,.55,.22],[-1.65,-.08,-.2],[-1.1,-.48,-.3],[-.62,-.12,.32],[-.2,-.2,.15],[.25,-.2,0],[1.5,-.2,0],[3,-.2,0]],loop:true,pass:true,passLoop:[[-1.45,.35,.35],[-1.95,-.25,.55],[-1.95,-1.25,.62],[-1.15,-2.05,.5],[.15,-2.12,.32],[1.2,-1.45,.18],[1.3,-.45,.08],[.35,.18,0]]},
       {name:'4 · SEAT THE KNOT',text:'Wet the line. Hold the hook and pull the standing line and tag end slowly and evenly. The loose overhand knot closes down against the eye. Check that both strands seat neatly without crossing.',line:[[3,.18,0],[1.2,.18,0],[.22,.16,0],[-.2,.42,.18],[-.65,.5,.24],[-.92,.08,-.18],[-.45,-.34,-.18],[.18,-.18,0],[1.5,-.18,0],[3,-.18,0]],loop:false,finished:true}
     ];
     let step=0,yaw=-.34,pitch=.12,zoom=1,drag=null,timer=null,playing=false,parts=[];
@@ -2002,9 +2002,7 @@ function initSoftPlasticAnimation(root){
     function drawLine(){const m=stages[step];path(m.line,'#e8bd5d',12);
       // Draw a fine bright highlight offset from the main line for a rounded monofilament look.
       const hi=m.line.map(([x,y,z])=>[x,y+.035,z+.025]);path(hi,'#fff0b8',2.2);
-      if(m.pass){// Oversized translucent travel loop and directional cue: makes the pass-over-hook action visible.
-        g.save();g.strokeStyle='rgba(242,193,78,.95)';g.lineWidth=4;g.setLineDash([10,8]);g.beginPath();g.ellipse(c.width*.5,c.height*.56,c.width*.22,c.height*.30,-.18,0,Math.PI*2);g.stroke();g.setLineDash([]);g.fillStyle='#f2c14e';g.font='bold 18px system-ui';g.fillText('MOVE LOOP OVER THE WHOLE HOOK',c.width*.5-c.width*.22,c.height*.18);g.restore();
-      }
+      if(m.passLoop){path(m.passLoop,'#f2c14e',10);const a=project(m.passLoop[0]),b=project(m.passLoop[m.passLoop.length-1]);g.save();g.fillStyle='#f2c14e';g.font='bold 17px system-ui';g.fillText('FOLDED LOOP TRAVELS OVER HOOK',c.width*.5-c.width*.22,c.height*.15);g.beginPath();g.arc(a.x,a.y,8,0,Math.PI*2);g.fill();g.restore();}
     }
     function render(){const w=c.width,h=c.height;if(!w||!h)return;g.clearRect(0,0,w,h);parts=[];
       // Grounding plane and axis guides help the viewer read depth.
