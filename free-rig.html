@@ -1,0 +1,1332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Free Rig — Interactive Underwater Animation</title>
+<style>
+  :root {
+    --bg-deep: #07131d;
+    --bg-panel: #0c1d2b;
+    --bg-card: #102638;
+    --border-subtle: rgba(125, 195, 235, 0.16);
+    --text-main: #e6f2fa;
+    --text-muted: #8fb1c9;
+    --accent-cyan: #38bdf8;
+    --accent-amber: #f59e0b;
+    --accent-emerald: #10b981;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg-deep);
+    color: var(--text-main);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 20px;
+    background: var(--bg-panel);
+    border-bottom: 1px solid var(--border-subtle);
+    gap: 10px;
+  }
+  .title-block h1 {
+    font-size: 1.08rem;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+    color: #f0f8ff;
+  }
+  .title-block p {
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    margin-top: 2px;
+  }
+  .header-actions {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+  button {
+    background: var(--bg-card);
+    color: var(--text-main);
+    border: 1px solid var(--border-subtle);
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.16s ease;
+  }
+  button:hover {
+    border-color: var(--accent-cyan);
+    background: #15324a;
+  }
+  button.active {
+    background: rgba(56, 189, 248, 0.18);
+    border-color: var(--accent-cyan);
+    color: #ffffff;
+    box-shadow: 0 0 12px rgba(56, 189, 248, 0.18);
+  }
+  .stage-wrap {
+    position: relative;
+    width: 100%;
+    flex: 1;
+    min-height: 440px;
+    background: radial-gradient(circle at 50% 10%, #10324a 0%, #071622 65%, #040d14 100%);
+  }
+  canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  .hud-phase {
+    position: absolute;
+    top: 14px;
+    left: 16px;
+    background: rgba(8, 22, 34, 0.82);
+    backdrop-filter: blur(6px);
+    border: 1px solid var(--border-subtle);
+    border-radius: 8px;
+    padding: 8px 13px;
+    pointer-events: none;
+    max-width: 340px;
+  }
+  .hud-phase .phase-tag {
+    font-size: 0.68rem;
+    text-transform: uppercase;
+    letter-spacing: 0.9px;
+    color: var(--accent-cyan);
+    font-weight: 700;
+  }
+  .hud-phase .phase-desc {
+    font-size: 0.8rem;
+    color: #dcebf7;
+    margin-top: 3px;
+    line-height: 1.35;
+  }
+  .controls-bar {
+    background: var(--bg-panel);
+    border-top: 1px solid var(--border-subtle);
+    padding: 12px 20px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 12px;
+  }
+  .ctrl-group {
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: 8px;
+    padding: 9px 12px;
+  }
+  .ctrl-label {
+    font-size: 0.69rem;
+    text-transform: uppercase;
+    letter-spacing: 0.7px;
+    color: var(--text-muted);
+    font-weight: 700;
+    margin-bottom: 6px;
+    display: flex;
+    justify-content: space-between;
+  }
+  .btn-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+  .btn-row button {
+    flex: 1 1 auto;
+    padding: 5px 8px;
+    font-size: 0.74rem;
+    text-align: center;
+  }
+  .slider-row {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .slider-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 0.75rem;
+    color: var(--text-main);
+  }
+  input[type="range"] {
+    flex: 1;
+    accent-color: var(--accent-cyan);
+    cursor: pointer;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="title-block">
+    <h1>FREE RIG — Free-Sliding Drop &amp; Weightless Glide</h1>
+    <p>Teardrop Ring-Eye Weight • Free-Sliding Fluorocarbon • Texas-Rigged EWG Finesse Plastic</p>
+  </div>
+  <div class="header-actions">
+    <button id="btnPlayPause" class="active">Pause</button>
+    <button id="btnLabels" class="active">Labels: ON</button>
+  </div>
+</header>
+
+<div class="stage-wrap" id="stageWrap">
+  <canvas id="rigCanvas"></canvas>
+  <div class="hud-phase">
+    <div class="phase-tag" id="phaseTag">Phase 1 • Rapid Weight Plunge</div>
+    <div class="phase-desc" id="phaseDesc">Line feeds freely through the sinker ring—tungsten drops straight down while the plastic glides weightlessly behind.</div>
+  </div>
+</div>
+
+<div class="controls-bar">
+  <div class="ctrl-group">
+    <div class="ctrl-label"><span>Action Mode</span></div>
+    <div class="btn-row" id="modeBtns">
+      <button data-mode="drop" class="active">Vertical Drop &amp; Glide</button>
+      <button data-mode="hop">Bottom Hop &amp; Drift</button>
+      <button data-mode="bite">Bite &amp; Sweep Set</button>
+    </div>
+  </div>
+
+  <div class="ctrl-group">
+    <div class="ctrl-label"><span>Slim Soft Plastic</span></div>
+    <div class="btn-row" id="baitBtns">
+      <button data-bait="craw" class="active">3.5" Finesse Craw</button>
+      <button data-bait="minnow">4.5" Straight-Tail Minnow</button>
+      <button data-bait="beaver">4" Ribbed Beaver</button>
+    </div>
+  </div>
+
+  <div class="ctrl-group">
+    <div class="ctrl-label"><span>Plastic Colorway</span></div>
+    <div class="btn-row" id="colorBtns">
+      <button data-color="gp" class="active">Green Pumpkin</button>
+      <button data-color="wm">Watermelon Red</button>
+      <button data-color="bb">Black &amp; Blue</button>
+    </div>
+  </div>
+
+  <div class="ctrl-group">
+    <div class="ctrl-label"><span>Weight &amp; Structure</span></div>
+    <div class="btn-row" style="margin-bottom:6px;" id="weightBtns">
+      <button data-weight="teardrop" class="active">3/8 oz Teardrop Ring</button>
+      <button data-weight="cylinder">1/2 oz Cylinder Drop</button>
+    </div>
+    <div class="btn-row" id="structBtns">
+      <button data-struct="rock" class="active">Steep Rock Drop-Off</button>
+      <button data-struct="timber">Submerged Brush &amp; Timber</button>
+    </div>
+  </div>
+
+  <div class="ctrl-group">
+    <div class="ctrl-label"><span>Cadence &amp; Current</span></div>
+    <div class="slider-row">
+      <div class="slider-item">
+        <span>Cadence</span>
+        <input type="range" id="cadenceSlider" min="0.5" max="1.8" step="0.1" value="1.0">
+        <span id="cadenceVal">1.0x</span>
+      </div>
+      <div class="slider-item">
+        <span>Current</span>
+        <input type="range" id="currentSlider" min="0" max="1.6" step="0.1" value="0.5">
+        <span id="currentVal">0.5 kt</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const canvas = document.getElementById("rigCanvas");
+  const ctx = canvas.getContext("2d");
+  const stageWrap = document.getElementById("stageWrap");
+
+  const state = {
+    playing: true,
+    labels: true,
+    mode: "drop",      // drop | hop | bite
+    bait: "craw",      // craw | minnow | beaver
+    color: "gp",       // gp | wm | bb
+    weight: "teardrop",// teardrop | cylinder
+    struct: "rock",    // rock | timber
+    cadence: 1.0,
+    current: 0.5,
+    time: 0,
+    cycleT: 0
+  };
+
+  const palettes = {
+    gp: {
+      base: "#4c542b",
+      belly: "#6e763e",
+      dark: "#2d3318",
+      flake1: "#111608",
+      flake2: "#7d2e1e",
+      rim: "rgba(182, 198, 118, 0.35)"
+    },
+    wm: {
+      base: "#476930",
+      belly: "#669147",
+      dark: "#273d19",
+      flake1: "#d62828",
+      flake2: "#14210c",
+      rim: "rgba(165, 224, 128, 0.35)"
+    },
+    bb: {
+      base: "#1a2030",
+      belly: "#283554",
+      dark: "#0c1018",
+      flake1: "#2563eb",
+      flake2: "#38bdf8",
+      rim: "rgba(96, 165, 250, 0.38)"
+    }
+  };
+
+  const siltPuffs = [];
+  const motes = Array.from({ length: 46 }, () => ({
+    x: Math.random(),
+    y: Math.random(),
+    r: 0.7 + Math.random() * 1.5,
+    spd: 0.015 + Math.random() * 0.03,
+    alpha: 0.14 + Math.random() * 0.28
+  }));
+
+  function resize() {
+    const rect = stageWrap.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = rect.width * dpr;
+    canvas.height = rect.height * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  window.addEventListener("resize", resize);
+  resize();
+
+  // Wire UI buttons
+  function bindGroup(containerId, attr, key) {
+    const el = document.getElementById(containerId);
+    el.querySelectorAll("button").forEach(btn => {
+      btn.addEventListener("click", () => {
+        el.querySelectorAll("button").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        state[key] = btn.dataset[attr];
+        state.cycleT = 0;
+        siltPuffs.length = 0;
+      });
+    });
+  }
+  bindGroup("modeBtns", "mode", "mode");
+  bindGroup("baitBtns", "bait", "bait");
+  bindGroup("colorBtns", "color", "color");
+  bindGroup("weightBtns", "weight", "weight");
+  bindGroup("structBtns", "struct", "struct");
+
+  const btnPlay = document.getElementById("btnPlayPause");
+  btnPlay.addEventListener("click", () => {
+    state.playing = !state.playing;
+    btnPlay.textContent = state.playing ? "Pause" : "Play";
+    btnPlay.classList.toggle("active", state.playing);
+  });
+
+  const btnLabels = document.getElementById("btnLabels");
+  btnLabels.addEventListener("click", () => {
+    state.labels = !state.labels;
+    btnLabels.textContent = state.labels ? "Labels: ON" : "Labels: OFF";
+    btnLabels.classList.toggle("active", state.labels);
+  });
+
+  const cadenceSlider = document.getElementById("cadenceSlider");
+  const cadenceVal = document.getElementById("cadenceVal");
+  cadenceSlider.addEventListener("input", e => {
+    state.cadence = parseFloat(e.target.value);
+    cadenceVal.textContent = state.cadence.toFixed(1) + "x";
+  });
+
+  const currentSlider = document.getElementById("currentSlider");
+  const currentVal = document.getElementById("currentVal");
+  currentSlider.addEventListener("input", e => {
+    state.current = parseFloat(e.target.value);
+    currentVal.textContent = state.current.toFixed(1) + " kt";
+  });
+
+  function spawnSilt(x, y, count = 10, scale = 1) {
+    for (let i = 0; i < count; i++) {
+      const ang = -Math.PI * Math.random();
+      const spd = (14 + Math.random() * 34) * scale;
+      siltPuffs.push({
+        x: x + (Math.random() - 0.5) * 14,
+        y: y - 2,
+        vx: Math.cos(ang) * spd + state.current * 14,
+        vy: Math.sin(ang) * spd * 0.55 - 6,
+        r: (4 + Math.random() * 9) * scale,
+        life: 1.0,
+        decay: 0.45 + Math.random() * 0.35
+      });
+    }
+  }
+
+  function getBottomY(x, W, H) {
+    if (state.struct === "rock") {
+      // Steep rock drop-off sloping down from left shelf to right basin
+      const t = Math.max(0, Math.min(1, (x - W * 0.18) / (W * 0.46)));
+      const smooth = t * t * (3 - 2 * t);
+      const shelfY = H * 0.64;
+      const basinY = H * 0.85;
+      const ledge = Math.sin(x * 0.032) * 3.5 + Math.cos(x * 0.08) * 1.8;
+      return shelfY + (basinY - shelfY) * smooth + ledge;
+    } else {
+      // Gently sloping silty floor with timber
+      const slope = (x / W) * H * 0.07;
+      return H * 0.79 + slope + Math.sin(x * 0.025) * 3;
+    }
+  }
+
+  function drawBackground(W, H) {
+    // Water column gradient
+    const grad = ctx.createLinearGradient(0, 0, 0, H);
+    grad.addColorStop(0, "#0f3550");
+    grad.addColorStop(0.35, "#0a2234");
+    grad.addColorStop(1, "#040d15");
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, W, H);
+
+    // Subtle surface light rays
+    ctx.save();
+    for (let i = 0; i < 5; i++) {
+      const rx = W * (0.15 + i * 0.18) + Math.sin(state.time * 0.35 + i) * 18;
+      const rayGrad = ctx.createLinearGradient(rx, 0, rx + 55, H * 0.72);
+      rayGrad.addColorStop(0, "rgba(110, 205, 255, 0.065)");
+      rayGrad.addColorStop(1, "rgba(110, 205, 255, 0)");
+      ctx.fillStyle = rayGrad;
+      ctx.beginPath();
+      ctx.moveTo(rx - 28, 0);
+      ctx.lineTo(rx + 36, 0);
+      ctx.lineTo(rx + 125, H * 0.72);
+      ctx.lineTo(rx + 25, H * 0.72);
+      ctx.closePath();
+      ctx.fill();
+    }
+    ctx.restore();
+
+    // Suspended organic particles drifting with current
+    ctx.fillStyle = "rgba(175, 222, 248, 0.35)";
+    motes.forEach(m => {
+      const mx = ((m.x * W + state.time * (18 * state.current + 6) * m.spd * 25) % W + W) % W;
+      const my = (m.y * H * 0.84 + Math.sin(state.time * 1.1 + m.x * 12) * 6);
+      ctx.globalAlpha = m.alpha;
+      ctx.beginPath();
+      ctx.arc(mx, my, m.r, 0, Math.PI * 2);
+      ctx.fill();
+    });
+    ctx.globalAlpha = 1;
+
+    // Bottom terrain
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(0, H);
+    for (let x = 0; x <= W; x += 12) {
+      ctx.lineTo(x, getBottomY(x, W, H));
+    }
+    ctx.lineTo(W, H);
+    ctx.closePath();
+
+    const bedGrad = ctx.createLinearGradient(0, H * 0.62, 0, H);
+    if (state.struct === "rock") {
+      bedGrad.addColorStop(0, "#24333f");
+      bedGrad.addColorStop(0.45, "#17222b");
+      bedGrad.addColorStop(1, "#0b1117");
+    } else {
+      bedGrad.addColorStop(0, "#232a24");
+      bedGrad.addColorStop(0.5, "#151b18");
+      bedGrad.addColorStop(1, "#0a0e0c");
+    }
+    ctx.fillStyle = bedGrad;
+    ctx.fill();
+
+    // Top contour highlight
+    ctx.strokeStyle = state.struct === "rock" ? "rgba(130, 165, 190, 0.25)" : "rgba(135, 160, 125, 0.22)";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    for (let x = 0; x <= W; x += 12) {
+      const y = getBottomY(x, W, H);
+      if (x === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+
+    // Structure details
+    if (state.struct === "rock") {
+      // Boulders & shale ledges along the drop-off
+      const rocks = [
+        { rx: W * 0.14, ry: getBottomY(W * 0.14, W, H) + 8, w: 68, h: 26 },
+        { rx: W * 0.29, ry: getBottomY(W * 0.29, W, H) + 10, w: 82, h: 32 },
+        { rx: W * 0.44, ry: getBottomY(W * 0.44, W, H) + 12, w: 74, h: 28 },
+        { rx: W * 0.63, ry: getBottomY(W * 0.63, W, H) + 6, w: 58, h: 20 }
+      ];
+      rocks.forEach(rk => {
+        ctx.fillStyle = "#1c2832";
+        ctx.strokeStyle = "rgba(145, 180, 205, 0.16)";
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(rk.rx - rk.w * 0.5, rk.ry + rk.h * 0.3);
+        ctx.lineTo(rk.rx - rk.w * 0.32, rk.ry - rk.h * 0.45);
+        ctx.lineTo(rk.rx + rk.w * 0.18, rk.ry - rk.h * 0.52);
+        ctx.lineTo(rk.rx + rk.w * 0.5, rk.ry + rk.h * 0.25);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      });
+    } else {
+      // Submerged timber & brush limbs on left-center
+      const baseX = W * 0.26;
+      const baseY = getBottomY(baseX, W, H) + 6;
+      ctx.strokeStyle = "#2b241d";
+      ctx.lineCap = "round";
+      ctx.lineWidth = 14;
+      ctx.beginPath();
+      ctx.moveTo(baseX - 95, baseY + 14);
+      ctx.quadraticCurveTo(baseX - 10, baseY - 22, baseX + 85, baseY - 68);
+      ctx.stroke();
+
+      ctx.lineWidth = 7;
+      ctx.beginPath();
+      ctx.moveTo(baseX - 8, baseY - 18);
+      ctx.quadraticCurveTo(baseX + 18, baseY - 62, baseX + 14, baseY - 108);
+      ctx.stroke();
+
+      ctx.lineWidth = 4.5;
+      ctx.beginPath();
+      ctx.moveTo(baseX + 36, baseY - 43);
+      ctx.lineTo(baseX + 92, baseY - 46);
+      ctx.moveTo(baseX + 12, baseY - 64);
+      ctx.lineTo(baseX - 24, baseY - 96);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function updateAndDrawSilt(dt) {
+    for (let i = siltPuffs.length - 1; i >= 0; i--) {
+      const p = siltPuffs[i];
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      p.vx *= 0.94;
+      p.vy *= 0.92;
+      p.r += 10 * dt;
+      p.life -= p.decay * dt;
+      if (p.life <= 0) {
+        siltPuffs.splice(i, 1);
+        continue;
+      }
+      ctx.save();
+      ctx.globalAlpha = p.life * 0.32;
+      const g = ctx.createRadialGradient(p.x, p.y, 1, p.x, p.y, p.r);
+      g.addColorStop(0, "rgba(155, 175, 185, 0.85)");
+      g.addColorStop(1, "rgba(155, 175, 185, 0)");
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+  }
+
+  function drawFreeRigSinker(x, y, angle) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(angle);
+
+    // Brass / matte tungsten swivel ring at top
+    ctx.strokeStyle = "#cbd5e1";
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.arc(0, -14, 3.3, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // Neck collar
+    ctx.fillStyle = "#334155";
+    ctx.fillRect(-2.2, -11, 4.4, 3);
+
+    const bodyGrad = ctx.createLinearGradient(-7, -8, 7, 12);
+    bodyGrad.addColorStop(0, "#475569");
+    bodyGrad.addColorStop(0.45, "#1e293b");
+    bodyGrad.addColorStop(1, "#090d14");
+    ctx.fillStyle = bodyGrad;
+    ctx.strokeStyle = "rgba(186, 214, 235, 0.35)";
+    ctx.lineWidth = 1;
+
+    if (state.weight === "teardrop") {
+      // Sleek 3/8 oz teardrop tungsten weight
+      ctx.beginPath();
+      ctx.moveTo(0, -9);
+      ctx.bezierCurveTo(4.5, -3, 7.5, 4, 6.2, 10);
+      ctx.arc(0, 10, 6.2, 0, Math.PI, false);
+      ctx.bezierCurveTo(-7.5, 4, -4.5, -3, 0, -9);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    } else {
+      // Slim 1/2 oz cylinder pencil drop weight
+      ctx.beginPath();
+      ctx.roundRect(-4.2, -9, 8.4, 25, 3.8);
+      ctx.fill();
+      ctx.stroke();
+    }
+
+    // Specular metallic highlight
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.25)";
+    ctx.lineWidth = 1.1;
+    ctx.beginPath();
+    ctx.moveTo(-2.1, -4);
+    ctx.lineTo(-2.6, 9);
+    ctx.stroke();
+
+    ctx.restore();
+  }
+
+  function drawSlimSoftPlastic(eyeX, eyeY, pitchAngle, flutterPhase, hiddenInMouth = false) {
+    if (hiddenInMouth) return;
+    const pal = palettes[state.color];
+
+    ctx.save();
+    ctx.translate(eyeX, eyeY);
+    ctx.rotate(pitchAngle);
+
+    // 1. Offset EWG Hook (shank + wide gap bend + point tucked weedless)
+    ctx.save();
+    ctx.strokeStyle = "#94a3b8";
+    ctx.lineWidth = 1.65;
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+
+    // Hook eye
+    ctx.beginPath();
+    ctx.arc(0, 0, 2.2, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // Z-bend neck + belly gap + point
+    ctx.beginPath();
+    ctx.moveTo(2.2, 0);
+    ctx.lineTo(7.5, 0);
+    ctx.lineTo(9.5, 6.8);
+    ctx.lineTo(24.5, 6.8);
+    ctx.bezierCurveTo(31.5, 6.8, 32.5, -1.2, 25.5, -1.5);
+    ctx.lineTo(22.5, -1.5);
+    ctx.stroke();
+    ctx.restore();
+
+    // 2. Slimmed-down Soft Plastic Body (scaled sleekly to the EWG hook)
+    const flutter = Math.sin(flutterPhase);
+    const flutter2 = Math.cos(flutterPhase * 1.15);
+
+    if (state.bait === "craw") {
+      // Slim 3.5" Finesse Craw (compact segmented torso + twin slim kicking pinchers)
+      const bodyGrad = ctx.createLinearGradient(4, -5, 4, 5);
+      bodyGrad.addColorStop(0, pal.base);
+      bodyGrad.addColorStop(1, pal.dark);
+      ctx.fillStyle = bodyGrad;
+      ctx.strokeStyle = pal.rim;
+      ctx.lineWidth = 0.85;
+
+      // Tapered segmented thorax/abdomen (length ~34px, max half-height 4.2px)
+      ctx.beginPath();
+      ctx.moveTo(4, -2.4);
+      ctx.quadraticCurveTo(18, -4.6, 35, -3.2);
+      ctx.lineTo(35, 3.2);
+      ctx.quadraticCurveTo(18, 4.6, 4, 2.4);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Subtle carapace ribs
+      ctx.strokeStyle = pal.dark;
+      ctx.lineWidth = 1;
+      for (let rx = 11; rx <= 30; rx += 4.5) {
+        ctx.beginPath();
+        ctx.moveTo(rx, -3.5);
+        ctx.lineTo(rx, 3.5);
+        ctx.stroke();
+      }
+
+      // Delicate side legs & antennae
+      ctx.strokeStyle = pal.base;
+      ctx.lineWidth = 1.1;
+      for (let i = 0; i < 3; i++) {
+        const lx = 17 + i * 5.5;
+        const wiggle = Math.sin(flutterPhase + i) * 1.8;
+        ctx.beginPath();
+        ctx.moveTo(lx, -3.2);
+        ctx.lineTo(lx + 4, -7.2 + wiggle);
+        ctx.moveTo(lx, 3.2);
+        ctx.lineTo(lx + 4, 7.2 - wiggle);
+        ctx.stroke();
+      }
+
+      // Twin slim finesse claws kicking independently
+      [-1, 1].forEach(side => {
+        ctx.save();
+        ctx.translate(34.5, side * 2.3);
+        ctx.rotate(side * (0.14 + flutter * 0.24));
+        ctx.fillStyle = pal.base;
+        ctx.strokeStyle = pal.rim;
+        ctx.lineWidth = 0.8;
+        ctx.beginPath();
+        ctx.moveTo(0, -1.2);
+        ctx.quadraticCurveTo(9, -3.2 * side, 18, -1.6 * side);
+        ctx.quadraticCurveTo(13, 0.4 * side, 17, 2.1 * side);
+        ctx.quadraticCurveTo(8, 2.4 * side, 0, 1.2);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+      });
+
+    } else if (state.bait === "minnow") {
+      // Sleek 4.5" Straight-Tail Finesse Minnow (slender baitfish profile + quivering pin tail)
+      const bodyGrad = ctx.createLinearGradient(4, -5, 4, 5);
+      bodyGrad.addColorStop(0, pal.dark);
+      bodyGrad.addColorStop(0.45, pal.base);
+      bodyGrad.addColorStop(1, pal.belly);
+      ctx.fillStyle = bodyGrad;
+      ctx.strokeStyle = pal.rim;
+      ctx.lineWidth = 0.85;
+
+      const tailTipY = flutter * 5.2;
+      const midTailY = flutter2 * 2.4;
+
+      ctx.beginPath();
+      ctx.moveTo(3.5, -1.8);
+      ctx.quadraticCurveTo(15, -4.8, 30, -2.5);
+      ctx.quadraticCurveTo(43, -1.1 + midTailY * 0.5, 57, -0.6 + tailTipY);
+      ctx.lineTo(57, 0.7 + tailTipY);
+      ctx.quadraticCurveTo(43, 1.4 + midTailY * 0.5, 30, 3.0);
+      ctx.quadraticCurveTo(15, 5.2, 3.5, 2.0);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Lateral line shimmer
+      ctx.strokeStyle = pal.rim;
+      ctx.lineWidth = 0.75;
+      ctx.beginPath();
+      ctx.moveTo(8, 0.2);
+      ctx.quadraticCurveTo(24, 0.5, 44, midTailY * 0.4);
+      ctx.stroke();
+
+    } else {
+      // Compact 4" Ribbed Beaver Creature (low-profile ringed body + split beaver paddle tail)
+      const bodyGrad = ctx.createLinearGradient(4, -4.5, 4, 4.5);
+      bodyGrad.addColorStop(0, pal.base);
+      bodyGrad.addColorStop(1, pal.dark);
+      ctx.fillStyle = bodyGrad;
+      ctx.strokeStyle = pal.rim;
+      ctx.lineWidth = 0.85;
+
+      // Compact ribbed core (length ~32px, half-height 4.1px)
+      ctx.beginPath();
+      ctx.moveTo(4, -2.5);
+      ctx.lineTo(33, -3.5);
+      ctx.lineTo(33, 3.5);
+      ctx.lineTo(4, 2.5);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Deep water-trapping ribs
+      ctx.strokeStyle = pal.dark;
+      ctx.lineWidth = 1.25;
+      for (let rx = 9; rx <= 30; rx += 3.5) {
+        ctx.beginPath();
+        ctx.moveTo(rx, -4.1);
+        ctx.lineTo(rx, 4.1);
+        ctx.stroke();
+      }
+
+      // Slim split beaver tail flaps
+      const flapY = flutter * 3.2;
+      ctx.fillStyle = pal.base;
+      ctx.strokeStyle = pal.rim;
+      ctx.lineWidth = 0.8;
+      ctx.beginPath();
+      ctx.moveTo(33, -3.2);
+      ctx.quadraticCurveTo(42, -4.6 + flapY * 0.5, 49, -1.8 + flapY);
+      ctx.lineTo(41, 0 + flapY * 0.6);
+      ctx.lineTo(49, 1.8 + flapY);
+      ctx.quadraticCurveTo(42, 4.6 + flapY * 0.5, 33, 3.2);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    }
+
+    // Glitter flake accents
+    ctx.fillStyle = pal.flake1;
+    for (let i = 0; i < 9; i++) {
+      const fx = 8 + (i * 2.9) % 24;
+      const fy = Math.sin(i * 2.4) * 2.1;
+      ctx.fillRect(fx, fy, 1.1, 1.1);
+    }
+    ctx.fillStyle = pal.flake2;
+    for (let i = 0; i < 6; i++) {
+      const fx = 10 + (i * 4.1) % 22;
+      const fy = Math.cos(i * 1.9) * 1.9;
+      ctx.fillRect(fx, fy, 1.0, 1.0);
+    }
+
+    // Hook point barely skin-hooked on top spine
+    ctx.strokeStyle = "#cbd5e1";
+    ctx.lineWidth = 1.3;
+    ctx.beginPath();
+    ctx.moveTo(24.5, -2.8);
+    ctx.lineTo(21.8, -3.6);
+    ctx.stroke();
+
+    ctx.restore();
+  }
+
+  function drawLargemouthBass(x, y, angle, mouthOpen, gillFlare) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(angle);
+
+    // Realistic adult largemouth bass (~215px long)
+    const len = 215;
+
+    // Pectoral & pelvic fins
+    ctx.fillStyle = "rgba(115, 132, 92, 0.72)";
+    ctx.strokeStyle = "rgba(45, 58, 36, 0.7)";
+    ctx.lineWidth = 1;
+    // Pelvic fin
+    ctx.beginPath();
+    ctx.moveTo(22, 23);
+    ctx.lineTo(44, 42);
+    ctx.lineTo(54, 24);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Anal fin
+    ctx.beginPath();
+    ctx.moveTo(86, 20);
+    ctx.lineTo(106, 36);
+    ctx.lineTo(124, 15);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Spiny & soft dorsal fin
+    ctx.fillStyle = "rgba(86, 108, 66, 0.82)";
+    ctx.beginPath();
+    ctx.moveTo(24, -24);
+    ctx.lineTo(36, -44);
+    ctx.lineTo(48, -46);
+    ctx.lineTo(60, -43);
+    ctx.lineTo(72, -31);
+    ctx.lineTo(86, -44);
+    ctx.lineTo(114, -41);
+    ctx.lineTo(124, -16);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Tail (caudal fin)
+    const tailWag = Math.sin(state.time * 5.2) * 5;
+    ctx.fillStyle = "rgba(78, 98, 58, 0.88)";
+    ctx.beginPath();
+    ctx.moveTo(154, -10);
+    ctx.lineTo(192, -28 + tailWag);
+    ctx.quadraticCurveTo(185, tailWag, 192, 28 + tailWag);
+    ctx.lineTo(154, 10);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Main fuselage body gradient
+    const bodyGrad = ctx.createLinearGradient(0, -30, 0, 30);
+    bodyGrad.addColorStop(0, "#2f4424");
+    bodyGrad.addColorStop(0.42, "#577542");
+    bodyGrad.addColorStop(0.68, "#b7c79c");
+    bodyGrad.addColorStop(1, "#e5ece0");
+
+    ctx.fillStyle = bodyGrad;
+    ctx.strokeStyle = "#22311a";
+    ctx.lineWidth = 1.5;
+
+    ctx.beginPath();
+    // Upper jaw snout -> forehead -> back -> caudal peduncle
+    ctx.moveTo(-22, -4 - mouthOpen * 5);
+    ctx.quadraticCurveTo(4, -22, 46, -27);
+    ctx.quadraticCurveTo(106, -27, 156, -10);
+    ctx.lineTo(156, 10);
+    ctx.quadraticCurveTo(106, 28, 42, 26);
+    ctx.quadraticCurveTo(12, 24, -4, 14 + mouthOpen * 7);
+    // Hinged lower jaw opening
+    ctx.lineTo(-24, 9 + mouthOpen * 14);
+    ctx.lineTo(-21, 4 + mouthOpen * 11);
+    ctx.lineTo(-5, 3 + mouthOpen * 3);
+    ctx.lineTo(-22, 0 - mouthOpen * 4);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Signature dark horizontal lateral blotch stripe
+    ctx.fillStyle = "rgba(24, 36, 18, 0.68)";
+    for (let bx = 18; bx <= 146; bx += 11) {
+      const bw = 7 + (bx % 3);
+      const bh = 4.5 + Math.sin(bx * 0.2) * 1.8;
+      ctx.beginPath();
+      ctx.ellipse(bx, 1, bw, bh, 0.08, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Gill plate (operculum)
+    ctx.strokeStyle = "#25361c";
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.moveTo(14 - gillFlare * 3, -15);
+    ctx.quadraticCurveTo(22 - gillFlare * 4, 2, 11 - gillFlare * 2, 19);
+    ctx.stroke();
+
+    // Pectoral fin over side
+    ctx.fillStyle = "rgba(128, 146, 98, 0.78)";
+    ctx.beginPath();
+    ctx.moveTo(18, 8);
+    ctx.quadraticCurveTo(38, 12, 42, 24);
+    ctx.quadraticCurveTo(26, 24, 16, 14);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Golden-amber eye
+    ctx.fillStyle = "#d97706";
+    ctx.beginPath();
+    ctx.arc(-5, -8 - mouthOpen * 2, 5.2, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#090d16";
+    ctx.beginPath();
+    ctx.arc(-5.6, -8 - mouthOpen * 2, 2.7, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#ffffff";
+    ctx.beginPath();
+    ctx.arc(-6.8, -9.3 - mouthOpen * 2, 1.0, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.restore();
+  }
+
+  function drawCallout(x, y, tx, ty, title, sub) {
+    if (!state.labels) return;
+    ctx.save();
+    ctx.strokeStyle = "rgba(56, 189, 248, 0.65)";
+    ctx.lineWidth = 1.1;
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.lineTo(tx, ty);
+    ctx.stroke();
+
+    ctx.fillStyle = "#38bdf8";
+    ctx.beginPath();
+    ctx.arc(x, y, 2.6, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.font = "700 11px -apple-system, BlinkMacSystemFont, sans-serif";
+    const w1 = ctx.measureText(title).width;
+    ctx.font = "500 10px -apple-system, BlinkMacSystemFont, sans-serif";
+    const w2 = sub ? ctx.measureText(sub).width : 0;
+    const boxW = Math.max(w1, w2) + 14;
+    const boxH = sub ? 31 : 20;
+    const bx = tx > x ? tx : tx - boxW;
+    const by = ty - boxH * 0.5;
+
+    ctx.fillStyle = "rgba(8, 22, 34, 0.86)";
+    ctx.strokeStyle = "rgba(125, 195, 235, 0.28)";
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.roundRect(bx, by, boxW, boxH, 5);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = "#f0f9ff";
+    ctx.font = "700 11px -apple-system, BlinkMacSystemFont, sans-serif";
+    ctx.fillText(title, bx + 7, by + 13);
+    if (sub) {
+      ctx.fillStyle = "#93c5fd";
+      ctx.font = "500 10px -apple-system, BlinkMacSystemFont, sans-serif";
+      ctx.fillText(sub, bx + 7, by + 25);
+    }
+    ctx.restore();
+  }
+
+  let prevSinkerOnBottom = false;
+
+  function render(now) {
+    const dt = Math.min(0.05, (now - (render.last || now)) / 1000);
+    render.last = now;
+
+    if (state.playing) {
+      state.time += dt;
+      state.cycleT += dt * state.cadence;
+    }
+
+    const rect = stageWrap.getBoundingClientRect();
+    const W = rect.width;
+    const H = rect.height;
+
+    drawBackground(W, H);
+
+    // Anchor coordinates
+    const rodTipX = W * 0.14;
+    const rodTipY = -28;
+    const targetX = state.struct === "rock" ? W * 0.54 : W * 0.48;
+    const bottomAtTarget = getBottomY(targetX, W, H) - 12;
+    const topDropY = H * 0.14;
+
+    let sinkerX = targetX;
+    let sinkerY = bottomAtTarget;
+    let sinkerAngle = 0.08;
+
+    let baitX = targetX + 26;
+    let baitY = bottomAtTarget - 6;
+    let baitAngle = -0.15;
+    let lineSlack = 28;
+    let bassState = null;
+    let hiddenInMouth = false;
+
+    const phaseTag = document.getElementById("phaseTag");
+    const phaseDesc = document.getElementById("phaseDesc");
+
+    if (state.mode === "drop") {
+      // 9.5s cycle:
+      // 0.0 - 1.4s: Sinker drops FAST straight to bottom
+      // 1.4 - 6.2s: Sinker sits on bottom; plastic glides DOWN SLOWLY on slack line with horizontal flutter
+      // 6.2 - 8.2s: Plastic settles softly onto bottom behind weight & quivers
+      // 8.2 - 9.5s: Reset lift
+      const dur = 9.5;
+      const t = state.cycleT % dur;
+
+      if (t < 1.4) {
+        const p = t / 1.4;
+        const ease = p * p; // accelerating rapid plunge
+        sinkerX = targetX - 18 * (1 - ease);
+        sinkerY = topDropY + (bottomAtTarget - topDropY) * ease;
+        sinkerAngle = 0.04;
+
+        // Bait barely starts descending during rapid weight drop
+        const bp = Math.pow(p, 1.35) * 0.22;
+        baitX = sinkerX - 16 - Math.sin(p * 3.5) * 14 - state.current * 14 * p;
+        baitY = topDropY - 12 + (bottomAtTarget - topDropY) * bp;
+        baitAngle = 0.22 + Math.sin(state.time * 4.5) * 0.14;
+        lineSlack = 8;
+
+        phaseTag.textContent = "Phase 1 • Rapid Weight Plunge";
+        phaseDesc.textContent = "Line slips freely through the sinker ring—tungsten plunges straight to bottom ahead of the bait.";
+      } else if (t < 6.4) {
+        // Sinker stays planted on bottom; soft plastic glides down slowly & weightlessly
+        const p = (t - 1.4) / 5.0;
+        const glideEase = 1 - Math.pow(1 - p, 1.45);
+        sinkerX = targetX;
+        sinkerY = bottomAtTarget;
+        sinkerAngle = 0.28;
+
+        const startBaitY = topDropY - 12 + (bottomAtTarget - topDropY) * 0.22;
+        const endBaitY = bottomAtTarget - 5;
+        const pendulum = Math.sin(p * Math.PI * 3.2) * (1 - p * 0.65) * 26;
+        baitX = sinkerX - 14 + pendulum + state.current * 24 * (1 - p * 0.4);
+        baitY = startBaitY + (endBaitY - startBaitY) * glideEase;
+        baitAngle = Math.cos(p * Math.PI * 3.2) * 0.28 + 0.08;
+        lineSlack = 18 + (1 - p) * 26;
+
+        phaseTag.textContent = "Phase 2 • Weightless Slow Glide";
+        phaseDesc.textContent = "With the sinker stationary on bottom, the unpegged plastic parachutes down slowly on slack line.";
+      } else if (t < 8.3) {
+        const p = (t - 6.4) / 1.9;
+        sinkerX = targetX;
+        sinkerY = bottomAtTarget;
+        sinkerAngle = 0.32;
+
+        baitX = sinkerX - 8 + state.current * 14;
+        baitY = bottomAtTarget - 4 - Math.abs(Math.sin(p * Math.PI * 2)) * 2.5;
+        baitAngle = -0.06 + Math.sin(state.time * 3.5) * 0.05;
+        lineSlack = 34;
+
+        phaseTag.textContent = "Phase 3 • Soft Bottom Settlement";
+        phaseDesc.textContent = "The finesse plastic touches down gently beside the weight with zero lead resistance.";
+      } else {
+        const p = (t - 8.3) / 1.2;
+        const ease = p * p * (3 - 2 * p);
+        sinkerX = targetX - 18 * ease;
+        sinkerY = bottomAtTarget + (topDropY - bottomAtTarget) * ease;
+        baitX = sinkerX - 16;
+        baitY = sinkerY - 14;
+        baitAngle = -0.35;
+        lineSlack = 4;
+
+        phaseTag.textContent = "Resetting Cast";
+        phaseDesc.textContent = "Reeling up slack for the next vertical free-rig drop.";
+      }
+
+    } else if (state.mode === "hop") {
+      // 7.6s cycle:
+      // 0.0 - 0.9s: Sharp rod-tip pop lifts both weight & bait
+      // 0.9 - 1.7s: Sinker drops straight back to bottom FIRST
+      // 1.7 - 5.6s: Bait glides down slowly on slack line behind the landed weight
+      // 5.6 - 7.6s: Deadstick pause on bottom
+      const dur = 7.6;
+      const t = state.cycleT % dur;
+
+      if (t < 0.9) {
+        const p = t / 0.9;
+        const lift = Math.sin(p * Math.PI * 0.5);
+        sinkerX = targetX - lift * 12;
+        sinkerY = bottomAtTarget - lift * 105;
+        sinkerAngle = -0.15;
+
+        baitX = sinkerX - 8 + state.current * 14;
+        baitY = sinkerY - 14;
+        baitAngle = -0.32;
+        lineSlack = 3;
+
+        phaseTag.textContent = "Phase 1 • Rod-Tip Hop";
+        phaseDesc.textContent = "Tightening the line pulls the plastic up to the sinker and pops both off the bottom together.";
+      } else if (t < 1.75) {
+        const p = (t - 0.9) / 0.85;
+        const fall = p * p;
+        sinkerX = targetX - 12 * (1 - fall);
+        sinkerY = (bottomAtTarget - 105) + 105 * fall;
+        sinkerAngle = 0.05;
+
+        // Bait stays high and just starts its slow flutter
+        baitX = sinkerX - 14 + Math.sin(p * 3) * 12 + state.current * 18;
+        baitY = (bottomAtTarget - 119) + 22 * p;
+        baitAngle = 0.16;
+        lineSlack = 10;
+
+        phaseTag.textContent = "Phase 2 • Sinker Drops First";
+        phaseDesc.textContent = "Dropping the rod tip feeds slack—the tungsten weight falls immediately back to bottom.";
+      } else if (t < 5.7) {
+        const p = (t - 1.75) / 3.95;
+        const glide = 1 - Math.pow(1 - p, 1.45);
+        sinkerX = targetX;
+        sinkerY = bottomAtTarget;
+        sinkerAngle = 0.3;
+
+        const startY = bottomAtTarget - 97;
+        const endY = bottomAtTarget - 4;
+        const sway = Math.sin(p * Math.PI * 2.5) * (1 - p * 0.6) * 20;
+        baitX = sinkerX - 10 + sway + state.current * 20;
+        baitY = startY + (endY - startY) * glide;
+        baitAngle = Math.cos(p * Math.PI * 2.5) * 0.24 + 0.05;
+        lineSlack = 22 + (1 - p) * 20;
+
+        phaseTag.textContent = "Phase 3 • Weightless Drift";
+        phaseDesc.textContent = "The soft plastic glides slowly through the strike zone on a completely slack leader.";
+      } else {
+        sinkerX = targetX;
+        sinkerY = bottomAtTarget;
+        sinkerAngle = 0.32;
+
+        baitX = sinkerX - 6 + state.current * 14;
+        baitY = bottomAtTarget - 4;
+        baitAngle = -0.04 + Math.sin(state.time * 3) * 0.04;
+        lineSlack = 32;
+
+        phaseTag.textContent = "Phase 4 • Deadstick Pause";
+        phaseDesc.textContent = "Resting slack on the bottom—watch the line twitch as a bass inhales the weightless bait.";
+      }
+
+    } else {
+      // Bite & Sweep Set (8.8s cycle)
+      const dur = 8.8;
+      const t = state.cycleT % dur;
+
+      if (t < 3.4) {
+        // Weightless glide attracting bass
+        const p = t / 3.4;
+        const glide = 1 - Math.pow(1 - p, 1.4);
+        sinkerX = targetX;
+        sinkerY = bottomAtTarget;
+        sinkerAngle = 0.3;
+
+        baitX = sinkerX - 10 + Math.sin(p * Math.PI * 2) * 14 + state.current * 16;
+        baitY = (bottomAtTarget - 92) + 86 * glide;
+        baitAngle = 0.14 * (1 - p);
+        lineSlack = 28;
+
+        bassState = {
+          x: W * 0.86 - p * (W * 0.22),
+          y: baitY - 8,
+          angle: -0.05,
+          mouth: 0.15 + p * 0.35,
+          gill: 0.2
+        };
+
+        phaseTag.textContent = "Phase 1 • Bass Tracks Weightless Fall";
+        phaseDesc.textContent = "A largemouth bass locks onto the slow, natural fall of the unpegged plastic.";
+      } else if (t < 4.7) {
+        // Bass flares gills and inhales bait cleanly without feeling sinker weight
+        const p = (t - 3.4) / 1.3;
+        sinkerX = targetX;
+        sinkerY = bottomAtTarget;
+        sinkerAngle = 0.32;
+
+        baitX = sinkerX + 6 + p * 16;
+        baitY = bottomAtTarget - 8 - p * 6;
+        baitAngle = -0.1;
+        lineSlack = 34 * (1 - p * 0.4);
+        hiddenInMouth = p > 0.45;
+
+        bassState = {
+          x: W * 0.64 - Math.sin(p * Math.PI) * 14,
+          y: bottomAtTarget - 14,
+          angle: 0.04,
+          mouth: Math.sin(p * Math.PI) * 0.95,
+          gill: Math.sin(p * Math.PI) * 0.95
+        };
+
+        phaseTag.textContent = "Phase 2 • Zero-Resistance Inhale";
+        phaseDesc.textContent = "Because the sinker rests separately on bottom, the bass inhales the bait freely without feeling lead.";
+      } else if (t < 6.4) {
+        // Line tightens & angler sweeps the rod to drive the EWG hook home
+        const p = (t - 4.7) / 1.7;
+        const setEase = p * p * (3 - 2 * p);
+        sinkerX = targetX - setEase * 24;
+        sinkerY = bottomAtTarget - setEase * 32;
+        sinkerAngle = -0.25;
+
+        baitX = W * 0.62 - setEase * 48;
+        baitY = bottomAtTarget - 18 - setEase * 58;
+        baitAngle = -0.35;
+        lineSlack = 0;
+        hiddenInMouth = true;
+
+        bassState = {
+          x: baitX + 12,
+          y: baitY + 4,
+          angle: -0.28 + Math.sin(p * 18) * 0.06,
+          mouth: 0.35,
+          gill: 0.5
+        };
+
+        phaseTag.textContent = "Phase 3 • Line Tightens & Sweep Hookset";
+        phaseDesc.textContent = "Reeling out the slack bow until the line comes tight, then sweeping firmly to set the EWG hook.";
+      } else {
+        // Fighting fish / resetting
+        const p = (t - 6.4) / 2.4;
+        sinkerX = targetX - 24 - p * 28;
+        sinkerY = bottomAtTarget - 32 - p * 26;
+        sinkerAngle = -0.3;
+
+        baitX = W * 0.56 - 48 - p * 36;
+        baitY = bottomAtTarget - 76 - p * 22;
+        lineSlack = 0;
+        hiddenInMouth = true;
+
+        bassState = {
+          x: baitX + 12,
+          y: baitY + 4,
+          angle: -0.22 + Math.sin(state.time * 10) * 0.08,
+          mouth: 0.25,
+          gill: 0.4
+        };
+
+        phaseTag.textContent = "Phase 4 • Hooked Up!";
+        phaseDesc.textContent = "The free-sliding sinker slides safely down the line while the EWG hook stays pinned.";
+      }
+    }
+
+    // Trigger silt puff when sinker touches bottom
+    const sinkerOnBottom = sinkerY >= bottomAtTarget - 1.5;
+    if (sinkerOnBottom && !prevSinkerOnBottom) {
+      spawnSilt(sinkerX, bottomAtTarget + 11, 12, 1.0);
+    }
+    prevSinkerOnBottom = sinkerOnBottom;
+
+    updateAndDrawSilt(dt);
+
+    // Draw main fluorocarbon line from rod tip -> sinker ring -> EWG hook eye
+    const ringX = sinkerX + Math.sin(sinkerAngle) * 14;
+    const ringY = sinkerY - Math.cos(sinkerAngle) * 14;
+
+    ctx.save();
+    ctx.strokeStyle = "rgba(186, 230, 253, 0.72)";
+    ctx.lineWidth = 1.35;
+
+    // Upper mainline from rod tip to sinker ring
+    const ctrlX = (rodTipX + ringX) * 0.5 - lineSlack * 0.45;
+    const ctrlY = (rodTipY + ringY) * 0.5 + lineSlack * 0.95;
+    ctx.beginPath();
+    ctx.moveTo(rodTipX, rodTipY);
+    ctx.quadraticCurveTo(ctrlX, ctrlY, ringX, ringY);
+    ctx.stroke();
+
+    // Free-sliding leader section from sinker ring to EWG hook eye
+    const leaderMidX = (ringX + baitX) * 0.5 - lineSlack * 0.25;
+    const leaderMidY = Math.max(ringY, baitY) + lineSlack * 0.55;
+    ctx.beginPath();
+    ctx.moveTo(ringX, ringY);
+    ctx.quadraticCurveTo(leaderMidX, leaderMidY, baitX, baitY);
+    ctx.stroke();
+    ctx.restore();
+
+    // Draw Free-Rig Sinker
+    drawFreeRigSinker(sinkerX, sinkerY, sinkerAngle);
+
+    // Draw Slim Soft Plastic + EWG Hook
+    drawSlimSoftPlastic(baitX, baitY, baitAngle, state.time * 4.8, hiddenInMouth);
+
+    // Draw Largemouth Bass when in Bite mode
+    if (bassState) {
+      drawLargemouthBass(bassState.x, bassState.y, bassState.angle, bassState.mouth, bassState.gill);
+    }
+
+    // Callout Labels
+    if (state.labels) {
+      drawCallout(
+        (rodTipX + ringX) * 0.5 - lineSlack * 0.22,
+        (rodTipY + ringY) * 0.5 + lineSlack * 0.45,
+        (rodTipX + ringX) * 0.5 - 115,
+        (rodTipY + ringY) * 0.5 + 15,
+        "12–15 lb Fluorocarbon",
+        "Slips freely through sinker ring"
+      );
+
+      drawCallout(
+        sinkerX,
+        sinkerY,
+        sinkerX + 36,
+        sinkerY - 38,
+        state.weight === "teardrop" ? "3/8 oz Teardrop Tungsten" : "1/2 oz Cylinder Tungsten",
+        "Drops straight to bottom first"
+      );
+
+      if (!hiddenInMouth) {
+        const baitNames = {
+          craw: "3.5" Slim Finesse Craw",
+          minnow: "4.5" Straight-Tail Minnow",
+          beaver: "4" Ribbed Beaver"
+        };
+        drawCallout(
+          baitX + 18,
+          baitY,
+          baitX + 52,
+          baitY - 46,
+          baitNames[state.bait],
+          "3/0 EWG • Weightless slow glide"
+        );
+      }
+    }
+
+    requestAnimationFrame(render);
+  }
+
+  requestAnimationFrame(render);
+})();
+</script>
+</body>
+</html>
