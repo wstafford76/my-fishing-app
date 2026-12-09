@@ -1,0 +1,1311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Slip Bobber Rig — Interactive Animation</title>
+<style>
+  :root {
+    --bg-outer: #060f18;
+    --bg-panel: #0b1927;
+    --bg-ctrl: #102438;
+    --bg-btn: #152e47;
+    --bg-btn-hover: #1d3f61;
+    --border: #1e3b56;
+    --accent: #0ea5e9;
+    --accent-bright: #38bdf8;
+    --text-main: #f1f5f9;
+    --text-muted: #94a3b8;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg-outer);
+    color: var(--text-main);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    overflow: hidden;
+    user-select: none;
+  }
+  .top-bar {
+    background: var(--bg-panel);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .title-area h1 {
+    font-size: 16px;
+    font-weight: 700;
+    color: #ffffff;
+    letter-spacing: 0.2px;
+  }
+  .title-area p {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-top: 2px;
+  }
+  .top-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .mode-badge {
+    background: var(--bg-ctrl);
+    border: 1px solid var(--border);
+    color: var(--accent-bright);
+    font-size: 12px;
+    font-weight: 600;
+    padding: 6px 12px;
+    border-radius: 6px;
+  }
+  .btn-toggle {
+    background: var(--accent);
+    border: 1px solid var(--accent-bright);
+    color: #ffffff;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 6px 12px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .btn-toggle.off {
+    background: var(--bg-btn);
+    border-color: var(--border);
+    color: var(--text-muted);
+  }
+  .stage {
+    flex: 1;
+    position: relative;
+    width: 100%;
+    min-height: 0;
+  }
+  canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    cursor: pointer;
+  }
+  .bottom-panel {
+    background: var(--bg-panel);
+    border-top: 1px solid var(--border);
+    padding: 12px 20px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .ctrl-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .ctrl-cluster {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .ctrl-label {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.7px;
+    color: var(--text-muted);
+    min-width: 78px;
+  }
+  .btn-group {
+    display: inline-flex;
+    background: rgba(6, 15, 24, 0.65);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 3px;
+    gap: 3px;
+  }
+  .btn-opt {
+    background: transparent;
+    border: 1px solid transparent;
+    color: var(--text-main);
+    font-size: 12px;
+    font-weight: 600;
+    padding: 5px 11px;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .btn-opt:hover {
+    background: var(--bg-btn-hover);
+  }
+  .btn-opt.active {
+    background: var(--accent);
+    border-color: var(--accent-bright);
+    color: #ffffff;
+  }
+  .sliders-wrap {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .slider-wrap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .slider-wrap span {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-muted);
+  }
+  input[type="range"] {
+    width: 96px;
+    accent-color: var(--accent-bright);
+    cursor: pointer;
+  }
+  .readout {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--accent-bright);
+    min-width: 44px;
+  }
+</style>
+</head>
+<body>
+
+<div class="top-bar">
+  <div class="title-area">
+    <h1>Slip Bobber Rig (Sliding Float)</h1>
+    <p>Adjustable Bobber Stop &bull; Free-Sliding Hollow Float &bull; Split-Shot Leader &bull; Precision Depth Control</p>
+  </div>
+  <div class="top-actions">
+    <div class="mode-badge" id="modeBadge">Mode: Natural Drift</div>
+    <button class="btn-toggle" id="labelsBtn">Labels: ON</button>
+  </div>
+</div>
+
+<div class="stage">
+  <canvas id="rigCanvas"></canvas>
+</div>
+
+<div class="bottom-panel">
+  <div class="ctrl-row">
+    <div class="ctrl-cluster">
+      <span class="ctrl-label">Action:</span>
+      <div class="btn-group" id="actionGroup">
+        <button class="btn-opt" data-action="drop">Cast &amp; Drop</button>
+        <button class="btn-opt active" data-action="drift">Natural Drift</button>
+        <button class="btn-opt" data-action="strike">Bite &amp; Bobber Down</button>
+      </div>
+    </div>
+    <div class="sliders-wrap">
+      <div class="slider-wrap">
+        <span>Stop Depth</span>
+        <input type="range" id="depthSlider" min="4" max="16" step="1" value="10">
+        <span class="readout" id="depthReadout">10 ft</span>
+      </div>
+      <div class="slider-wrap">
+        <span>Current</span>
+        <input type="range" id="currentSlider" min="0.0" max="2.5" step="0.1" value="0.6">
+        <span class="readout" id="currentReadout">0.6 kt</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="ctrl-row">
+    <div class="ctrl-cluster">
+      <span class="ctrl-label">Live Bait:</span>
+      <div class="btn-group" id="baitGroup">
+        <button class="btn-opt active" data-bait="shrimp">Live Shrimp</button>
+        <button class="btn-opt" data-bait="minnow">Mud Minnow / Shad</button>
+        <button class="btn-opt" data-bait="mullet">Finger Mullet</button>
+      </div>
+    </div>
+    <div class="ctrl-cluster">
+      <span class="ctrl-label">Bobber Stop:</span>
+      <div class="btn-group" id="stopGroup">
+        <button class="btn-opt active" data-stop="thread">Dacron Thread Knot</button>
+        <button class="btn-opt" data-stop="rubber">Silicone Peg Stop</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="ctrl-row">
+    <div class="ctrl-cluster">
+      <span class="ctrl-label">Weight:</span>
+      <div class="btn-group" id="weightGroup">
+        <button class="btn-opt active" data-weight="split">1/8 oz Split Shot</button>
+        <button class="btn-opt" data-weight="egg">1/4 oz Egg Sinker</button>
+      </div>
+    </div>
+    <div class="ctrl-cluster">
+      <span class="ctrl-label">Hook Style:</span>
+      <div class="btn-group" id="hookGroup">
+        <button class="btn-opt active" data-hook="circle">2/0 Circle Hook</button>
+        <button class="btn-opt" data-hook="jhook">1/0 Live-Bait J-Hook</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const canvas = document.getElementById('rigCanvas');
+  const ctx = canvas.getContext('2d');
+  const modeBadge = document.getElementById('modeBadge');
+  const labelsBtn = document.getElementById('labelsBtn');
+  const depthSlider = document.getElementById('depthSlider');
+  const depthReadout = document.getElementById('depthReadout');
+  const currentSlider = document.getElementById('currentSlider');
+  const currentReadout = document.getElementById('currentReadout');
+
+  const ACTIONS = ['drop', 'drift', 'strike'];
+  const state = {
+    action: 'drift',
+    bait: 'shrimp',
+    stop: 'thread',
+    weight: 'split',
+    hook: 'circle',
+    depth: 10,
+    current: 0.6,
+    labels: true
+  };
+
+  let W = 900;
+  let H = 480;
+  let dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+  function resize() {
+    const rect = canvas.parentElement.getBoundingClientRect();
+    W = Math.max(320, rect.width);
+    H = Math.max(240, rect.height);
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = W * dpr;
+    canvas.height = H * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  let dropProgress = 1.0;
+
+  function updateUI() {
+    document.querySelectorAll('#actionGroup .btn-opt').forEach(b => {
+      b.classList.toggle('active', b.dataset.action === state.action);
+    });
+    document.querySelectorAll('#baitGroup .btn-opt').forEach(b => {
+      b.classList.toggle('active', b.dataset.bait === state.bait);
+    });
+    document.querySelectorAll('#stopGroup .btn-opt').forEach(b => {
+      b.classList.toggle('active', b.dataset.stop === state.stop);
+    });
+    document.querySelectorAll('#weightGroup .btn-opt').forEach(b => {
+      b.classList.toggle('active', b.dataset.weight === state.weight);
+    });
+    document.querySelectorAll('#hookGroup .btn-opt').forEach(b => {
+      b.classList.toggle('active', b.dataset.hook === state.hook);
+    });
+
+    const modeNames = {
+      drop: 'Mode: Cast & Drop (Line Sliding)',
+      drift: 'Mode: Natural Drift',
+      strike: 'Mode: Bite & Bobber Down'
+    };
+    modeBadge.textContent = modeNames[state.action];
+    labelsBtn.textContent = 'Labels: ' + (state.labels ? 'ON' : 'OFF');
+    labelsBtn.classList.toggle('off', !state.labels);
+    depthReadout.textContent = state.depth + ' ft';
+    currentReadout.textContent = state.current.toFixed(1) + ' kt';
+  }
+
+  document.querySelectorAll('#actionGroup .btn-opt').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.action = btn.dataset.action;
+      if (state.action === 'drop') dropProgress = 0.0;
+      updateUI();
+    });
+  });
+  document.querySelectorAll('#baitGroup .btn-opt').forEach(btn => {
+    btn.addEventListener('click', () => { state.bait = btn.dataset.bait; updateUI(); });
+  });
+  document.querySelectorAll('#stopGroup .btn-opt').forEach(btn => {
+    btn.addEventListener('click', () => { state.stop = btn.dataset.stop; updateUI(); });
+  });
+  document.querySelectorAll('#weightGroup .btn-opt').forEach(btn => {
+    btn.addEventListener('click', () => { state.weight = btn.dataset.weight; updateUI(); });
+  });
+  document.querySelectorAll('#hookGroup .btn-opt').forEach(btn => {
+    btn.addEventListener('click', () => { state.hook = btn.dataset.hook; updateUI(); });
+  });
+  labelsBtn.addEventListener('click', () => { state.labels = !state.labels; updateUI(); });
+  depthSlider.addEventListener('input', (e) => {
+    state.depth = parseInt(e.target.value, 10);
+    updateUI();
+  });
+  currentSlider.addEventListener('input', (e) => {
+    state.current = parseFloat(e.target.value);
+    updateUI();
+  });
+  canvas.addEventListener('click', () => {
+    const idx = ACTIONS.indexOf(state.action);
+    state.action = ACTIONS[(idx + 1) % ACTIONS.length];
+    if (state.action === 'drop') dropProgress = 0.0;
+    updateUI();
+  });
+
+  function roundRect(x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.lineTo(x + w - r, y);
+    ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+    ctx.lineTo(x + w, y + h - r);
+    ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    ctx.lineTo(x + r, y + h);
+    ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+    ctx.lineTo(x, y + r);
+    ctx.quadraticCurveTo(x, y, x + r, y);
+    ctx.closePath();
+  }
+
+  const specks = Array.from({ length: 42 }, () => ({
+    x: Math.random(),
+    y: 0.16 + Math.random() * 0.72,
+    r: 0.8 + Math.random() * 1.4,
+    spd: 0.15 + Math.random() * 0.32,
+    a: 0.14 + Math.random() * 0.22
+  }));
+
+  let t = 0;
+  let strikeAmt = 0;
+
+  function drawBobberStop(x, y, angle, type) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(angle);
+
+    if (type === 'thread') {
+      // High-vis chartreuse Dacron thread knot with short tag ends
+      ctx.fillStyle = '#a3e635';
+      roundRect(-7, -2.8, 14, 5.6, 2.2);
+      ctx.fill();
+
+      ctx.strokeStyle = '#365314';
+      ctx.lineWidth = 0.9;
+      for (let wx = -5; wx <= 5; wx += 2.5) {
+        ctx.beginPath();
+        ctx.moveTo(wx, -2.6);
+        ctx.lineTo(wx + 1, 2.6);
+        ctx.stroke();
+      }
+      // Trimmed tag ends
+      ctx.strokeStyle = '#bef264';
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(-4, -2.5);
+      ctx.lineTo(-9, -8);
+      ctx.moveTo(4, 2.5);
+      ctx.lineTo(9, 8);
+      ctx.stroke();
+    } else {
+      // Oval black/red silicone rubber peg stop
+      const rg = ctx.createLinearGradient(-8, -3.5, 8, 3.5);
+      rg.addColorStop(0, '#ef4444');
+      rg.addColorStop(1, '#991b1b');
+      ctx.fillStyle = rg;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 8, 3.5, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#fca5a5';
+      ctx.lineWidth = 0.8;
+      ctx.stroke();
+    }
+
+    ctx.restore();
+  }
+
+  function drawBead(x, y) {
+    ctx.save();
+    const bg = ctx.createRadialGradient(x - 1.5, y - 1.5, 0.5, x, y, 4.5);
+    bg.addColorStop(0, '#ffffff');
+    bg.addColorStop(0.45, '#38bdf8');
+    bg.addColorStop(1, '#0369a1');
+    ctx.fillStyle = bg;
+    ctx.beginPath();
+    ctx.arc(x, y, 4.3, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawSlipFloat(x, y, tiltAngle, submergedAmt) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(tiltAngle);
+
+    // Center hollow stem running top-to-bottom
+    ctx.strokeStyle = '#e2e8f0';
+    ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    ctx.moveTo(0, -38);
+    ctx.lineTo(0, 42);
+    ctx.stroke();
+
+    // Brass grommets at top and bottom of stem
+    ctx.fillStyle = '#fbbf24';
+    ctx.fillRect(-2.4, -38, 4.8, 3.5);
+    ctx.fillRect(-2.4, 38.5, 4.8, 3.5);
+
+    // Cigar / weighted balsa float body
+    ctx.beginPath();
+    ctx.moveTo(0, -24);
+    ctx.bezierCurveTo(11, -18, 12, 6, 6, 22);
+    ctx.lineTo(0, 30);
+    ctx.lineTo(-6, 22);
+    ctx.bezierCurveTo(-12, 6, -11, -18, 0, -24);
+    ctx.closePath();
+
+    const fg = ctx.createLinearGradient(-11, -24, 11, 24);
+    fg.addColorStop(0, '#ffedd5');
+    fg.addColorStop(0.28, '#f97316');
+    fg.addColorStop(0.55, '#ea580c');
+    fg.addColorStop(0.56, '#f8fafc');
+    fg.addColorStop(0.75, '#cbd5e1');
+    fg.addColorStop(1, '#334155');
+    ctx.fillStyle = fg;
+    ctx.fill();
+
+    ctx.strokeStyle = 'rgba(15, 23, 42, 0.55)';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+
+    // High-vis chartreuse tip band
+    ctx.fillStyle = '#a3e635';
+    ctx.beginPath();
+    ctx.moveTo(0, -24);
+    ctx.bezierCurveTo(6, -21, 8.5, -14, 9.5, -10);
+    ctx.lineTo(-9.5, -10);
+    ctx.bezierCurveTo(-8.5, -14, -6, -21, 0, -24);
+    ctx.closePath();
+    ctx.fill();
+
+    // Weighted brass bottom collar
+    ctx.fillStyle = '#d97706';
+    roundRect(-4.5, 24, 9, 6, 2);
+    ctx.fill();
+
+    ctx.restore();
+
+    // Submerged glow halo when pulled underwater
+    if (submergedAmt > 0.2) {
+      ctx.save();
+      ctx.strokeStyle = `rgba(251, 191, 36, ${submergedAmt * 0.55})`;
+      ctx.lineWidth = 1.5;
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      ctx.arc(x, y, 28 + Math.sin(t * 12) * 3, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+  }
+
+  function drawSwivel(x, y, angle) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(angle);
+
+    ctx.strokeStyle = '#cbd5e1';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.arc(-9, 0, 2.7, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(9, 0, 2.7, 0, Math.PI * 2);
+    ctx.stroke();
+
+    const bg = ctx.createLinearGradient(-6, -3, 6, 3);
+    bg.addColorStop(0, '#475569');
+    bg.addColorStop(0.5, '#1e293b');
+    bg.addColorStop(1, '#0f172a');
+    ctx.fillStyle = bg;
+    roundRect(-6, -3, 12, 6, 2);
+    ctx.fill();
+    ctx.strokeStyle = '#94a3b8';
+    ctx.lineWidth = 0.9;
+    ctx.stroke();
+
+    ctx.restore();
+  }
+
+  function drawWeight(x, y, angle, type) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(angle);
+
+    if (type === 'split') {
+      const sg = ctx.createRadialGradient(-2, -2, 0.5, 0, 0, 6.5);
+      sg.addColorStop(0, '#94a3b8');
+      sg.addColorStop(0.55, '#475569');
+      sg.addColorStop(1, '#1e293b');
+      ctx.fillStyle = sg;
+      ctx.beginPath();
+      ctx.arc(0, 0, 6.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#cbd5e1';
+      ctx.lineWidth = 0.9;
+      ctx.stroke();
+
+      ctx.strokeStyle = '#0f172a';
+      ctx.lineWidth = 1.3;
+      ctx.beginPath();
+      ctx.moveTo(-5.8, 0);
+      ctx.lineTo(5.8, 0);
+      ctx.stroke();
+    } else {
+      // 1/4 oz inline egg sinker
+      const eg = ctx.createLinearGradient(0, -6.5, 0, 6.5);
+      eg.addColorStop(0, '#94a3b8');
+      eg.addColorStop(0.45, '#475569');
+      eg.addColorStop(1, '#1e293b');
+      ctx.fillStyle = eg;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 10.5, 6.2, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#cbd5e1';
+      ctx.lineWidth = 0.9;
+      ctx.stroke();
+    }
+
+    ctx.restore();
+  }
+
+  function strokeRealisticHookPath(hookType) {
+    ctx.beginPath();
+    if (hookType === 'circle') {
+      ctx.moveTo(1.5, -2.5);
+      ctx.lineTo(15.5, -2.2);
+      ctx.bezierCurveTo(23.5, -1.8, 25.5, 11.5, 18.5, 13.8);
+      ctx.bezierCurveTo(12.2, 15.8, 10.5, 9.5, 14.8, 5.2);
+    } else {
+      ctx.moveTo(2.6, 0);
+      ctx.lineTo(17.5, 0);
+      ctx.bezierCurveTo(25.2, 0, 25.2, 12.2, 17.5, 12.2);
+      ctx.lineTo(9.2, 12.2);
+    }
+  }
+
+  function drawHookAndLiveBait(x, y, angle, baitType, hookType, timeVal) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(angle);
+
+    const kick = Math.sin(timeVal * 5.2);
+
+    ctx.save();
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.strokeStyle = '#090d16';
+    ctx.lineWidth = 3.8;
+    strokeRealisticHookPath(hookType);
+    ctx.stroke();
+
+    const hg = ctx.createLinearGradient(0, -4, 24, 15);
+    hg.addColorStop(0, '#94a3b8');
+    hg.addColorStop(0.5, '#f1f5f9');
+    hg.addColorStop(1, '#64748b');
+    ctx.strokeStyle = hg;
+    ctx.lineWidth = 2.2;
+    strokeRealisticHookPath(hookType);
+    ctx.stroke();
+    ctx.restore();
+
+    if (baitType === 'shrimp') {
+      ctx.save();
+      ctx.translate(15, 7);
+
+      ctx.strokeStyle = 'rgba(253, 186, 116, 0.65)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(-4, -3);
+      ctx.quadraticCurveTo(25, -18 + kick * 4, 64, -14 + kick * 7);
+      ctx.moveTo(-4, -1);
+      ctx.quadraticCurveTo(28, -11 + kick * 3, 60, -7 + kick * 6);
+      ctx.stroke();
+
+      const sg = ctx.createLinearGradient(-6, -8, 66, 10);
+      sg.addColorStop(0, 'rgba(251, 146, 60, 0.88)');
+      sg.addColorStop(0.55, 'rgba(253, 186, 116, 0.82)');
+      sg.addColorStop(1, 'rgba(244, 114, 182, 0.85)');
+      ctx.fillStyle = sg;
+
+      const tailCurl = kick * 4.5;
+      ctx.beginPath();
+      ctx.moveTo(-7, -2);
+      ctx.lineTo(2, -5.5);
+      ctx.quadraticCurveTo(20, -8, 36, -4 + tailCurl * 0.4);
+      ctx.quadraticCurveTo(50, -1 + tailCurl * 0.8, 60, 4 + tailCurl);
+      ctx.lineTo(71, 0 + tailCurl * 1.2);
+      ctx.lineTo(69, 9 + tailCurl * 1.2);
+      ctx.lineTo(58, 8 + tailCurl);
+      ctx.quadraticCurveTo(44, 6 + tailCurl * 0.6, 26, 5);
+      ctx.quadraticCurveTo(10, 6, -3, 1);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.strokeStyle = '#fdba74';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+
+      ctx.strokeStyle = 'rgba(154, 52, 18, 0.45)';
+      ctx.lineWidth = 1;
+      [16, 26, 36, 46].forEach((sx, idx) => {
+        ctx.beginPath();
+        ctx.moveTo(sx, -5 + idx * 0.6);
+        ctx.lineTo(sx - 2, 5 + idx * 0.5);
+        ctx.stroke();
+      });
+
+      ctx.strokeStyle = 'rgba(254, 215, 170, 0.75)';
+      ctx.lineWidth = 1.1;
+      for (let lx = 6; lx <= 34; lx += 6) {
+        const legSwing = Math.sin(timeVal * 11 + lx) * 3;
+        ctx.beginPath();
+        ctx.moveTo(lx, 5);
+        ctx.lineTo(lx + legSwing, 12);
+        ctx.stroke();
+      }
+
+      ctx.fillStyle = '#090d16';
+      ctx.beginPath();
+      ctx.arc(1, -2.5, 2.1, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(0.4, -3.1, 0.7, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.restore();
+    } else if (baitType === 'mullet') {
+      ctx.save();
+      ctx.translate(15, 7);
+      const tailWag = kick * 6.5;
+
+      const mg = ctx.createLinearGradient(0, -11, 0, 11);
+      mg.addColorStop(0, '#334155');
+      mg.addColorStop(0.42, '#cbd5e1');
+      mg.addColorStop(1, '#f8fafc');
+      ctx.fillStyle = mg;
+
+      ctx.beginPath();
+      ctx.moveTo(-2, 0);
+      ctx.quadraticCurveTo(18, -12, 48, -6 + tailWag * 0.5);
+      ctx.lineTo(66, -3 + tailWag);
+      ctx.lineTo(78, -11 + tailWag * 1.2);
+      ctx.lineTo(73, tailWag * 1.1);
+      ctx.lineTo(78, 11 + tailWag * 1.2);
+      ctx.lineTo(66, 3 + tailWag);
+      ctx.quadraticCurveTo(48, 7 + tailWag * 0.5, 18, 11);
+      ctx.quadraticCurveTo(4, 7, -2, 0);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.strokeStyle = '#94a3b8';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+
+      ctx.strokeStyle = 'rgba(71, 85, 105, 0.35)';
+      ctx.lineWidth = 0.9;
+      [-3, 0, 3].forEach(sy => {
+        ctx.beginPath();
+        ctx.moveTo(14, sy);
+        ctx.quadraticCurveTo(38, sy + tailWag * 0.3, 60, sy * 0.6 + tailWag * 0.8);
+        ctx.stroke();
+      });
+
+      ctx.strokeStyle = '#64748b';
+      ctx.beginPath();
+      ctx.arc(12, 0, 5.5, -0.7, 0.8);
+      ctx.stroke();
+
+      ctx.fillStyle = '#facc15';
+      ctx.beginPath();
+      ctx.arc(5, -2.5, 2.3, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#090d16';
+      ctx.beginPath();
+      ctx.arc(5, -2.5, 1.3, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.restore();
+    } else {
+      ctx.save();
+      ctx.translate(15, 7);
+      const tailWag = kick * 6.2;
+
+      const cg = ctx.createLinearGradient(0, -12, 0, 11);
+      cg.addColorStop(0, '#3f6212');
+      cg.addColorStop(0.45, '#a3e635');
+      cg.addColorStop(0.75, '#e2e8f0');
+      cg.addColorStop(1, '#f8fafc');
+      ctx.fillStyle = cg;
+
+      ctx.beginPath();
+      ctx.moveTo(-2, 0.5);
+      ctx.quadraticCurveTo(16, -11, 44, -6 + tailWag * 0.5);
+      ctx.lineTo(58, -3 + tailWag);
+      ctx.lineTo(68, -9 + tailWag * 1.15);
+      ctx.lineTo(65, tailWag * 1.1);
+      ctx.lineTo(68, 9 + tailWag * 1.15);
+      ctx.lineTo(58, 3 + tailWag);
+      ctx.quadraticCurveTo(42, 8 + tailWag * 0.5, 16, 10);
+      ctx.quadraticCurveTo(4, 8, -2, 0.5);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.strokeStyle = '#65a30d';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.55)';
+      ctx.beginPath();
+      ctx.arc(14, -2, 2.6, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#fef08a';
+      ctx.beginPath();
+      ctx.arc(5, -2.2, 2.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#090d16';
+      ctx.beginPath();
+      ctx.arc(5, -2.2, 1.2, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.restore();
+    }
+
+    ctx.save();
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+
+    ctx.strokeStyle = '#090d16';
+    ctx.lineWidth = 3.8;
+    ctx.beginPath();
+    if (hookType === 'circle') {
+      ctx.arc(0, -1.2, 2.6, 0, Math.PI * 2);
+    } else {
+      ctx.arc(0, 0, 2.6, 0, Math.PI * 2);
+    }
+    ctx.stroke();
+
+    ctx.strokeStyle = '#f8fafc';
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    if (hookType === 'circle') {
+      ctx.arc(0, -1.2, 2.6, 0, Math.PI * 2);
+    } else {
+      ctx.arc(0, 0, 2.6, 0, Math.PI * 2);
+    }
+    ctx.stroke();
+
+    if (hookType === 'circle') {
+      ctx.strokeStyle = '#090d16';
+      ctx.lineWidth = 3.8;
+      ctx.beginPath();
+      ctx.moveTo(16.0, 12.2);
+      ctx.bezierCurveTo(12.2, 11.2, 11.8, 7.6, 14.8, 5.2);
+      ctx.stroke();
+
+      ctx.strokeStyle = '#f8fafc';
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.moveTo(16.0, 12.2);
+      ctx.bezierCurveTo(12.2, 11.2, 11.8, 7.6, 14.8, 5.2);
+      ctx.stroke();
+
+      ctx.fillStyle = '#f8fafc';
+      ctx.beginPath();
+      ctx.moveTo(14.8, 5.2);
+      ctx.lineTo(13.2, 7.6);
+      ctx.lineTo(15.2, 7.3);
+      ctx.closePath();
+      ctx.fill();
+    } else {
+      ctx.strokeStyle = '#090d16';
+      ctx.lineWidth = 3.8;
+      ctx.beginPath();
+      ctx.moveTo(15.8, 12.2);
+      ctx.lineTo(9.2, 12.2);
+      ctx.stroke();
+
+      ctx.strokeStyle = '#f8fafc';
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.moveTo(15.8, 12.2);
+      ctx.lineTo(9.2, 12.2);
+      ctx.stroke();
+
+      ctx.fillStyle = '#f8fafc';
+      ctx.beginPath();
+      ctx.moveTo(9.2, 12.2);
+      ctx.lineTo(12.2, 10.1);
+      ctx.lineTo(11.6, 12.2);
+      ctx.closePath();
+      ctx.fill();
+    }
+    ctx.restore();
+
+    ctx.restore();
+  }
+
+  function drawPredatorFish(x, y, mouthOpen, tailPhase, alphaVal) {
+    if (alphaVal <= 0.01) return;
+    ctx.save();
+    ctx.globalAlpha = Math.max(0, Math.min(1, alphaVal));
+    ctx.translate(x, y);
+
+    const wag = Math.sin(tailPhase * 15) * 9;
+
+    const bodyGrad = ctx.createLinearGradient(0, -34, 0, 32);
+    bodyGrad.addColorStop(0, '#78350f');
+    bodyGrad.addColorStop(0.35, '#d97706');
+    bodyGrad.addColorStop(0.68, '#fde68a');
+    bodyGrad.addColorStop(1, '#f8fafc');
+    ctx.fillStyle = bodyGrad;
+
+    ctx.beginPath();
+    ctx.moveTo(-2, -4 - mouthOpen * 10);
+    ctx.quadraticCurveTo(28, -32, 78, -28 + wag * 0.25);
+    ctx.quadraticCurveTo(116, -20 + wag * 0.5, 144, -10 + wag * 0.85);
+    ctx.lineTo(172, -24 + wag * 1.25);
+    ctx.lineTo(164, wag * 1.15);
+    ctx.lineTo(172, 24 + wag * 1.25);
+    ctx.lineTo(144, 10 + wag * 0.85);
+    ctx.quadraticCurveTo(114, 24 + wag * 0.5, 72, 28 + wag * 0.2);
+    ctx.quadraticCurveTo(30, 30, 2, 10 + mouthOpen * 12);
+    ctx.lineTo(24, 3);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.strokeStyle = '#92400e';
+    ctx.lineWidth = 1.4;
+    ctx.stroke();
+
+    ctx.fillStyle = 'rgba(217, 119, 6, 0.65)';
+    ctx.beginPath();
+    ctx.moveTo(46, -27);
+    ctx.lineTo(66, -44);
+    ctx.lineTo(96, -25 + wag * 0.3);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.fillStyle = '#090d16';
+    ctx.beginPath();
+    ctx.arc(146, -3 + wag * 0.85, 5.2, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#fef3c7';
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
+
+    ctx.strokeStyle = '#92400e';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.arc(36, 0, 14, 2.3, 3.8);
+    ctx.stroke();
+
+    ctx.fillStyle = '#facc15';
+    ctx.beginPath();
+    ctx.arc(20, -10, 4.2, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#090d16';
+    ctx.beginPath();
+    ctx.arc(19.2, -10, 2.2, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.restore();
+  }
+
+  function drawCallout(anchorX, anchorY, boxX, boxY, title, sub, accentColor) {
+    const padX = 10;
+    ctx.font = '700 11.5px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+    const w1 = ctx.measureText(title).width;
+    ctx.font = '500 10px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+    const w2 = ctx.measureText(sub).width;
+    const bw = Math.max(w1, w2) + padX * 2;
+    const bh = 38;
+
+    const clampedX = Math.max(12, Math.min(W - bw - 12, boxX));
+    const clampedY = Math.max(12, Math.min(H - bh - 12, boxY));
+
+    const targetX = Math.max(clampedX + 10, Math.min(clampedX + bw - 10, anchorX));
+    const targetY = anchorY < clampedY ? clampedY : (anchorY > clampedY + bh ? clampedY + bh : clampedY + bh * 0.5);
+
+    ctx.save();
+    ctx.strokeStyle = accentColor;
+    ctx.lineWidth = 1.2;
+    ctx.setLineDash([3, 3]);
+    ctx.beginPath();
+    ctx.moveTo(anchorX, anchorY);
+    ctx.lineTo(targetX, targetY);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    ctx.fillStyle = accentColor;
+    ctx.beginPath();
+    ctx.arc(anchorX, anchorY, 3, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = 'rgba(11, 25, 39, 0.92)';
+    ctx.strokeStyle = accentColor;
+    ctx.lineWidth = 1.15;
+    roundRect(clampedX, clampedY, bw, bh, 6);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '700 11.5px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'top';
+    ctx.fillText(title, clampedX + padX, clampedY + 6.5);
+
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = '500 10px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+    ctx.fillText(sub, clampedX + padX, clampedY + 21);
+
+    ctx.restore();
+  }
+
+  function render() {
+    const dt = 0.016;
+    t += dt * (0.75 + state.current * 0.45);
+
+    if (state.action === 'drop') {
+      dropProgress += dt * 0.42;
+      if (dropProgress > 1.35) dropProgress = 0.0;
+    } else {
+      dropProgress += (1.0 - dropProgress) * 0.1;
+    }
+
+    const activeDrop = state.action === 'drop' ? Math.min(1.0, dropProgress) : 1.0;
+
+    const targetStrike = state.action === 'strike' ? 1 : 0;
+    strikeAmt += (targetStrike - strikeAmt) * 0.085;
+
+    ctx.clearRect(0, 0, W, H);
+
+    const surfY = 86;
+
+    // Sky / Above-water band
+    const skyGrad = ctx.createLinearGradient(0, 0, 0, surfY);
+    skyGrad.addColorStop(0, '#040b13');
+    skyGrad.addColorStop(1, '#081828');
+    ctx.fillStyle = skyGrad;
+    ctx.fillRect(0, 0, W, surfY);
+
+    // Water column background
+    const waterGrad = ctx.createLinearGradient(0, surfY, 0, H);
+    waterGrad.addColorStop(0, '#08223a');
+    waterGrad.addColorStop(0.55, '#071c30');
+    waterGrad.addColorStop(1, '#04111e');
+    ctx.fillStyle = waterGrad;
+    ctx.fillRect(0, surfY, W, H - surfY);
+
+    // Subtle underwater light rays
+    ctx.save();
+    for (let i = 0; i < 4; i++) {
+      const rx = W * (0.24 + i * 0.19) + Math.sin(t * 0.4 + i) * 14;
+      const rg = ctx.createLinearGradient(rx, surfY, rx + 45, H * 0.88);
+      rg.addColorStop(0, 'rgba(56, 189, 248, 0.05)');
+      rg.addColorStop(1, 'rgba(56, 189, 248, 0)');
+      ctx.fillStyle = rg;
+      ctx.beginPath();
+      ctx.moveTo(rx - 20, surfY);
+      ctx.lineTo(rx + 25, surfY);
+      ctx.lineTo(rx + 85, H * 0.88);
+      ctx.lineTo(rx + 12, H * 0.88);
+      ctx.closePath();
+      ctx.fill();
+    }
+    ctx.restore();
+
+    // Bridge piling / vertical structure on far right for depth reference
+    const pilingX = W - 78;
+    const pilingGrad = ctx.createLinearGradient(pilingX, 0, pilingX + 44, 0);
+    pilingGrad.addColorStop(0, '#1e293b');
+    pilingGrad.addColorStop(0.4, '#334155');
+    pilingGrad.addColorStop(1, '#0f172a');
+    ctx.fillStyle = pilingGrad;
+    ctx.fillRect(pilingX, 18, 44, H - 40);
+
+    // Barnacle / tide line on piling
+    ctx.fillStyle = 'rgba(148, 163, 184, 0.25)';
+    ctx.fillRect(pilingX, surfY - 8, 44, 16);
+
+    // Bottom contour
+    const bottomY = H - 28;
+    const sandGrad = ctx.createLinearGradient(0, bottomY - 10, 0, H);
+    sandGrad.addColorStop(0, '#162836');
+    sandGrad.addColorStop(1, '#0b1620');
+    ctx.fillStyle = sandGrad;
+    ctx.beginPath();
+    ctx.moveTo(0, H);
+    for (let bx = 0; bx <= W; bx += 40) {
+      ctx.lineTo(bx, bottomY + Math.sin(bx * 0.015) * 4);
+    }
+    ctx.lineTo(W, H);
+    ctx.closePath();
+    ctx.fill();
+
+    // Depth scale ticks along piling
+    ctx.save();
+    ctx.fillStyle = 'rgba(148, 163, 184, 0.65)';
+    ctx.font = '600 9.5px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+    ctx.textAlign = 'right';
+    [4, 8, 12, 16].forEach(ft => {
+      const ty = surfY + ((ft - 2) / 16) * (bottomY - surfY - 24);
+      ctx.fillRect(pilingX - 6, ty, 6, 1.2);
+      ctx.fillText(ft + 'ft', pilingX - 9, ty + 3);
+    });
+    ctx.restore();
+
+    // Current particles
+    specks.forEach(p => {
+      p.x += dt * p.spd * (0.1 + state.current * 0.5);
+      if (p.x > 1.02) p.x = -0.02;
+      const px = p.x * W;
+      const py = p.y * H;
+      if (py > surfY + 6) {
+        ctx.fillStyle = `rgba(186, 230, 253, ${p.a})`;
+        ctx.beginPath();
+        ctx.arc(px, py, p.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    });
+
+    // Surface wave line
+    ctx.strokeStyle = 'rgba(56, 189, 248, 0.55)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    for (let sx = 0; sx <= W; sx += 20) {
+      const sy = surfY + Math.sin(sx * 0.025 + t * 2.4) * 2.2;
+      if (sx === 0) ctx.moveTo(sx, sy);
+      else ctx.lineTo(sx, sy);
+    }
+    ctx.stroke();
+
+    // Top-left status text
+    ctx.save();
+    ctx.fillStyle = 'rgba(148, 163, 184, 0.8)';
+    ctx.font = '600 11px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText(`CURRENT: ${state.current.toFixed(1)} KT →   |   STOP DEPTH: ${state.depth} FT`, 18, 24);
+    ctx.restore();
+
+    // Kinematics based on Stop Depth, Current, Drop, and Strike
+    const depthNorm = (state.depth - 4) / 12; // 0.0 to 1.0
+    const maxDropSpan = 95 + depthNorm * (bottomY - surfY - 155);
+    const currentDropSpan = 28 + (maxDropSpan - 28) * activeDrop;
+
+    const bobberBob = Math.sin(t * 2.6) * 3.5;
+    const currentSweep = state.current * 24;
+
+    // Float position: rides surface until pulled down during Strike & Hookset
+    const floatX = W * 0.43 + currentSweep * 0.25 + strikeAmt * 18;
+    const floatSubmerge = strikeAmt * 66;
+    const floatY = surfY + 2 + bobberBob * (1 - strikeAmt) + floatSubmerge;
+
+    // Float tilt & exact top grommet coordinate
+    const floatTilt = (1 - activeDrop) * 0.38 + state.current * 0.08 + strikeAmt * 0.22;
+    const topGrommetX = floatX + 38 * Math.sin(floatTilt);
+    const topGrommetY = floatY - 38 * Math.cos(floatTilt);
+
+    // Rod tip on left above surface
+    const rodX = 24;
+    const rodY = 48 - strikeAmt * 18;
+
+    // Slack mainline curve from rod tip dipping gently onto the water surface and rising into the stop/bead/float
+    const slackDip = (1 - strikeAmt) * (46 + Math.sin(t * 1.9) * 3.5);
+    const ctrlX = rodX + (topGrommetX - rodX) * 0.52;
+    const ctrlY = Math.max(rodY, topGrommetY) + slackDip;
+
+    function evalQuad(p0x, p0y, p1x, p1y, p2x, p2y, u) {
+      const inv = 1 - u;
+      return {
+        x: inv * inv * p0x + 2 * inv * u * p1x + u * u * p2x,
+        y: inv * inv * p0y + 2 * inv * u * p1y + u * u * p2y,
+        tx: 2 * inv * (p1x - p0x) + 2 * u * (p2x - p1x),
+        ty: 2 * inv * (p1y - p0y) + 2 * u * (p2y - p1y)
+      };
+    }
+
+    // Bobber stop & bead ride directly along the mainline curve approaching the top grommet
+    const stopSlideU = (1 - activeDrop) * 0.42;
+    const beadU = Math.max(0.12, 0.962 - stopSlideU);
+    const stopU = Math.max(0.08, 0.922 - stopSlideU);
+
+    const beadPt = evalQuad(rodX, rodY, ctrlX, ctrlY, topGrommetX, topGrommetY, beadU);
+    const stopPt = evalQuad(rodX, rodY, ctrlX, ctrlY, topGrommetX, topGrommetY, stopU);
+
+    const beadX = beadPt.x;
+    const beadY = beadPt.y;
+    const stopX = stopPt.x;
+    const stopY = stopPt.y;
+    const stopAngle = Math.atan2(stopPt.ty, stopPt.tx);
+
+    // Swivel, Split Shot, and Bait below float
+    const swivelX = floatX + currentSweep * 0.55 * activeDrop + strikeAmt * 22;
+    const swivelY = floatY + currentDropSpan * 0.52 - strikeAmt * 18;
+
+    const weightX = swivelX + currentSweep * 0.35 * activeDrop + strikeAmt * 14;
+    const weightY = swivelY + currentDropSpan * 0.25 - strikeAmt * 10;
+
+    const baitX = weightX + currentSweep * 0.45 * activeDrop + Math.cos(t * 1.8) * 6 + strikeAmt * 26;
+    const baitY = weightY + currentDropSpan * 0.23 + Math.sin(t * 2.2) * 5 - strikeAmt * 12;
+
+    // 1. Braided Mainline (Rod -> Slack Belly in Water -> Stop -> Bead -> Top Grommet -> Bottom Grommet -> Swivel)
+    ctx.save();
+    ctx.strokeStyle = strikeAmt > 0.3 ? '#38bdf8' : '#22d3ee';
+    ctx.lineWidth = 2.1;
+    ctx.beginPath();
+    ctx.moveTo(rodX, rodY);
+    ctx.quadraticCurveTo(ctrlX, ctrlY, topGrommetX, topGrommetY);
+    ctx.stroke();
+
+    // Line exiting bottom of float to swivel
+    const botGrommetX = floatX - 40 * Math.sin(floatTilt);
+    const botGrommetY = floatY + 40 * Math.cos(floatTilt);
+    ctx.beginPath();
+    ctx.moveTo(botGrommetX, botGrommetY);
+    ctx.quadraticCurveTo((botGrommetX + swivelX) * 0.5, (botGrommetY + swivelY) * 0.5 + 6 * (1 - strikeAmt), swivelX, swivelY);
+    ctx.stroke();
+    ctx.restore();
+
+    // 2. Fluorocarbon Leader (Swivel -> Weight -> Bait)
+    ctx.save();
+    ctx.strokeStyle = 'rgba(226, 232, 240, 0.78)';
+    ctx.lineWidth = 1.65;
+    ctx.beginPath();
+    ctx.moveTo(swivelX, swivelY);
+    ctx.lineTo(weightX, weightY);
+    ctx.quadraticCurveTo((weightX + baitX) * 0.5, (weightY + baitY) * 0.5 + 8 * (1 - strikeAmt), baitX, baitY);
+    ctx.stroke();
+    ctx.restore();
+
+    // Draw Bobber Stop & Bead
+    drawBobberStop(stopX, stopY, stopAngle, state.stop);
+    drawBead(beadX, beadY);
+
+    // Draw Slip Float
+    drawSlipFloat(floatX, floatY, floatTilt, strikeAmt);
+
+    // Surface ripple rings around float when strike pulls it down
+    if (strikeAmt > 0.15) {
+      ctx.save();
+      const ringR = ((t * 48) % 44) + 8;
+      ctx.strokeStyle = `rgba(186, 230, 253, ${(1 - ringR / 52) * strikeAmt * 0.7})`;
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.ellipse(floatX - 6, surfY, ringR, ringR * 0.26, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Draw Swivel & Weight
+    const lowerAngle = Math.atan2(baitY - swivelY, baitX - swivelX);
+    drawSwivel(swivelX, swivelY, lowerAngle);
+    drawWeight(weightX, weightY, lowerAngle, state.weight);
+
+    // Draw Hook & Live Bait
+    const baitPitch = Math.sin(t * 2.1 - 0.5) * 0.12 - strikeAmt * 0.14;
+    drawHookAndLiveBait(baitX, baitY, baitPitch, state.bait, state.hook, t);
+
+    // Predator Fish swimming in from right and engulfing bait during Strike & Hookset
+    if (strikeAmt > 0.02) {
+      const fishOffsetX = (1 - strikeAmt) * 190 + 22;
+      const fishMouthOpen = Math.sin(Math.min(1, strikeAmt * 1.4) * Math.PI) * 0.95 + 0.15;
+      drawPredatorFish(baitX + fishOffsetX, baitY + 4, fishMouthOpen, t, strikeAmt * 1.35);
+
+      if (strikeAmt > 0.35) {
+        ctx.save();
+        ctx.globalAlpha = Math.min(1, (strikeAmt - 0.35) * 1.5);
+        ctx.fillStyle = '#fde047';
+        ctx.font = '700 11px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText('BOBBER DOWN — REEL & SWEEP!', floatX + 26, surfY - 12);
+        ctx.restore();
+      }
+    }
+
+    // Callout Labels (cleanly positioned below the slack mainline in open water so it never crosses the line)
+    if (state.labels) {
+      drawCallout(
+        stopX - 4,
+        stopY + 4,
+        W * 0.10,
+        surfY + 34,
+        state.stop === 'thread' ? 'Dacron Bobber Stop + Bead' : 'Silicone Peg Stop + Bead',
+        `Set at ${state.depth} ft • Stops float at exact depth`,
+        '#a3e635'
+      );
+
+      drawCallout(
+        floatX - 10,
+        floatY - 8,
+        W * 0.54,
+        36,
+        'Hollow-Core Slip Float',
+        'Line slides freely until stop hits bead',
+        '#fb923c'
+      );
+
+      drawCallout(
+        swivelX - 6,
+        swivelY,
+        W * 0.10,
+        H * 0.50,
+        'Small Barrel Swivel',
+        'Connects braid to fluorocarbon leader',
+        '#a78bfa'
+      );
+
+      drawCallout(
+        weightX - 6,
+        weightY,
+        W * 0.10,
+        H * 0.66,
+        state.weight === 'split' ? '1/8 oz Split Shot' : '1/4 oz Egg Sinker',
+        'Pulls line through float & cocks bobber upright',
+        '#fbbf24'
+      );
+
+      const baitTitles = {
+        shrimp: 'Live Shrimp (Horn-Hooked)',
+        minnow: 'Mud Minnow / Shad (Nose-Hooked)',
+        mullet: 'Finger Mullet (Nose-Hooked)'
+      };
+      const hookSubs = {
+        circle: '2/0 Circle Hook • Reel tight when float dives',
+        jhook: '1/0 Live-Bait Hook • Sweep hookset'
+      };
+      drawCallout(
+        baitX + 26,
+        baitY + 14,
+        W * 0.54,
+        H * 0.78,
+        baitTitles[state.bait],
+        hookSubs[state.hook],
+        '#38bdf8'
+      );
+    }
+
+    requestAnimationFrame(render);
+  }
+
+  updateUI();
+  requestAnimationFrame(render);
+})();
+</script>
+</body>
+</html>
