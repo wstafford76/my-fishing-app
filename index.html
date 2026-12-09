@@ -973,6 +973,11 @@ button:focus-visible,a:focus-visible{outline:3px solid #d7b56e;outline-offset:3p
             <p>A finesse soft-plastic presentation with a hook placed near the center of a stickbait for a slow, shimmying fall.</p>
             <button class="open" type="button" data-rig-guide="wacky-rig">Open guide</button>
           </article>
+          <article class="card" data-category="rigs" data-search="free rig bass freshwater free sliding ring-eye tungsten sinker unpegged Texas-rigged EWG hook finesse craw straight-tail minnow ribbed beaver slack-line glide drop hop drift">
+            <h2>Free Rig</h2>
+            <p>A free-sliding tungsten weight drops ahead of an unweighted soft plastic, allowing it to glide naturally on a slack line.</p>
+            <button class="open" type="button" data-rig-guide="free-rig">Open guide</button>
+          </article>
 <article class="card" data-category="rigs" data-search="shaky head rig bass finesse worm screw lock stand up jighead Texposed Texas rigged skin hooked worm 3/16 oz 1/4 oz ribbon tail straight tail bubble tail rocky point ledge brush pile clay bottom shake drag hop">
             <h2>Shaky Head Rig</h2>
             <p>A finesse bottom presentation using a stand-up screw-lock jighead and a Texas-rigged soft-plastic worm.</p>
@@ -1695,6 +1700,17 @@ data-search="castpoint lure selection field guide lures artificial bait lure cho
       avoid:["Choosing jighead weight by habit instead of depth and current.","Rigging the soft plastic crooked so it spins or tracks poorly.","Assuming soft plastics or a specific profile are limited to one species."],
       tip:"Think about depth, forage, cover, and retrieve first. Then select a soft-plastic profile and hook/weight combination to suit the situation."
     }
+    ,"free-rig": {
+      title:"Free Rig",category:"FRESHWATER & BASS RIG",
+      intro:"A free-sliding tungsten weight drops ahead of a weightless soft plastic on slack fluorocarbon.",
+      purpose:"The main line passes freely through the ring eye of the sinker. The weight drops toward bottom first while the unpegged Texas-rigged EWG bait follows separately and glides down with less resistance.",
+      when:["Bass are holding near steep rock edges, drop-offs, brush, or timber.","You want the sinker to reach bottom while the soft plastic falls more slowly through the strike zone.","A natural glide on slack line may be more effective than pulling a fixed-weight bait."],
+      components:[["Main line","Pass the line freely through the sinker's ring eye; do not peg the weight."],["Tungsten weight","The guide demonstrates a 3/8 oz teardrop ring-eye weight and a 1/2 oz cylinder drop weight."],["Hook","A 3/0 EWG hook is Texas-rigged with its point lightly skin-hooked in the plastic."],["Soft plastic","Choose a 3.5-inch finesse craw, 4.5-inch straight minnow, or 4-inch ribbed beaver."],["Fluorocarbon","The animation illustrates slack line between the free-sliding weight and bait."]],
+      presentation:"Let the weight fall to bottom first. Feed slack so the bait can glide down separately. For a bottom hop, lift the rig with a controlled rod-tip movement, let the weight settle, and allow the bait to drift. If a fish takes the bait, reel up slack and use a controlled sweep to set the hook.",
+      adjust:["Choose weight for depth, current, wind, cover, and tackle; the displayed weights are examples.","Keep the sinker free-sliding and unpegged.","Change bait profile and color to match conditions and fish response.","Use controlled hops and pauses to let the bait glide."],
+      avoid:["Pegging the sinker or fixing it directly to the hook.","Keeping the line tight during the fall, which prevents the bait from gliding naturally.","Overworking the bait with rapid rod movements."],
+      tip:"Let the sinker reach bottom first, then give the unpegged soft plastic time to glide down behind it on slack line."
+    }
     ,"shaky-head-rig": {
       title:"Shaky Head Rig",category:"FRESHWATER & BASS RIG",
       intro:"A finesse bottom presentation using a stand-up screw-lock jighead and a Texas-rigged soft-plastic worm.",
@@ -1925,6 +1941,27 @@ data-search="castpoint lure selection field guide lures artificial bait lure cho
       ],
       inspect:"Depth, current, lure buoyancy, hook design, and cover determine the best hook/weight combination. A jighead is common, but it is not the only way to rig a soft plastic."
     }
+    ,"free-rig":{
+      tags:["Free-sliding tungsten weight","Slack-line bait glide","3/0 EWG hook","Freshwater + bass"],
+      details:[
+        "Pass the main line through the ring eye so the sinker can slide freely. Do not peg the weight.",
+        "The animation demonstrates a 3/8 oz teardrop ring-eye weight and a 1/2 oz cylinder drop weight.",
+        "The soft plastic is Texas-rigged on a 3/0 EWG hook with the point lightly skin-hooked.",
+        "Bait options shown are a 3.5-inch finesse craw, 4.5-inch straight minnow, and 4-inch ribbed beaver."
+      ],
+      steps:[
+        ["Thread the line through the weight","Pass the main line through the ring eye and leave the sinker free to slide.","Main line → free-sliding tungsten weight"],
+        ["Tie on the EWG hook","Connect the line to the 3/0 EWG hook with a suitable fishing knot.","Weight slides freely above hook"],
+        ["Texas-rig the soft plastic","Rig the selected bait straight and lightly skin-hook the point.","3/0 EWG → soft plastic"],
+        ["Drop, hop, and glide","Let the weight reach bottom first, feed slack, and allow the bait to glide down separately.","Weight drops first → bait follows"]
+      ],
+      mistakes:[
+        ["Pegging the sinker","Pegging prevents the weight and bait from separating."],
+        ["Keeping the line tight","Feed slack so the soft plastic can glide down naturally."],
+        ["Overworking the bait","Use controlled hops and pauses rather than pulling the bait rapidly."]
+      ],
+      inspect:"The interactive demonstration lets you change action mode, bait profile and color, weight style, structure, cadence, and current. Displayed tackle specifications are examples; adapt them to conditions and your equipment."
+    }
     ,"shaky-head-rig":{
       tags:["Finesse presentation","Screw-lock jighead","Bottom contact","Freshwater + bass"],
       details:[
@@ -1959,6 +1996,14 @@ data-search="castpoint lure selection field guide lures artificial bait lure cho
     }
   };
   
+  function initFreeRigAnimation(root){
+    if(!root||root.dataset.ready)return;
+    root.dataset.ready='1';
+    const frame=root.querySelector('iframe');
+    if(!frame)return;
+    frame.src='free-rig.html';
+  }
+
   function initShakyHeadRigAnimation(root){
     if(!root||root.dataset.ready)return;
     root.dataset.ready='1';
@@ -2176,6 +2221,7 @@ function initSoftPlasticAnimation(root){
       (key==='slip-bobber-rig'?'<section class="rig-guide-section"><h3>Interactive slip bobber demonstration</h3><div id="slipBobberAnimation" class="rig-sim rig-sim-dual"><iframe title="Interactive slip bobber rig demonstration" src="slip-bobber-rig.html" loading="eager" scrolling="no" style="display:block;width:100%;max-width:100%;height:900px;min-height:900px;border:0;border-radius:12px;background:#060f18"></iframe></div></section>':'') +
       (key==='free-line-live-bait'?'<section class="rig-guide-section"><h3>Interactive free-line live bait demonstration</h3><div id="freeLineLiveBaitAnimation" class="rig-sim rig-sim-dual"><iframe title="Interactive free-line live bait rig animation" src="free-line-live-bait-rig.html" loading="eager" scrolling="no" style="display:block;width:100%;max-width:100%;height:820px;min-height:820px;border:0;border-radius:12px;background:#060f18"></iframe></div></section>':'') +
       (key==='popping-cork'?'<section class="rig-guide-section rig-popping-cork-section"><h3>Interactive popping cork demonstration</h3><div id="poppingCorkAnimation" class="rig-sim rig-sim-dual"><iframe title="Interactive popping cork rig animation" loading="lazy" scrolling="no" style="display:block;width:100%;max-width:100%;min-width:0;height:760px;max-height:85vh;border:0;border-radius:12px;background:#09111e;overflow:hidden"></iframe></div></section>':(key==='soft-plastic'?'<section class="rig-guide-section"><h3>See how the lure moves</h3><div class="rig-sim rig-sim-dual" id="softPlasticAnimation"><div class="rig-animation-heading">Soft-plastic rigging and retrieve demonstration</div><canvas width="820" height="430" aria-label="Animated soft plastic lure showing jighead, weighted hook, unweighted hook and retrieve movements"></canvas><div class="rig-animation-controls"><div class="rig-animation-buttons"><button type="button" data-mode="steady" class="active">Steady Retrieve</button><button type="button" data-mode="hop">Bottom Hop</button><button type="button" data-mode="pause">Pause &amp; Fall</button></div><div class="rig-animation-buttons"><button type="button" data-color="pearlChartreuse" class="active">Pearl / Chartreuse</button><button type="button" data-color="rootBeerChartreuse">Root Beer / Chartreuse</button><button type="button" data-color="naturalShad">Natural Shad</button><button type="button" data-color="electricChicken">Electric Chicken</button></div><div class="rig-animation-toggles"><label>Retrieve speed: <input type="range" data-speed min="0.4" max="2" step="0.1" value="1"></label><button type="button" data-labels class="active">Labels: ON</button></div><p class="rig-sim-status" data-status aria-live="polite">Steady Retrieve</p></div></section>':      (key==='carolina-rig'?'<section class="rig-guide-section"><h3>Interactive Carolina Rig animation</h3><div class="rig-sim rig-sim-dual" id="carolinaRigAnimation"><div class="rig-animation-heading">Carolina Rig — animated presentation and fish response</div><iframe title="Interactive Carolina Rig animation showing the free-sliding egg sinker, optional beads, barrel swivel, leader, bait, and fish response" src="about:blank" loading="eager" style="display:block;width:100%;height:min(760px,82vh);min-height:560px;border:0;border-radius:10px;background:#07111a"></iframe></div></section>':key==='surf-fish-finder'?'<section class="rig-guide-section"><h3>See how the full rig works</h3><div class="rig-sim rig-sim-dual" id="surfFishFinderAnimation"><div class="rig-animation-heading">Sliding sinker clip, surf claw anchor, bait choices, and fish response</div><iframe title="Interactive surf claw fish-finder rig animation" loading="eager" scrolling="no" style="display:block;width:100%;max-width:100%;height:min(760px,84vh);min-height:580px;border:0;border-radius:12px;background:#08121c"></iframe></div></section':''))) +
+      (key==='free-rig'?'<section class="rig-guide-section"><h3>Interactive Free Rig demonstration</h3><div id="freeRigAnimation" class="rig-sim rig-sim-dual"><iframe title="Interactive Free Rig demonstration" src="free-rig.html" loading="eager" scrolling="no" style="display:block;width:100%;max-width:100%;height:760px;min-height:560px;border:0;border-radius:12px;background:#07131d"></iframe></div></section>':'') +
       (key==='shaky-head-rig'?'<section class="rig-guide-section"><h3>Interactive Shaky Head Rig demonstration</h3><div id="shakyHeadRigAnimation" class="rig-sim rig-sim-dual"><iframe title="Interactive Shaky Head Rig demonstration" src="shaky-head-rig.html" loading="eager" scrolling="no" style="display:block;width:100%;max-width:100%;height:1000px;min-height:1000px;border:0;border-radius:12px;background:#060f18"></iframe></div></section>':'') +
       (key==='ned-rig'?'<section class="rig-guide-section"><h3>Interactive Ned Rig demonstration</h3><div id="nedRigAnimation" class="rig-sim rig-sim-dual"><iframe title="Interactive Ned Rig demonstration" src="ned-rig.html" loading="eager" scrolling="no" style="display:block;width:100%;max-width:100%;height:900px;min-height:900px;border:0;border-radius:12px;background:#060f18"></iframe></div></section>':'') +
       (key==='texas-rig'?'<section class="rig-guide-section"><h3>Interactive Texas Rig demonstration</h3><div class="rig-sim rig-sim-dual" id="texasRigAnimation"><div class="rig-animation-heading">Bullet weight, optional bead and peg, weedless hook, and soft-plastic choices</div><iframe title="Interactive Texas Rig animation" loading="eager" scrolling="no" style="display:block;width:100%;max-width:100%;height:760px;min-height:560px;border:0;border-radius:12px;background:#08121e"></iframe></div></section>':'') +
@@ -2188,6 +2234,7 @@ function initSoftPlasticAnimation(root){
     if(key==='double-drop-pompano')initPompanoAnimation(rigGuideContent.querySelector('#pompanoRigAnimation'));
     if(key==='single-drop-knocker')initKnockerRigAnimation(rigGuideContent.querySelector('#knockerRigAnimation'));
     if(key==='popping-cork')initPoppingCorkAnimation(rigGuideContent.querySelector('#poppingCorkAnimation'));if(key==='soft-plastic')initSoftPlasticAnimation(rigGuideContent.querySelector('#softPlasticAnimation'));
+    if(key==='free-rig')initFreeRigAnimation(rigGuideContent.querySelector('#freeRigAnimation'));
     if(key==='shaky-head-rig')initShakyHeadRigAnimation(rigGuideContent.querySelector('#shakyHeadRigAnimation'));
     if(key==='ned-rig')initNedRigAnimation(rigGuideContent.querySelector('#nedRigAnimation'));
     if(key==='texas-rig')initTexasRigAnimation(rigGuideContent.querySelector('#texasRigAnimation'));
