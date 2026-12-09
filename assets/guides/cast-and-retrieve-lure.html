@@ -998,3 +998,261 @@
 
       if (state.mode === 'twitch') {
         offsetX = -state.twitchImpulse * 28;
+        offsetY += -state.twitchImpulse * 16;
+        pitch += -state.twitchImpulse * 0.25;
+      } else if (state.mode === 'pause') {
+        if (state.pauseCycle >= 0.42) {
+          const pauseProg = (state.pauseCycle - 0.42) / 0.58;
+          offsetY += Math.sin(pauseProg * Math.PI) * 58;
+          pitch = Math.cos(pauseProg * Math.PI * 3) * 0.22;
+          secondaryMotion = Math.sin(pauseProg * Math.PI * 6);
+        }
+      }
+    } else if (state.lure === 'topwater') {
+      // Walk-the-dog side-to-side glide along the surface
+      const walkPhase = state.mode === 'twitch'
+        ? state.time * 4.5 + state.twitchImpulse * 1.4
+        : state.time * 4.2;
+      secondaryMotion = Math.sin(walkPhase);
+      offsetX = Math.cos(walkPhase) * 14 - (state.twitchImpulse * 18);
+      offsetY = Math.abs(Math.sin(walkPhase)) * 2.5;
+      pitch = -0.06 + Math.sin(walkPhase * 2) * 0.05;
+
+      if (state.mode === 'pause' && state.pauseCycle >= 0.42) {
+        secondaryMotion *= 0.15;
+        offsetX *= 0.2;
+        pitch = -0.14; // Tail-down resting posture on surface
+      }
+    } else {
+      // Suspending Twitchbait
+      secondaryMotion = Math.sin(state.time * 5.2) * 0.45;
+      offsetY = Math.sin(state.time * 2.6) * 5;
+      pitch = 0.04;
+
+      if (state.mode === 'twitch') {
+        offsetX = -state.twitchImpulse * 34;
+        offsetY += Math.sin(state.twitchImpulse * Math.PI) * -14;
+        pitch = -state.twitchImpulse * 0.22;
+        secondaryMotion = Math.sin(state.twitchImpulse * Math.PI * 2) * 0.9;
+      } else if (state.mode === 'pause') {
+        if (state.pauseCycle >= 0.42) {
+          // Neutral suspension in water column with subtle breathing hover
+          offsetY = 12 + Math.sin(now * 0.003) * 2.2;
+          pitch = 0.02;
+          secondaryMotion = Math.sin(now * 0.002) * 0.1;
+        }
+      }
+    }
+
+    const lureX = centerX + offsetX;
+    const lureY = baseY + offsetY;
+    const cw = COLORWAYS[state.color];
+
+    // Spawn surface wakes for topwater or metallic flash glints for spoon/twitchbait
+    if (state.lure === 'topwater') {
+      if (now - lastRippleTime > (state.mode === 'pause' && state.pauseCycle >= 0.42 ? 850 : 280 / state.speed)) {
+        lastRippleTime = now;
+        spawnRipple(lureX - 18, waterlineY, 44);
+      }
+    } else if (Math.abs(secondaryMotion) > 0.86 && now - lastGlintTime > 320 / state.speed) {
+      lastGlintTime = now;
+      spawnGlint(lureX + (Math.random() - 0.5) * 24, lureY + (Math.random() - 0.5) * 10, cw.glint);
+    }
+
+    // Draw Surface Ripples
+    ctx.save();
+    for (let i = ripples.length - 1; i >= 0; i--) {
+      const rp = ripples[i];
+      rp.r += dt * 36;
+      rp.alpha -= dt * 0.65;
+      if (rp.alpha <= 0) {
+        ripples.splice(i, 1);
+        continue;
+      }
+      ctx.strokeStyle = `rgba(155, 220, 255, ${rp.alpha})`;
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.ellipse(rp.x, rp.y, rp.r, rp.r * 0.22, 0, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    // Line & Leader Geometry (Rod tip off-screen upper-left -> Braid -> FG Knot -> Fluoro Leader -> Swivel/Loop -> Lure)
+    const rodX = Math.max(24, width * 0.07);
+    const rodY = state.lure === 'topwater' ? Math.max(18, waterlineY - 62) : Math.max(22, waterlineY - 38);
+
+    const noseX = lureX - (state.lure === 'spoon' ? 36 : 43) * Math.cos(pitch);
+    const noseY = lureY - (state.lure === 'spoon' ? 36 : 43) * Math.sin(pitch);
+
+    // Swivel or Loop Knot position just ahead of lure nose
+    const connX = noseX - (state.lure === 'spoon' ? 14 : 6);
+    const connY = noseY - 1.5;
+
+    // Leader-to-Braid knot positioned 38% back toward rod tip
+    const knotT = 0.44;
+    const sag = (state.mode === 'pause' && state.pauseCycle >= 0.42) ? 16 : 4;
+    const knotX = rodX + (connX - rodX) * knotT;
+    const knotY = rodY + (connY - rodY) * knotT + sag * 0.65;
+
+    // Draw Braided Main Line (Rod -> Knot)
+    ctx.save();
+    ctx.strokeStyle = '#4ad66d';
+    ctx.lineWidth = 2.1;
+    ctx.beginPath();
+    ctx.moveTo(rodX, rodY);
+    ctx.quadraticCurveTo(
+      (rodX + knotX) * 0.5,
+      (rodY + knotY) * 0.5 + sag * 0.45,
+      knotX,
+      knotY
+    );
+    ctx.stroke();
+
+    // Draw Fluorocarbon Bite Leader (Knot -> Connection)
+    ctx.strokeStyle = 'rgba(170, 222, 255, 0.72)';
+    ctx.lineWidth = 1.65;
+    ctx.beginPath();
+    ctx.moveTo(knotX, knotY);
+    ctx.quadraticCurveTo(
+      (knotX + connX) * 0.5,
+      (knotY + connY) * 0.5 + sag * 0.45,
+      connX,
+      connY
+    );
+    ctx.stroke();
+    ctx.restore();
+
+    // Draw Line-to-Leader Knot
+    drawLineKnot(knotX, knotY);
+
+    // Draw Terminal Connection (Barrel Swivel for Spoon, Non-Slip Loop Knot for Plugs)
+    const lineAngle = Math.atan2(noseY - knotY, noseX - knotX);
+    if (state.lure === 'spoon') {
+      drawBarrelSwivel(connX, connY, lineAngle);
+    } else {
+      drawLoopKnot(noseX, noseY, lineAngle);
+    }
+
+    // Draw Selected Lure
+    if (state.lure === 'spoon') {
+      drawCastingSpoon(lureX, lureY, pitch, secondaryMotion, cw);
+    } else if (state.lure === 'topwater') {
+      drawTopwaterPlug(lureX, lureY, pitch, secondaryMotion, cw);
+    } else {
+      drawSuspendingTwitchbait(lureX, lureY, pitch, secondaryMotion, cw);
+    }
+
+    // Draw Metallic / Flash Glints
+    ctx.save();
+    for (let i = glints.length - 1; i >= 0; i--) {
+      const g = glints[i];
+      g.life -= dt * 2.8;
+      if (g.life <= 0) {
+        glints.splice(i, 1);
+        continue;
+      }
+      ctx.globalAlpha = g.life;
+      ctx.strokeStyle = g.color;
+      ctx.lineWidth = 1.6;
+      const s = g.size * (1.15 - g.life * 0.3);
+      ctx.beginPath();
+      ctx.moveTo(g.x - s, g.y);
+      ctx.lineTo(g.x + s, g.y);
+      ctx.moveTo(g.x, g.y - s);
+      ctx.lineTo(g.x, g.y + s);
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    // Technical Component Callout Labels
+    const midBraidX = (rodX + knotX) * 0.5;
+    const midBraidY = (rodY + knotY) * 0.5 + sag * 0.25;
+    drawCallout(
+      midBraidX,
+      midBraidY,
+      Math.max(150, midBraidX - 24),
+      midBraidY + 52,
+      'Braided Main Line',
+      '15–20 lb hi-vis braid for long casts'
+    );
+
+    drawCallout(
+      knotX,
+      knotY,
+      knotX + 18,
+      knotY - 46,
+      'FG / Double-Uni Knot',
+      'Slim line-to-leader connection'
+    );
+
+    const midLeaderX = (knotX + connX) * 0.5;
+    const midLeaderY = (knotY + connY) * 0.5 + sag * 0.25;
+    drawCallout(
+      midLeaderX,
+      midLeaderY,
+      midLeaderX - 18,
+      midLeaderY + 68,
+      'Fluorocarbon Shock Leader',
+      '20–30 lb abrasion & tooth protection'
+    );
+
+    if (state.lure === 'spoon') {
+      drawCallout(
+        connX,
+        connY,
+        connX - 22,
+        connY - 56,
+        'Barrel Swivel',
+        'Prevents line twist from spoon wobble'
+      );
+    } else {
+      drawCallout(
+        noseX - 6,
+        noseY,
+        noseX - 24,
+        noseY - 58,
+        'Non-Slip Loop Knot',
+        'Frees nose for wide side-to-side glide'
+      );
+    }
+
+    const lureTitle = state.lure === 'spoon'
+      ? `Casting Spoon (${cw.name})`
+      : state.lure === 'topwater'
+        ? `Walk-the-Dog Plug (${cw.name})`
+        : `Suspending Twitchbait (${cw.name})`;
+
+    const lureSub = state.lure === 'spoon'
+      ? 'Tight wobble & flash mimics fleeing baitfish'
+      : state.lure === 'topwater'
+        ? 'Surface zig-zag action & internal rattle'
+        : 'Neutral buoyancy darts & hangs on pause';
+
+    drawCallout(
+      lureX + 6,
+      lureY - 10,
+      Math.min(width - 18, lureX + 62),
+      lureY - 62,
+      lureTitle,
+      lureSub
+    );
+
+    const hookTargetX = lureX + (state.lure === 'spoon' ? 44 : 50);
+    const hookTargetY = lureY + 2;
+    drawCallout(
+      hookTargetX,
+      hookTargetY,
+      Math.min(width - 18, hookTargetX + 36),
+      hookTargetY + 54,
+      state.hook === 'treble' ? 'Treble Hook Setup' : 'Single Inline Hook',
+      state.hook === 'treble' ? '3-point hookup on slashing strikes' : 'Cleaner releases & fewer grass snags'
+    );
+
+    requestAnimationFrame(render);
+  }
+
+  requestAnimationFrame(render);
+})();
+</script>
+</body>
+</html>
