@@ -797,23 +797,6 @@ button:focus-visible,a:focus-visible{outline:3px solid #d7b56e;outline-offset:3p
 
 
 /* Accurate, hand-authored Palomar knot step illustrations */
-#knotGuideContent .palomar-guide{margin:14px 0 18px;border:1px solid #cbd8e1;border-radius:14px;overflow:hidden;background:#f7fafc}
-#knotGuideContent .palomar-guide-head{padding:12px 14px;background:#102b40;color:#fff}
-#knotGuideContent .palomar-guide-head strong{display:block;color:#f2c14e;font-size:1rem}
-#knotGuideContent .palomar-guide-head span{display:block;color:#d7e2ea;font-size:.78rem;margin-top:3px}
-#knotGuideContent .palomar-stage{padding:12px;display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
-#knotGuideContent .palomar-stage-art{width:100%;max-width:520px;margin:auto;display:block;background:#fff;border:1px solid #d6e0e8;border-radius:10px}
-#knotGuideContent .palomar-stage-copy{color:#17364d;font-size:.92rem;line-height:1.45}
-#knotGuideContent .palomar-stage-copy strong{color:#102b40}
-#knotGuideContent .palomar-controls{display:flex;align-items:center;gap:8px;padding:10px 12px;background:#102b40}
-#knotGuideContent .palomar-controls button{border:1px solid #6d8495;border-radius:8px;padding:9px 12px;background:#1b3b54;color:#fff;font:700 .84rem system-ui}
-#knotGuideContent .palomar-controls button:disabled{opacity:.4}
-#knotGuideContent .palomar-controls .palomar-step-count{flex:1;text-align:center;color:#f2c14e;font-weight:800;font-size:.82rem}
-#knotGuideContent .palomar-progress{height:4px;background:#dce5eb}
-#knotGuideContent .palomar-progress span{display:block;height:100%;width:14.285%;background:#c9a34f;transition:width .2s}
-#knotGuideContent .palomar-legend{display:flex;flex-wrap:wrap;gap:12px;padding:0 13px 12px;color:#425b6d;font-size:.76rem}
-#knotGuideContent .palomar-legend i{display:inline-block;width:18px;height:5px;border-radius:4px;margin-right:5px;vertical-align:middle}
-@media(min-width:650px){#knotGuideContent .palomar-stage{grid-template-columns:minmax(0,1.25fr) minmax(180px,.75fr);align-items:center}#knotGuideContent .palomar-stage-art{max-width:none}}
 </style>
 </head>
 
@@ -1498,25 +1481,6 @@ data-search="castpoint lure selection field guide lures artificial bait lure cho
   </ul></section>
   <section class="rig-guide-section"><h3>1. Terminal knots</h3><p>For attaching hooks, swivels, and lures.</p>
    <details class="knot-entry" open><summary>Palomar Knot</summary><div class="knot-entry-body"><p><strong>Best for:</strong> Hooks, swivels, and lures; works with many braid, mono, and fluorocarbon lines if the eye accepts doubled line.</p><div class="knot-flow"><span>Double line</span><b>→</b><span>Overhand</span><b>→</b><span>Loop over tackle</span><b>→</b><span>Cinch</span></div>
-<div class="palomar-guide" id="palomarGuide">
- <div class="palomar-guide-head"><strong>Palomar Knot · Step-by-Step</strong><span>Hand-drawn vector diagrams · Select each step to follow the line path.</span></div>
- <div class="palomar-progress" aria-hidden="true"><span id="palomarProgress"></span></div>
- <div class="palomar-stage" aria-live="polite">
-  <svg class="palomar-stage-art" id="palomarStageArt" viewBox="0 0 520 300" role="img" aria-label="Palomar knot tying diagram">
-   <defs><linearGradient id="palLine" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#65c9ff"/><stop offset=".48" stop-color="#0876d1"/><stop offset="1" stop-color="#034a9a"/></linearGradient><marker id="palArrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6" fill="#e53935"/></marker></defs>
-   <rect width="520" height="300" rx="10" fill="#fff"/>
-   <path d="M260 118 L260 202 C260 234 229 251 207 230 C191 214 199 194 213 188" fill="none" stroke="#202b33" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
-   <ellipse cx="260" cy="111" rx="13" ry="17" fill="none" stroke="#202b33" stroke-width="8"/>
-   <path id="palLineA" d="M55 65 C130 65 190 65 247 105" fill="none" stroke="url(#palLine)" stroke-width="9" stroke-linecap="round"/>
-   <path id="palLineB" d="M55 84 C130 84 190 84 247 116" fill="none" stroke="url(#palLine)" stroke-width="9" stroke-linecap="round"/>
-   <path id="palArrowPath" d="" fill="none" stroke="#e53935" stroke-width="4" stroke-linecap="round" marker-end="url(#palArrow)"/>
-   <text x="22" y="28" fill="#17364d" font-size="15" font-weight="700">LINE PATH</text>
-  </svg>
-  <div class="palomar-stage-copy"><strong id="palomarStageTitle">1. Pass doubled line through the eye</strong><p id="palomarStageText">Fold 6–8 inches of line. Pass the folded bight through the hook eye, leaving both strands together.</p></div>
- </div>
- <div class="palomar-controls"><button type="button" id="palomarPrev" disabled>← Previous</button><span class="palomar-step-count" id="palomarCount">Step 1 of 7</span><button type="button" id="palomarNext">Next →</button></div>
- <div class="palomar-legend"><span><i style="background:#0876d1"></i>Doubled fishing line</span><span><i style="background:#202b33"></i>Hook</span><span><i style="background:#e53935"></i>Direction of movement</span></div>
-</div>
 <ol><li>Fold 6–8 inches of line and pass the bight through the hook eye.</li><li>With the doubled line, tie one loose overhand knot. Keep it open.</li><li>Pass the hook completely through the large loop.</li><li>Bring the loop down and over the hook point and barb.</li><li>Pull the loop back up around the standing line; keep the strands untangled.</li><li>Moisten the line, then pull the standing line and tag end in opposite directions to seat the knot against the eye.</li><li>Trim the tag end, leaving a short tail. Inspect and test the knot before fishing.</li></ol><p><strong>Check:</strong> The doubled line must clear the hook point and barb. The knot should seat neatly against the eye without crossed strands.</p></div></details>
    <details class="knot-entry"><summary>Improved Clinch Knot</summary><div class="knot-entry-body"><p><strong>Best for:</strong> Hooks and swivels with mono or many fluorocarbon lines; not the first choice for slick braid.</p><div class="knot-flow"><span>Pass eye</span><b>→</b><span>Wrap 5–7 times</span><b>→</b><span>Return through loops</span><b>→</b><span>Cinch</span></div><ol><li>Pass line through the eye and leave a tag.</li><li>Wrap tag around standing line 5–7 times; use fewer wraps with thicker line.</li><li>Pass tag through the small opening beside the eye, then back through the larger loop just formed.</li><li>Moisten and pull the standing line to snug the coils neatly. Trim.</li></ol><p><strong>Check:</strong> Coils should sit side by side without crossing.</p></div></details>
    <details class="knot-entry"><summary>Uni Knot</summary><div class="knot-entry-body"><p><strong>Best for:</strong> Hooks, swivels, lures; also used in the Double Uni connection.</p><div class="knot-flow"><span>Pass eye</span><b>→</b><span>Form loop</span><b>→</b><span>Wrap through loop</span><b>→</b><span>Slide &amp; cinch</span></div><ol><li>Pass line through eye and bring tag back alongside standing line to form a loop.</li><li>Wrap tag around both strands and through the loop 5–7 times for common mono or fluorocarbon; add neat wraps for thin braid.</li><li>Moisten and pull tag to form a compact barrel.</li><li>Slide knot to the eye, tighten, and trim.</li></ol><p><strong>Check:</strong> Adjust wraps for line size and test the finished knot.</p></div></details>
@@ -1990,34 +1954,6 @@ function initSoftPlasticAnimation(root){
   document.getElementById('openKnotGuideCard')?.addEventListener('click',openKnotGuide);
   document.getElementById('knotGuideClose')?.addEventListener('click',closeKnotGuide);
   document.getElementById('knotGuideDone')?.addEventListener('click',closeKnotGuide);
-  // Hand-authored Palomar Knot vector teaching sequence.
-  (function(){
-    const art=document.getElementById('palomarStageArt');if(!art)return;
-    const lineA=art.querySelector('#palLineA'),lineB=art.querySelector('#palLineB'),arrow=art.querySelector('#palArrowPath');
-    const title=document.getElementById('palomarStageTitle'),copy=document.getElementById('palomarStageText'),count=document.getElementById('palomarCount'),progress=document.getElementById('palomarProgress'),prev=document.getElementById('palomarPrev'),next=document.getElementById('palomarNext');
-    const stages=[
-      {title:'1. Pass doubled line through the eye',text:'Fold 6–8 inches of line. Pass the folded bight through the hook eye, leaving both strands together.',a:'M55 65 C125 65 190 65 247 105',b:'M55 84 C125 84 190 84 247 116',arrow:'M110 43 C160 42 204 60 240 95'},
-      {title:'2. Tie a loose overhand knot',text:'Bring the doubled bight around and through itself to make one loose overhand knot. Leave the loop large; do not tighten it.',a:'M55 65 C130 65 160 60 190 78 C235 112 220 165 165 174 C112 182 88 135 118 105 C140 84 175 82 247 105',b:'M55 84 C115 84 135 94 148 112 C164 135 185 135 247 116',arrow:'M100 45 C145 32 210 45 225 82'},
-      {title:'3. Pass the hook through the large loop',text:'Take the hook and pass the entire hook through the large loop. The hook point and barb must pass completely through the opening.',a:'M55 65 C130 65 160 60 190 78 C235 112 220 165 165 174 C112 182 88 135 118 105 C140 84 175 82 247 105',b:'M55 84 C115 84 135 94 148 112 C164 135 185 135 247 116',arrow:'M300 225 C360 195 362 115 300 82'},
-      {title:'4. Pass the loop over the hook',text:'Draw the large loop down and completely over the hook point and barb. Do not pull it tight yet.',a:'M55 65 C120 65 170 65 225 102 C280 140 330 165 360 125 C390 85 345 50 300 66 C270 77 255 105 247 118',b:'M55 84 C120 84 175 84 225 116 C275 148 310 175 335 145',arrow:'M95 205 C165 250 280 252 345 180'},
-      {title:'5. Bring the loop back up around the standing line',text:'Bring the loop back up so it lies around the doubled standing-line section above the hook. Keep the loop open and both strands parallel.',a:'M55 65 C120 65 170 65 225 102 C280 140 330 165 360 125 C390 85 345 50 300 66 C270 77 255 105 247 118',b:'M55 84 C120 84 175 84 225 116 C275 148 310 175 335 145',arrow:'M350 145 C370 90 330 48 270 48'},
-      {title:'6. Tighten by pulling both ends apart',text:'Wet the line. Hold the hook steady, then pull the standing line and tag end away from each other. The loose overhand knot slides down and seats against the hook eye.',a:'M55 65 C125 65 190 65 247 105',b:'M55 84 C125 84 190 84 247 116',arrow:'M175 45 L85 45 M345 45 L435 45',tight:true},
-      {title:'7. Inspect the finished knot',text:'The knot should sit compactly against the hook eye with the two strands seated neatly. Trim the tag end, leaving a short tail, and test with firm pressure.',a:'M55 65 C135 65 205 65 247 105',b:'M55 84 C135 84 205 84 247 116',arrow:'',finished:true}
-    ];
-    let step=0;
-    function render(){
-      const d=stages[step];title.textContent=d.title;copy.textContent=d.text;count.textContent='Step '+(step+1)+' of '+stages.length;progress.style.width=((step+1)/stages.length*100)+'%';
-      lineA.setAttribute('d',d.a);lineB.setAttribute('d',d.b);arrow.setAttribute('d',d.arrow);
-      const old=art.querySelector('#palTightenMarks');if(old)old.remove();
-      if(d.tight){const g=document.createElementNS('http://www.w3.org/2000/svg','g');g.id='palTightenMarks';g.innerHTML='<path d="M75 45 L48 45 M445 45 L472 45" stroke="#e53935" stroke-width="4" marker-end="url(#palArrow)"/><text x="260" y="32" text-anchor="middle" fill="#17364d" font-size="13" font-weight="700">PULL APART</text>';art.appendChild(g);}
-      if(d.finished){const g=document.createElementNS('http://www.w3.org/2000/svg','g');g.id='palTightenMarks';g.innerHTML='<circle cx="260" cy="111" r="24" fill="none" stroke="#c99d3d" stroke-width="3"/><text x="260" y="275" text-anchor="middle" fill="#17364d" font-size="14" font-weight="700">SEATED KNOT</text>';art.appendChild(g);}
-      prev.disabled=step===0;next.disabled=step===stages.length-1;
-    }
-    prev.addEventListener('click',()=>{step=Math.max(0,step-1);render();});
-    next.addEventListener('click',()=>{step=Math.min(stages.length-1,step+1);render();});
-    render();
-  })();
-
   const guideList = document.getElementById('guides');
   const guideCategorySelect = document.getElementById('guideCategorySelect');
   const rigsCategoryView = document.getElementById('rigsCategoryView');
