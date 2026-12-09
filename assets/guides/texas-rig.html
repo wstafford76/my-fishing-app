@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Texas Rig Animation — Weedless Soft Plastic</title>
+<style>
+  :root {
+    --bg: #08121e;
+    --panel: #0e1c2e;
+    --border: #1e3550;
+    --text: #e2edf8;
+    --muted: #8aa4c0;
+    --accent: #38bdf8;
+    --accent-bg: rgba(56, 189, 248, 0.16);
+    --warn: #f59e0b;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
+  html, body {
+    width: 100%; height: 100%; background: var(--bg); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    overflow: hidden; display: flex; flex-direction: column;
+  }
+  body.embed-mode header, body.embed-mode footer { display: none !important; }
+  header {
+    padding: 10px 16px; background: var(--panel); border-bottom: 1px solid var(--border);
+    display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-shrink: 0;
+  }
+  .title-block h1 { font-size: 15px; font-weight: 700; letter-spacing: 0.3px; color: #f8fafc; }
+  .title-block p { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .badge {
+    font-size: 11px; font-weight: 600; padding: 4px 10px; border-radius: 999px;
+    background: var(--accent-bg); color: var(--accent); border: 1px solid rgba(56,189,248,0.35);
+    white-space: nowrap;
+  }
+  main { flex: 1; position: relative; width: 100%; overflow: hidden; }
+  canvas { display: block; width: 100%; height: 100%; }
+  footer {
+    background: var(--panel); border-top: 1px solid var(--border);
+    padding: 8px 12px; display: flex; flex-wrap: wrap; gap: 8px 14px;
+    align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .ctrl-group { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+  .ctrl-label { font-size: 10px; text-transform: uppercase; letter-spacing: 0.6px; color: var(--muted); font-weight: 700; margin-right: 2px; }
+  button {
+    background: #13253b; color: #cbd5e1; border: 1px solid #243e5c;
+    padding: 5px 9px; border-radius: 6px; font-size: 11px; font-weight: 600;
+    cursor: pointer; transition: all 0.15s ease;
+  }
+  button:hover { border-color: var(--accent); color: #fff; }
+  button.active { background: var(--accent-bg); border-color: var(--accent); color: #38bdf8; }
+</style>
+</head>
+<body>
+<header>
+  <div class="title-block">
+    <h1>Texas Rig — Weedless Soft Plastic</h1>
+    <p id="subtitle">Unpegged bullet weight separates on the fall; EWG hook point tucks flush against grass &amp; timber</p>
+  </div>
+  <span class="badge" id="statusBadge">Bottom Drag &amp; Hop</span>
+</header>
+<main id="stage">
+  <canvas id="rigCanvas"></canvas>
+</main>
+<footer>
+  <div class="ctrl-group" id="modeGroup">
+    <span class="ctrl-label">Action</span>
+    <button data-key="mode" data-val="hop" class="active">Drag &amp; Hop</button>
+    <button data-key="mode" data-val="fall">Lift &amp; Fall</button>
+    <button data-key="mode" data-val="strike">Fish Strike</button>
+  </div>
+  <div class="ctrl-group" id="pegGroup">
+    <span class="ctrl-label">Weight</span>
+    <button data-key="pegged" data-val="false" class="active">Unpegged</button>
+    <button data-key="pegged" data-val="true">Pegged Stop</button>
+  </div>
+  <div class="ctrl-group" id="baitGroup">
+    <span class="ctrl-label">Bait</span>
+    <button data-key="bait" data-val="worm" class="active">Ribbon Worm</button>
+    <button data-key="bait" data-val="craw">Craw / Creature</button>
+    <button data-key="bait" data-val="stick">Stick Worm</button>
+  </div>
+  <div class="ctrl-group" id="beadGroup">
+    <span class="ctrl-label">Bead</span>
+    <button data-key="bead" data-val="false" class="active">None</button>
+    <button data-key="bead" data-val="true">Glass Bead</button>
+  </div>
+  <div class="ctrl-group">
+    <button id="labelToggle" class="active">Labels: ON</button>
+  </div>
+</footer>
+
+<script>
+(function() {
+  const RIG_ID = 'texas-rig';
+  const params = new URLSearchParams(window.location.search);
+  if (params.get('embed') === '1') {
+    document.body.classList.add('embed-mode');
+  }
+
+  const state = {
+    mode: params.get('mode') || 'hop',
+    pegged: params.get('pegged') === 'true',
+    bait: params.get('bait') || 'worm',
+    bead: params.get('bead') === 'true',
+    labels: params.get('labels') !== 'false'
+  };
+
+  const OPTIONS_SCHEMA = {
+    mode: ['hop', 'fall', 'strike'],
+    pegged: [false, true],
+    bait: ['worm', 'craw', 'stick'],
+    bead: [false, true],
+    labels: [true, false]
+  };
+
+  const canvas = document.getElementById('rigCanvas');
+  const ctx = canvas.getContext('2d');
+  const stage = document.getElementById('stage');
+  let W = 800, H = 450, dpr = 1;
+
+  function resize() {
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const rect = stage.getBoundingClientRect();
+    W = Math.max(320, rect.width);
+    H = Math.max(240, rect.height);
+    canvas.width = W * dpr;
+    canvas.height = H * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  const particles = Array.from({ length: 42 }, (_, i) => ({
+    x: (i * 97) % 1000 / 1000,
+    y: (i * 53) % 1000 / 1000,
+    r: 1 + (i % 3) * 0.7,
+    s: 0.15 + (i % 5) * 0.06
+  }));
+
+  function postEvent(type, extra = {}) {
+    const msg = { source: 'fishing-rig-animation', rig: RIG_ID, type, payload: { ...state }, ...extra };
+    if (window.parent && window.parent !== window) {
+      window.parent.postMessage(msg, '*');
+    }
+    if (window.ReactNativeWebView && window.ReactNativeWebView.postMessage) {
+      window.ReactNativeWebView.postMessage(JSON.stringify(msg));
+    }
+  }
+
+  function syncUI() {
+    document.querySelectorAll('button[data-key]').forEach(btn => {
+      const k = btn.dataset.key;
+      let v = btn.dataset.val;
+      if (v === 'true') v = true;
+      if (v === 'false') v = false;
+      btn.classList.toggle('active', state[k] === v);
+    });
+    const lblBtn = document.getElementById('labelToggle');
+    lblBtn.textContent = 'Labels: ' + (state.labels ? 'ON' : 'OFF');
+    lblBtn.classList.toggle('active', state.labels);
+
+    const badge = document.getElementById('statusBadge');
+    const sub = document.getElementById('subtitle');
+    if (state.mode === 'hop') {
+      badge.textContent = 'Bottom Drag & Hop';
+      sub.textContent = state.pegged
+        ? 'Pegged weight keeps bullet tight to nose while hopping through cover'
+        : 'Unpegged bullet weight ticks bottom rubble ahead of the weedless bait';
+    } else if (state.mode === 'fall') {
+      badge.textContent = 'Lift & Free Fall';
+      sub.textContent = state.pegged
+        ? 'Pegged weight & bait punch straight down together through grass canopies'
+        : 'Unpegged bullet drops first while soft plastic glides down freely behind';
+    } else {
+      badge.textContent = 'Fish Strike & Hookset';
+      sub.textContent = 'Bass compresses soft plastic, exposing the EWG hook point for solid hookset';
+    }
+  }
+
+  function applyPatch(patch, emit = true) {
+    let changed = false;
+    if (patch && typeof patch === 'object') {
+      if (OPTIONS_SCHEMA.mode.includes(patch.mode) && state.mode !== patch.mode) { state.mode = patch.mode; changed = true; }
+      if (typeof patch.pegged === 'boolean' && state.pegged !== patch.pegged) { state.pegged = patch.pegged; changed = true; }
+      if (OPTIONS_SCHEMA.bait.includes(patch.bait) && state.bait !== patch.bait) { state.bait = patch.bait; changed = true; }
+      if (typeof patch.bead === 'boolean' && state.bead !== patch.bead) { state.bead = patch.bead; changed = true; }
+      if (typeof patch.labels === 'boolean' && state.labels !== patch.labels) { state.labels = patch.labels; changed = true; }
+    }
+    syncUI();
+    if (changed && emit) postEvent('STATE_CHANGED');
+  }
+
+  document.querySelectorAll('button[data-key]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const k = btn.dataset.key;
+      let v = btn.dataset.val;
+      if (v === 'true') v = true;
+      if (v === 'false') v = false;
+      applyPatch({ [k]: v }, true);
+    });
+  });
+
+  document.getElementById('labelToggle').addEventListener('click', () => {
+    applyPatch({ labels: !state.labels }, true);
+  });
+
+  window.addEventListener('message', (ev) => {
+    let data = ev.data;
+    if (typeof data === 'string') {
+      try { data = JSON.parse(data); } catch (_) { return; }
+    }
+    if (!data || typeof data !== 'object') return;
+    if (data.type === 'SET_STATE') {
+      applyPatch(data.payload || data, true);
+    } else if (data.type === 'GET_STATE') {
+      postEvent('STATE_RESPONSE', { options: OPTIONS_SCHEMA });
+    }
+  });
+
+  function drawLabel(x, y, tx, ty, title, sub) {
+    if (!state.labels) return;
+    ctx.save();
+    ctx.strokeStyle = 'rgba(148, 184, 218, 0.55)';
+    ctx.lineWidth = 1.1;
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.lineTo(tx, ty);
+    ctx.stroke();
+
+    ctx.fillStyle = '#38bdf8';
+    ctx.beginPath();
+    ctx.arc(x, y, 3, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.font = '700 11px -apple-system, BlinkMacSystemFont, sans-serif';
+    const w1 = ctx.measureText(title).width;
+    ctx.font = '400 10px -apple-system, BlinkMacSystemFont, sans-serif';
+    const w2 = sub ? ctx.measureText(sub).width : 0;
+    const bw = Math.max(w1, w2) + 14;
+    const bh = sub ? 30 : 20;
+    const bx = tx < x ? tx - bw : tx;
+    const by = ty - bh / 2;
+
+    ctx.fillStyle = 'rgba(10, 22, 38, 0.88)';
+    ctx.strokeStyle = 'rgba(56, 189, 248, 0.45)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.roundRect(bx, by, bw, bh, 5);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = '#f1f5f9';
+    ctx.font = '700 11px -apple-system, BlinkMacSystemFont, sans-serif';
+    ctx.fillText(title, bx + 7, by + 13);
+    if (sub) {
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '400 10px -apple-system, BlinkMacSystemFont, sans-serif';
+      ctx.fillText(sub, bx + 7, by + 25);
+    }
+    ctx.restore();
+  }
+
+  function drawEWGAndBait(hx, hy, angle, phase, strikeProgress) {
+    ctx.save();
+    ctx.translate(hx, hy);
+    ctx.rotate(angle);
+
+    const isCraw = state.bait === 'craw';
+    const isStick = state.bait === 'stick';
+    const bodyLen = isCraw ? 74 : (isStick ? 92 : 112);
+
+    // Soft plastic body
+    const bodyGrad = ctx.createLinearGradient(0, -14, 0, 14);
+    if (isCraw) {
+      bodyGrad.addColorStop(0, '#1e3a2f');
+      bodyGrad.addColorStop(0.5, '#2f5d46');
+      bodyGrad.addColorStop(1, '#7c3aed');
+    } else if (isStick) {
+      bodyGrad.addColorStop(0, '#1b3b2b');
+      bodyGrad.addColorStop(0.55, '#365e45');
+      bodyGrad.addColorStop(1, '#84cc16');
+    } else {
+      bodyGrad.addColorStop(0, '#2e1065');
+      bodyGrad.addColorStop(0.5, '#581c87');
+      bodyGrad.addColorStop(1, '#c026d3');
+    }
+
+    ctx.fillStyle = bodyGrad;
+    ctx.strokeStyle = 'rgba(255,255,255,0.22)';
+    ctx.lineWidth = 1;
+
+    if (isCraw) {
+      // Compact ribbed craw torso
+      ctx.beginPath();
+      ctx.moveTo(8, -7);
+      ctx.quadraticCurveTo(36, -11, 56, -7);
+      ctx.lineTo(56, 7);
+      ctx.quadraticCurveTo(36, 11, 8, 7);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Flapping twin claws
+      const flap = Math.sin(phase * 3.2) * 7;
+      [-1, 1].forEach(dir => {
+        ctx.save();
+        ctx.translate(54, dir * 5);
+        ctx.rotate(dir * (0.18 + flap * 0.025));
+        ctx.fillStyle = bodyGrad;
+        ctx.beginPath();
+        ctx.moveTo(0, -3);
+        ctx.quadraticCurveTo(18, dir * 10, 32, dir * 4);
+        ctx.quadraticCurveTo(22, -dir * 4, 0, 3);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+      });
+    } else if (isStick) {
+      // Segmented Senko-style stick worm
+      ctx.beginPath();
+      ctx.moveTo(8, -6);
+      ctx.quadraticCurveTo(48, -7 + Math.sin(phase * 2.2) * 3, bodyLen, -4 + Math.sin(phase * 2.2 - 1.2) * 6);
+      ctx.lineTo(bodyLen, 4 + Math.sin(phase * 2.2 - 1.2) * 6);
+      ctx.quadraticCurveTo(48, 7 + Math.sin(phase * 2.2) * 3, 8, 6);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.strokeStyle = 'rgba(15,23,42,0.35)';
+      for (let rx = 16; rx < bodyLen - 8; rx += 7) {
+        const ry = Math.sin(phase * 2.2 - rx * 0.02) * 2.5;
+        ctx.beginPath();
+        ctx.moveTo(rx, -5.5 + ry);
+        ctx.lineTo(rx, 5.5 + ry);
+        ctx.stroke();
+      }
+    } else {
+      // Ribbon-tail worm
+      ctx.beginPath();
+      ctx.moveTo(8, -6.5);
+      ctx.quadraticCurveTo(38, -7.5, 64, -5);
+      ctx.quadraticCurveTo(88, -11 + Math.sin(phase * 3) * 8, bodyLen, -2 + Math.sin(phase * 3 - 1.4) * 11);
+      ctx.quadraticCurveTo(92, 6 + Math.sin(phase * 3 - 1.4) * 11, 64, 5);
+      ctx.quadraticCurveTo(38, 7.5, 8, 6.5);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    }
+
+    // EWG Hook (Eye -> Z-bend -> Belly curve -> Point tucked in back or exposed on strike)
+    ctx.strokeStyle = '#cbd5e1';
+    ctx.lineWidth = 2.3;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+
+    // Hook eye
+    ctx.beginPath();
+    ctx.arc(3, 0, 3.2, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // Z-bend through nose + wide gap belly + point
+    const pointPop = strikeProgress > 0.45 ? -7 : -1.2;
+    ctx.beginPath();
+    ctx.moveTo(6, 0);
+    ctx.lineTo(13, 0);
+    ctx.lineTo(13, 12);
+    ctx.quadraticCurveTo(32, 16, 46, 8);
+    ctx.lineTo(44, -6 + pointPop);
+    ctx.stroke();
+
+    // Barb
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(44, -6 + pointPop);
+    ctx.lineTo(41, -2 + pointPop);
+    ctx.stroke();
+
+    ctx.restore();
+  }
+
+  function drawBulletWeight(wx, wy, angle, pegged) {
+    ctx.save();
+    ctx.translate(wx, wy);
+    ctx.rotate(angle);
+
+    // Rubber peg bobber stop ahead of nose if pegged
+    if (pegged) {
+      ctx.fillStyle = '#0f172a';
+      ctx.strokeStyle = '#64748b';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.roundRect(-24, -3.5, 8, 7, 3);
+      ctx.fill();
+      ctx.stroke();
+    }
+
+    // Bullet sinker body
+    const wGrad = ctx.createLinearGradient(0, -10, 0, 10);
+    wGrad.addColorStop(0, '#94a3b8');
+    wGrad.addColorStop(0.4, '#475569');
+    wGrad.addColorStop(1, '#1e293b');
+    ctx.fillStyle = wGrad;
+    ctx.strokeStyle = '#cbd5e1';
+    ctx.lineWidth = 1;
+
+    ctx.beginPath();
+    ctx.moveTo(-14, 0);
+    ctx.quadraticCurveTo(-4, -9.5, 10, -9.5);
+    ctx.quadraticCurveTo(6, 0, 10, 9.5);
+    ctx.quadraticCurveTo(-4, 9.5, -14, 0);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.restore();
+  }
+
+  function drawGlassBead(bx, by, clackAlpha) {
+    ctx.save();
+    if (clackAlpha > 0.05) {
+      ctx.strokeStyle = `rgba(251, 191, 36, ${clackAlpha * 0.7})`;
+      ctx.lineWidth = 1.4;
+      for (let r = 1; r <= 2; r++) {
+        ctx.beginPath();
+        ctx.arc(bx, by, 7 + r * 7 * (1.1 - clackAlpha), -Math.PI * 0.7, Math.PI * 0.7);
+        ctx.stroke();
+      }
+    }
+    const bGrad = ctx.createRadialGradient(bx - 1.5, by - 2, 1, bx, by, 5.5);
+    bGrad.addColorStop(0, '#fecaca');
+    bGrad.addColorStop(0.45, '#ef4444');
+    bGrad.addColorStop(1, '#7f1d1d');
+    ctx.fillStyle = bGrad;
+    ctx.beginPath();
+    ctx.arc(bx, by, 5.2, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,0.45)';
+    ctx.lineWidth = 0.8;
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawBass(fx, fy, biteScale) {
+    ctx.save();
+    ctx.translate(fx, fy);
+    ctx.scale(biteScale, biteScale);
+
+    const fGrad = ctx.createLinearGradient(0, -34, 0, 30);
+    fGrad.addColorStop(0, 'rgba(34, 68, 52, 0.92)');
+    fGrad.addColorStop(0.55, 'rgba(63, 108, 78, 0.88)');
+    fGrad.addColorStop(1, 'rgba(186, 210, 192, 0.85)');
+
+    ctx.fillStyle = fGrad;
+    ctx.strokeStyle = 'rgba(148, 184, 218, 0.45)';
+    ctx.lineWidth = 1.3;
+
+    // Bass silhouette facing left
+    ctx.beginPath();
+    ctx.moveTo(0, -4);
+    ctx.quadraticCurveTo(28, -32, 82, -26);
+    ctx.quadraticCurveTo(118, -20, 145, -8);
+    ctx.lineTo(175, -24);
+    ctx.lineTo(168, 0);
+    ctx.lineTo(175, 24);
+    ctx.lineTo(145, 8);
+    ctx.quadraticCurveTo(110, 26, 62, 24);
+    ctx.quadraticCurveTo(24, 22, 4, 8);
+    ctx.lineTo(18, 2);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Lateral stripe
+    ctx.strokeStyle = 'rgba(15, 23, 42, 0.5)';
+    ctx.lineWidth = 4;
+    ctx.setLineDash([7, 4]);
+    ctx.beginPath();
+    ctx.moveTo(28, -2);
+    ctx.quadraticCurveTo(85, -5, 138, 0);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Eye
+    ctx.fillStyle = '#fbbf24';
+    ctx.beginPath();
+    ctx.arc(22, -9, 4.2, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#090d16';
+    ctx.beginPath();
+    ctx.arc(21, -9, 2.1, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.restore();
+  }
+
+  let t = 0;
+  function render() {
+    t += 0.025;
+
+    // Deep water background gradient
+    const bg = ctx.createLinearGradient(0, 0, 0, H);
+    bg.addColorStop(0, '#071322');
+    bg.addColorStop(0.75, '#0b1e33');
+    bg.addColorStop(1, '#10263d');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, W, H);
+
+    // Subtle light rays
+    ctx.save();
+    for (let i = 0; i < 4; i++) {
+      const rx = W * (0.18 + i * 0.22);
+      const rg = ctx.createLinearGradient(rx, 0, rx + 70, H * 0.8);
+      rg.addColorStop(0, 'rgba(56, 189, 248, 0.05)');
+      rg.addColorStop(1, 'rgba(56, 189, 248, 0)');
+      ctx.fillStyle = rg;
+      ctx.beginPath();
+      ctx.moveTo(rx - 25, 0);
+      ctx.lineTo(rx + 35, 0);
+      ctx.lineTo(rx + 120, H * 0.85);
+      ctx.lineTo(rx + 20, H * 0.85);
+      ctx.closePath();
+      ctx.fill();
+    }
+    ctx.restore();
+
+    // Floating particles
+    ctx.fillStyle = 'rgba(148, 197, 233, 0.22)';
+    particles.forEach(p => {
+      const px = ((p.x * W - t * 18 * p.s) % W + W) % W;
+      const py = p.y * (H - 55) + Math.sin(t + p.x * 10) * 3;
+      ctx.beginPath();
+      ctx.arc(px, py, p.r, 0, Math.PI * 2);
+      ctx.fill();
+    });
+
+    // Lakebed & submerged grass stalks
+    const bedY = H - 46;
+    const sandGrad = ctx.createLinearGradient(0, bedY - 8, 0, H);
+    sandGrad.addColorStop(0, '#1e293b');
+    sandGrad.addColorStop(0.35, '#273549');
+    sandGrad.addColorStop(1, '#0f172a');
+    ctx.fillStyle = sandGrad;
+    ctx.beginPath();
+    ctx.moveTo(0, bedY);
+    for (let x = 0; x <= W; x += 40) {
+      ctx.lineTo(x, bedY + Math.sin(x * 0.015) * 4);
+    }
+    ctx.lineTo(W, H);
+    ctx.lineTo(0, H);
+    ctx.closePath();
+    ctx.fill();
+
+    // Submerged grass blades
+    ctx.strokeStyle = 'rgba(34, 139, 94, 0.35)';
+    ctx.lineWidth = 2.2;
+    for (let gx = 45; gx < W - 30; gx += 34) {
+      const sway = Math.sin(t * 1.4 + gx * 0.05) * 8;
+      ctx.beginPath();
+      ctx.moveTo(gx, bedY + 3);
+      ctx.quadraticCurveTo(gx + sway * 0.5, bedY - 26, gx + sway, bedY - 48 - (gx % 3) * 10);
+      ctx.stroke();
+    }
+
+    // Rig kinematics based on mode
+    const rodX = W * 0.08;
+    const rodY = H * 0.12;
+    let hookX = W * 0.44;
+    let hookY = bedY - 14;
+    let weightX = hookX - (state.bead ? 22 : 16);
+    let weightY = hookY - 4;
+    let baitAngle = -0.05;
+    let clackAlpha = 0;
+    let strikeProgress = 0;
+
+    if (state.mode === 'hop') {
+      const cycle = (t * 0.85) % (Math.PI * 2);
+      const lift = Math.max(0, Math.sin(cycle));
+      const liftEase = Math.pow(lift, 1.5);
+      hookY = (bedY - 13) - liftEase * 44;
+      hookX = W * 0.44 - Math.cos(cycle) * 14;
+      baitAngle = -0.22 * liftEase + Math.sin(t * 2.5) * 0.04;
+
+      if (state.pegged) {
+        const sep = state.bead ? 22 : 15;
+        weightX = hookX - Math.cos(0.45) * sep;
+        weightY = hookY - Math.sin(0.45) * sep;
+      } else {
+        // Weight slides up line slightly on lift and drops back to clack bead
+        const lag = liftEase * 26;
+        const sep = (state.bead ? 22 : 15) + lag;
+        weightX = hookX - Math.cos(0.48) * sep;
+        weightY = Math.min(bedY - 9, hookY - Math.sin(0.48) * sep);
+        if (lift < 0.18 && lift > 0.01 && state.bead) {
+          clackAlpha = 1 - lift / 0.18;
+        }
+      }
+    } else if (state.mode === 'fall') {
+      const cycle = (t * 0.65) % 1;
+      if (cycle < 0.25) {
+        // Lifting up
+        const p = cycle / 0.25;
+        hookY = (bedY - 14) - p * 125;
+        weightY = hookY - 14;
+        weightX = hookX - 18;
+        baitAngle = -0.35;
+      } else {
+        // Falling down
+        const p = (cycle - 0.25) / 0.75;
+        if (state.pegged) {
+          hookY = (bedY - 139) + p * 125;
+          weightX = hookX - (state.bead ? 21 : 15);
+          weightY = hookY - 11;
+          baitAngle = 0.12;
+        } else {
+          // Weight drops rapidly to bottom first; bait glides slowly behind
+          const wp = Math.min(1, p * 1.9);
+          weightY = (bedY - 153) + wp * 144;
+          weightX = hookX - 24;
+          hookY = (bedY - 139) + Math.pow(p, 0.85) * 125;
+          baitAngle = 0.06 + Math.sin(t * 3) * 0.05;
+          if (p > 0.88 && state.bead) clackAlpha = (1 - p) / 0.12;
+        }
+      }
+    } else {
+      // Fish Strike mode
+      const cycle = (t * 0.55) % 1;
+      strikeProgress = Math.min(1, cycle * 1.6);
+      const pull = Math.max(0, cycle - 0.35) * 65;
+      hookX = W * 0.44 + pull;
+      hookY = bedY - 38 - Math.sin(cycle * Math.PI) * 16;
+      baitAngle = -0.08;
+      const sep = state.bead ? 22 : 15;
+      weightX = hookX - Math.cos(0.32) * sep;
+      weightY = hookY - Math.sin(0.32) * sep;
+    }
+
+    // Main line from upper left through weight to hook eye
+    ctx.save();
+    ctx.strokeStyle = 'rgba(148, 197, 233, 0.75)';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(rodX, rodY);
+    if (state.mode === 'hop' && Math.sin((t * 0.85) % (Math.PI * 2)) <= 0) {
+      // Slight semi-slack bow at rest
+      ctx.quadraticCurveTo((rodX + weightX) * 0.48, (rodY + weightY) * 0.58, weightX, weightY);
+    } else {
+      ctx.lineTo(weightX, weightY);
+    }
+    ctx.lineTo(hookX, hookY);
+    ctx.stroke();
+    ctx.restore();
+
+    // Draw components
+    const lineAngle = Math.atan2(hookY - weightY, hookX - weightX);
+    drawBulletWeight(weightX, weightY, lineAngle, state.pegged);
+
+    if (state.bead) {
+      const beadX = hookX - Math.cos(lineAngle) * 11;
+      const beadY = hookY - Math.sin(lineAngle) * 11;
+      drawGlassBead(beadX, beadY, clackAlpha);
+    }
+
+    drawEWGAndBait(hookX, hookY, baitAngle, t, strikeProgress);
+
+    // Striking bass
+    if (state.mode === 'strike') {
+      const fishOffset = Math.max(0, (1 - strikeProgress * 1.4)) * 130;
+      drawBass(hookX + 18 + fishOffset, hookY + 2, 1);
+    }
+
+    // Technical callout labels
+    drawLabel(
+      (rodX + weightX) * 0.48, (rodY + weightY) * 0.5,
+      (rodX + weightX) * 0.48 + 30, (rodY + weightY) * 0.5 - 26,
+      'Fluorocarbon / Braid Line', '12–20 lb abrasion-resistant'
+    );
+
+    drawLabel(
+      weightX, weightY - 8,
+      weightX - 24, weightY - 64,
+      state.pegged ? 'Pegged Bullet Weight' : 'Free-Sliding Bullet Weight',
+      state.pegged ? 'Rubber stop locks weight to nose' : 'Separates from lure on the fall'
+    );
+
+    if (state.bead) {
+      const beadX = hookX - Math.cos(lineAngle) * 11;
+      const beadY = hookY - Math.sin(lineAngle) * 11;
+      drawLabel(
+        beadX, beadY + 6,
+        beadX - 20, beadY + 46,
+        'Glass Clacker Bead', 'Clicks & protects hook knot'
+      );
+    }
+
+    const baitLabelName = state.bait === 'craw'
+      ? 'Weedless Craw / Creature'
+      : (state.bait === 'stick' ? 'Weedless Stick Worm' : 'Weedless Ribbon Worm');
+    drawLabel(
+      hookX + 42, hookY - 6,
+      hookX + 75, hookY - 68,
+      'EWG Offset Hook (Weedless)',
+      baitLabelName + ' (point tucked flush)'
+    );
+
+    requestAnimationFrame(render);
+  }
+
+  syncUI();
+  postEvent('READY', { options: OPTIONS_SCHEMA });
+  render();
+})();
+</script>
+</body>
+</html>
