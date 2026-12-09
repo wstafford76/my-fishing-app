@@ -351,6 +351,62 @@
     toggleLabelsBtn.classList.toggle('active', state.showLabels);
   });
 
+
+  // ModusCast parent-app messaging bridge (same protocol as Texas Rig).
+  const RIG_ID = 'drop-shot-rig';
+  const OPTIONS_SCHEMA = {"mode":["hover","shake","strike"],"bait":["nose-worm","ewg-worm","fluke"],"weight":["cylinder","teardrop"],"dropInches":[8,14,22],"current":{"min":0.1,"max":2.5},"showLabels":[true,false]};
+  function postEvent(type, extra = {}) {
+    const payload = {};
+    Object.keys(OPTIONS_SCHEMA).forEach(key => { payload[key] = state[key]; });
+    const msg = { source: 'fishing-rig-animation', rig: RIG_ID, type, payload, ...extra };
+    if (window.parent && window.parent !== window) window.parent.postMessage(msg, '*');
+    if (window.ReactNativeWebView && window.ReactNativeWebView.postMessage) window.ReactNativeWebView.postMessage(JSON.stringify(msg));
+  }
+  function syncBridgeUI() {
+    document.querySelectorAll('#modeBtns button').forEach(btn => btn.classList.toggle('active', String(btn.getAttribute('data-mode')) === String(state.mode)));
+    document.querySelectorAll('#baitBtns button').forEach(btn => btn.classList.toggle('active', String(btn.getAttribute('data-bait')) === String(state.bait)));
+    document.querySelectorAll('#weightBtns button').forEach(btn => btn.classList.toggle('active', String(btn.getAttribute('data-weight')) === String(state.weight)));
+    document.querySelectorAll('#dropBtns button').forEach(btn => btn.classList.toggle('active', String(btn.getAttribute('data-drop')) === String(state.dropInches)));
+    const slider = document.getElementById('currentSlider');
+    const sliderReadout = document.getElementById('currentVal');
+    if (slider) slider.value = state.current;
+    if (sliderReadout) sliderReadout.textContent = (v=>Number(v).toFixed(1)+" kt")(state.current);
+    const labelsButton = document.getElementById('toggleLabels');
+    if (labelsButton) {
+      labelsButton.textContent = (v=>"Labels: "+(v?"ON":"OFF"))(state.showLabels);
+      labelsButton.classList.toggle('active', state.showLabels);
+    }
+    
+  }
+  function applyPatch(patch, emit = true) {
+    let changed = false;
+    if (patch && typeof patch === 'object') {
+      Object.keys(OPTIONS_SCHEMA).forEach(key => {
+        const rule = OPTIONS_SCHEMA[key], value = patch[key];
+        const valid = Array.isArray(rule) ? rule.some(option => option === value) :
+          rule && typeof rule === 'object' && typeof value === 'number' && Number.isFinite(value) && value >= rule.min && value <= rule.max;
+        if (valid && state[key] !== value) { state[key] = value; changed = true; }
+      });
+    }
+    syncBridgeUI();
+    if (changed && emit) postEvent('STATE_CHANGED');
+  }
+  window.addEventListener('message', event => {
+    let data = event.data;
+    if (typeof data === 'string') { try { data = JSON.parse(data); } catch (_) { return; } }
+    if (!data || typeof data !== 'object') return;
+    if (data.type === 'SET_STATE') applyPatch(data.payload || data, true);
+    else if (data.type === 'GET_STATE') postEvent('STATE_RESPONSE', { options: OPTIONS_SCHEMA });
+  });
+  // Report user-operated control changes after their existing handlers update state.
+  document.addEventListener('click', event => {
+    if (event.target.closest('button')) window.setTimeout(() => postEvent('STATE_CHANGED'), 0);
+  });
+  document.addEventListener('input', event => {
+    if (event.target.matches('input')) window.setTimeout(() => postEvent('STATE_CHANGED'), 0);
+  });
+
+
   // Helper drawing functions
   function drawBackground(bedY) {
     const grad = ctx.createLinearGradient(0, 0, 0, height);
@@ -1006,6 +1062,8 @@
     requestAnimationFrame(render);
   }
 
+  syncBridgeUI();
+  postEvent('READY', { options: OPTIONS_SCHEMA });
   requestAnimationFrame(render);
 })();
 </script>
