@@ -973,6 +973,11 @@ button:focus-visible,a:focus-visible{outline:3px solid #d7b56e;outline-offset:3p
             <p>A finesse soft-plastic presentation with a hook placed near the center of a stickbait for a slow, shimmying fall.</p>
             <button class="open" type="button" data-rig-guide="wacky-rig">Open guide</button>
           </article>
+          <article class="card" data-category="rigs" data-search="ned rig finesse bass mushroom jighead TRD stickbait ElaZtech buoyant soft plastic finesse craw slim minnow exposed hook weedless EWG gravel cobble rock bottom quiver hop pause">
+            <h2>Ned Rig</h2>
+            <p>A finesse bottom presentation using a mushroom jighead and slim soft plastic that can stand upright during pauses.</p>
+            <button class="open" type="button" data-rig-guide="ned-rig">Open guide</button>
+          </article>
           <article class="card" data-category="rigs" data-search="texas rig weedless soft plastic worm craw creature bait stick worm bullet weight pegged unpegged bead offset worm hook EWG bass freshwater grass vegetation timber brush cover">
             <h2>Texas Rig</h2>
             <p>A weedless soft-plastic presentation for fishing worms, craws, and creature baits through vegetation and other cover.</p>
@@ -1685,6 +1690,17 @@ data-search="castpoint lure selection field guide lures artificial bait lure cho
       avoid:["Choosing jighead weight by habit instead of depth and current.","Rigging the soft plastic crooked so it spins or tracks poorly.","Assuming soft plastics or a specific profile are limited to one species."],
       tip:"Think about depth, forage, cover, and retrieve first. Then select a soft-plastic profile and hook/weight combination to suit the situation."
     }
+    ,"ned-rig": {
+      title:"Ned Rig",category:"FRESHWATER & BASS RIG",
+      intro:"A finesse bottom presentation that pairs a slim soft plastic with a flat-faced mushroom jighead.",
+      purpose:"The mushroom jighead rests on the bottom while a buoyant, slim soft plastic can stand tail-up and quiver during pauses. The uploaded demonstration shows a 2.75-inch TRD-style stickbait, finesse craw, and slim minnow with exposed or weedless mushroom-head options.",
+      when:["Bass are feeding on small forage or responding to subtle presentations.","Fish are holding close to gravel, cobble, rock, or other bottom structure.","A slow presentation with pauses and minimal movement is useful.","You want a compact finesse option when larger or faster-moving baits are not producing."],
+      components:[["Main line and leader","The demonstration uses a 6–8 lb fluorocarbon leader or braid connected to fluorocarbon. Treat that as an example setup; match line strength and material to your rod, reel, cover, and target fish."],["Mushroom jighead","A flat-faced mushroom head helps the bait settle nose-down on the bottom. The supplied animation offers 1/10 oz exposed and 1/6 oz weedless EWG examples; select weight for depth, current, and conditions."],["Hook","An exposed light-wire finesse hook is shown for open water. A weedless EWG-style option tucks the point closer to the bait for more snag-prone cover."],["Slim soft plastic","The supplied guide offers a 2.75-inch TRD stickbait, 2.5-inch finesse craw, and 3-inch slim minnow. Buoyancy and shape affect how the bait stands and moves."]],
+      presentation:"Let the jighead reach bottom. Use a slow drag or short hop, then pause. Keep the line semi-slack during pauses so a buoyant bait can stand upright and quiver rather than being pulled flat by a tight line.",
+      adjust:["Use a light jighead when conditions allow; increase weight only as needed for depth, current, wind, and bottom contact.","Choose an exposed hook in relatively open areas and a weedless option when brush or timber creates snag risk.","Vary the bait profile and color to suit forage, water clarity, and fish response.","Use a controlled cadence. Long pauses and small movements are central to the finesse presentation."],
+      avoid:["Working the bait with constant, excessive movement when a subtle pause is more effective.","Using a jighead too heavy for the intended finesse presentation or the rod's rating.","Assuming the example line and jighead weights are mandatory for every situation.","Forcing an exposed hook through heavy cover where a weedless option is more appropriate."],
+      tip:"The Ned Rig is a compact finesse presentation. Let the mushroom head contact bottom and give the buoyant soft plastic time to stand and quiver."
+    }
   };
   const rigGuideView=document.getElementById('rigGuideView');
   const rigGuideContent=document.getElementById('rigGuideContent');
@@ -1893,8 +1909,33 @@ data-search="castpoint lure selection field guide lures artificial bait lure cho
       ],
       inspect:"Depth, current, lure buoyancy, hook design, and cover determine the best hook/weight combination. A jighead is common, but it is not the only way to rig a soft plastic."
     }
+    ,"ned-rig":{
+      tags:["Finesse presentation","Mushroom jighead","Bottom contact","Freshwater + bass"],
+      details:[
+        "The uploaded animation demonstrates 6–8 lb fluorocarbon leader or braid-to-fluorocarbon. Treat this as an example, not a universal line specification.",
+        "The flat-faced mushroom head helps the bait settle nose-down and supports the tail-up posture. The animation offers 1/10 oz exposed and 1/6 oz weedless EWG examples.",
+        "The exposed light-wire hook is suited to less snaggy areas. The weedless EWG-style option tucks the point closer to the bait for submerged timber and rock.",
+        "The supplied bait choices are a 2.75-inch TRD stickbait, 2.5-inch finesse craw, and 3-inch slim minnow."
+      ],
+      steps:[
+        ["Choose the line and leader","Select line material and strength to suit the rod, reel, cover, and target fish. The supplied animation uses a 6–8 lb fluorocarbon leader as an example.","Main line → fluorocarbon leader (if used)"],
+        ["Select the mushroom jighead","Choose a flat-faced mushroom head and a weight that reaches bottom without overpowering the finesse presentation. The animation demonstrates 1/10 oz and 1/6 oz options.","Line → mushroom jighead"],
+        ["Rig the soft plastic straight","Thread the bait onto the jighead so it sits straight and flush against the head. Choose exposed or weedless hook positioning based on cover.","Mushroom head → straight soft plastic"],
+        ["Fish with a slow cadence and pauses","Let the head reach bottom, then use a slow drag or short hop followed by a pause. Keep the line semi-slack so a buoyant tail can stand and quiver.","Bottom contact → small movement → pause"]
+      ],
+      inspect:"The interactive demonstration lets you change retrieve action, soft-plastic profile, color, mushroom-head style, bottom structure, cadence, and current. Its line and jighead weights are example settings; adapt them to actual conditions and tackle."
+    }
   };
   
+  function initNedRigAnimation(root){
+    if(!root||root.dataset.ready)return;
+    root.dataset.ready='1';
+    const frame=root.querySelector('iframe');
+    if(!frame)return;
+    frame.src='ned-rig.html';
+    root._stopAnimation=()=>{frame.src='about:blank';};
+  }
+
   function initTexasRigAnimation(root){
     if(!root||root.dataset.ready)return;
     root.dataset.ready='1';
@@ -2065,6 +2106,7 @@ function initSoftPlasticAnimation(root){
       (key==='slip-bobber-rig'?'<section class="rig-guide-section"><h3>Interactive slip bobber demonstration</h3><div id="slipBobberAnimation" class="rig-sim rig-sim-dual"><iframe title="Interactive slip bobber rig demonstration" src="slip-bobber-rig.html" loading="eager" scrolling="no" style="display:block;width:100%;max-width:100%;height:900px;min-height:900px;border:0;border-radius:12px;background:#060f18"></iframe></div></section>':'') +
       (key==='free-line-live-bait'?'<section class="rig-guide-section"><h3>Interactive free-line live bait demonstration</h3><div id="freeLineLiveBaitAnimation" class="rig-sim rig-sim-dual"><iframe title="Interactive free-line live bait rig animation" src="free-line-live-bait-rig.html" loading="eager" scrolling="no" style="display:block;width:100%;max-width:100%;height:820px;min-height:820px;border:0;border-radius:12px;background:#060f18"></iframe></div></section>':'') +
       (key==='popping-cork'?'<section class="rig-guide-section rig-popping-cork-section"><h3>Interactive popping cork demonstration</h3><div id="poppingCorkAnimation" class="rig-sim rig-sim-dual"><iframe title="Interactive popping cork rig animation" loading="lazy" scrolling="no" style="display:block;width:100%;max-width:100%;min-width:0;height:760px;max-height:85vh;border:0;border-radius:12px;background:#09111e;overflow:hidden"></iframe></div></section>':(key==='soft-plastic'?'<section class="rig-guide-section"><h3>See how the lure moves</h3><div class="rig-sim rig-sim-dual" id="softPlasticAnimation"><div class="rig-animation-heading">Soft-plastic rigging and retrieve demonstration</div><canvas width="820" height="430" aria-label="Animated soft plastic lure showing jighead, weighted hook, unweighted hook and retrieve movements"></canvas><div class="rig-animation-controls"><div class="rig-animation-buttons"><button type="button" data-mode="steady" class="active">Steady Retrieve</button><button type="button" data-mode="hop">Bottom Hop</button><button type="button" data-mode="pause">Pause &amp; Fall</button></div><div class="rig-animation-buttons"><button type="button" data-color="pearlChartreuse" class="active">Pearl / Chartreuse</button><button type="button" data-color="rootBeerChartreuse">Root Beer / Chartreuse</button><button type="button" data-color="naturalShad">Natural Shad</button><button type="button" data-color="electricChicken">Electric Chicken</button></div><div class="rig-animation-toggles"><label>Retrieve speed: <input type="range" data-speed min="0.4" max="2" step="0.1" value="1"></label><button type="button" data-labels class="active">Labels: ON</button></div><p class="rig-sim-status" data-status aria-live="polite">Steady Retrieve</p></div></section>':      (key==='carolina-rig'?'<section class="rig-guide-section"><h3>Interactive Carolina Rig animation</h3><div class="rig-sim rig-sim-dual" id="carolinaRigAnimation"><div class="rig-animation-heading">Carolina Rig — animated presentation and fish response</div><iframe title="Interactive Carolina Rig animation showing the free-sliding egg sinker, optional beads, barrel swivel, leader, bait, and fish response" src="about:blank" loading="eager" style="display:block;width:100%;height:min(760px,82vh);min-height:560px;border:0;border-radius:10px;background:#07111a"></iframe></div></section>':key==='surf-fish-finder'?'<section class="rig-guide-section"><h3>See how the full rig works</h3><div class="rig-sim rig-sim-dual" id="surfFishFinderAnimation"><div class="rig-animation-heading">Sliding sinker clip, surf claw anchor, bait choices, and fish response</div><iframe title="Interactive surf claw fish-finder rig animation" loading="eager" scrolling="no" style="display:block;width:100%;max-width:100%;height:min(760px,84vh);min-height:580px;border:0;border-radius:12px;background:#08121c"></iframe></div></section':''))) +
+      (key==='ned-rig'?'<section class="rig-guide-section"><h3>Interactive Ned Rig demonstration</h3><div id="nedRigAnimation" class="rig-sim rig-sim-dual"><iframe title="Interactive Ned Rig demonstration" src="ned-rig.html" loading="eager" scrolling="no" style="display:block;width:100%;max-width:100%;height:900px;min-height:900px;border:0;border-radius:12px;background:#060f18"></iframe></div></section>':'') +
       (key==='texas-rig'?'<section class="rig-guide-section"><h3>Interactive Texas Rig demonstration</h3><div class="rig-sim rig-sim-dual" id="texasRigAnimation"><div class="rig-animation-heading">Bullet weight, optional bead and peg, weedless hook, and soft-plastic choices</div><iframe title="Interactive Texas Rig animation" loading="eager" scrolling="no" style="display:block;width:100%;max-width:100%;height:760px;min-height:560px;border:0;border-radius:12px;background:#08121e"></iframe></div></section>':'') +
       (key==='drop-shot-rig'?'<section class="rig-guide-section"><h3>Interactive drop-shot rig demonstration</h3><div class="rig-sim rig-sim-dual" id="dropShotRigAnimation"><div class="rig-animation-heading">Palomar direct-tie hook, suspended bait, drop length, weight shape, and fish response</div><iframe title="Interactive drop-shot rig animation" loading="eager" scrolling="no" style="display:block;width:100%;max-width:100%;height:min(820px,86vh);min-height:650px;border:0;border-radius:12px;background:#07111a"></iframe></div></section>':'') +
       (key==='cast-retrieve-lure'?'<section class="rig-guide-section"><h3>Interactive cast &amp; retrieve demonstration</h3><div class="rig-sim rig-sim-dual" id="castRetrieveLureAnimation"><div class="rig-animation-heading">Lure action, color, hook setup, and retrieve speed</div><iframe title="Interactive cast and retrieve lure animation" loading="eager" scrolling="no" style="display:block;width:100%;max-width:100%;height:min(820px,86vh);min-height:650px;border:0;border-radius:12px;background:#09121c"></iframe></div></section>':'') +
@@ -2075,6 +2117,7 @@ function initSoftPlasticAnimation(root){
     if(key==='double-drop-pompano')initPompanoAnimation(rigGuideContent.querySelector('#pompanoRigAnimation'));
     if(key==='single-drop-knocker')initKnockerRigAnimation(rigGuideContent.querySelector('#knockerRigAnimation'));
     if(key==='popping-cork')initPoppingCorkAnimation(rigGuideContent.querySelector('#poppingCorkAnimation'));if(key==='soft-plastic')initSoftPlasticAnimation(rigGuideContent.querySelector('#softPlasticAnimation'));
+    if(key==='ned-rig')initNedRigAnimation(rigGuideContent.querySelector('#nedRigAnimation'));
     if(key==='texas-rig')initTexasRigAnimation(rigGuideContent.querySelector('#texasRigAnimation'));
     if(key==='drop-shot-rig')initDropShotRigAnimation(rigGuideContent.querySelector('#dropShotRigAnimation'));
     if(key==='cast-retrieve-lure')initCastRetrieveLureAnimation(rigGuideContent.querySelector('#castRetrieveLureAnimation'));
