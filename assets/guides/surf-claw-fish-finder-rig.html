@@ -130,9 +130,20 @@
     color: #ffffff;
     box-shadow: 0 0 10px rgba(56, 189, 248, 0.2);
   }
-  body.embed-mode header,
-  body.embed-mode footer {
+  body.embed-mode header {
     display: none !important;
+  }
+  body.embed-mode footer {
+    display: flex !important;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 10px 12px;
+    max-height: 38vh;
+    overflow-y: auto;
+  }
+  body.embed-mode footer button {
+    min-height: 36px;
+    touch-action: manipulation;
   }
 </style>
 </head>
