@@ -998,3 +998,194 @@
 
     // Full-size realistic largemouth bass (~230px long relative to 60px slim bait)
     const tailWag = Math.sin(bass.tailPhase) * 11;
+
+    // Dorsal & Anal fins
+    ctx.fillStyle = 'rgba(42, 62, 38, 0.85)';
+    ctx.strokeStyle = '#1e2e1b';
+    ctx.lineWidth = 1.2;
+
+    // Spiny + Soft Dorsal Fin
+    ctx.beginPath();
+    ctx.moveTo(-25, -31);
+    ctx.quadraticCurveTo(-5, -52, 18, -33);
+    ctx.quadraticCurveTo(36, -54, 58, -24);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Anal Fin
+    ctx.beginPath();
+    ctx.moveTo(28, 26);
+    ctx.quadraticCurveTo(44, 46, 62, 20);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Caudal (Tail) Fin
+    ctx.beginPath();
+    ctx.moveTo(88, -11);
+    ctx.quadraticCurveTo(112, -26 + tailWag * 0.7, 128, -24 + tailWag);
+    ctx.quadraticCurveTo(120, tailWag * 0.8, 128, 24 + tailWag);
+    ctx.quadraticCurveTo(112, 26 + tailWag * 0.7, 88, 11);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Main Torso Gradient (olive-bronze back, silver-cream belly)
+    const torsoGrad = ctx.createLinearGradient(0, -36, 0, 34);
+    torsoGrad.addColorStop(0, '#2a3d22');
+    torsoGrad.addColorStop(0.38, '#536e42');
+    torsoGrad.addColorStop(0.68, '#9cb089');
+    torsoGrad.addColorStop(1, '#dce5d3');
+
+    ctx.fillStyle = torsoGrad;
+    ctx.beginPath();
+    ctx.moveTo(-98, -2); // upper snout
+    ctx.quadraticCurveTo(-64, -34, -10, -35);
+    ctx.quadraticCurveTo(45, -34, 92, -11);
+    ctx.lineTo(92, 11);
+    ctx.quadraticCurveTo(45, 33, -12, 33);
+    ctx.quadraticCurveTo(-60, 31, -86, 12 + bass.mouthOpen * 14);
+    // Open lower jaw
+    ctx.lineTo(-96, 10 + bass.mouthOpen * 18);
+    ctx.lineTo(-74, 4 + bass.mouthOpen * 5);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = '#1b2916';
+    ctx.lineWidth = 1.4;
+    ctx.stroke();
+
+    // Dark lateral blotch stripe (signature largemouth bass marking)
+    ctx.fillStyle = 'rgba(24, 36, 20, 0.62)';
+    for (let sx = -45; sx <= 72; sx += 15) {
+      const h = 7 + Math.sin(sx * 0.08) * 3;
+      ctx.beginPath();
+      ctx.ellipse(sx, -2 + Math.sin(sx * 0.05) * 2, 6.5, h, 0.15, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Gill plate (operculum) with flare
+    ctx.strokeStyle = '#1d2b18';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(-54 - bass.gillFlare * 4, -22);
+    ctx.quadraticCurveTo(-42 - bass.gillFlare * 6, 2, -56 - bass.gillFlare * 4, 23);
+    ctx.stroke();
+
+    // Maxillary jaw line extending past eye
+    ctx.strokeStyle = '#182414';
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.moveTo(-96, 1);
+    ctx.lineTo(-66, 9 + bass.mouthOpen * 6);
+    ctx.stroke();
+
+    // Pectoral & Pelvic Fins
+    ctx.fillStyle = 'rgba(88, 112, 74, 0.78)';
+    ctx.beginPath();
+    ctx.moveTo(-48, 12);
+    ctx.quadraticCurveTo(-30, 32, -22, 18);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Gold-amber predator eye
+    ctx.fillStyle = '#d4af37';
+    ctx.beginPath();
+    ctx.arc(-74, -11, 5.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#0a0f0a';
+    ctx.beginPath();
+    ctx.arc(-74.5, -11, 2.8, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.restore();
+  }
+
+  function drawCallouts() {
+    if (!state.labels) return;
+
+    const ringX = rig.wx;
+    const ringY = rig.wy - 13;
+
+    function tag(x, y, tx, ty, title, sub) {
+      ctx.save();
+      ctx.strokeStyle = 'rgba(110, 195, 255, 0.65)';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.lineTo(tx, ty);
+      ctx.stroke();
+
+      ctx.fillStyle = '#6ec3ff';
+      ctx.beginPath();
+      ctx.arc(x, y, 3, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.font = 'bold 11.5px -apple-system, BlinkMacSystemFont, sans-serif';
+      const w1 = ctx.measureText(title).width;
+      ctx.font = '10.5px -apple-system, BlinkMacSystemFont, sans-serif';
+      const w2 = sub ? ctx.measureText(sub).width : 0;
+      const boxW = Math.max(w1, w2) + 16;
+      const boxH = sub ? 34 : 22;
+      const bx = tx < x ? tx - boxW : tx;
+      const by = ty - boxH * 0.5;
+
+      ctx.fillStyle = 'rgba(9, 22, 34, 0.86)';
+      ctx.strokeStyle = 'rgba(74, 163, 232, 0.55)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.roundRect(bx, by, boxW, boxH, 6);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#eaf6ff';
+      ctx.font = 'bold 11.5px -apple-system, BlinkMacSystemFont, sans-serif';
+      ctx.fillText(title, bx + 8, by + 14);
+      if (sub) {
+        ctx.fillStyle = '#8cb6d4';
+        ctx.font = '10.5px -apple-system, BlinkMacSystemFont, sans-serif';
+        ctx.fillText(sub, bx + 8, by + 27);
+      }
+      ctx.restore();
+    }
+
+    // 1. Free-sliding weight callout
+    const wTitle = state.weight === 'teardrop' ? '3/8 oz Teardrop Tungsten' : '1/2 oz Cylinder Weight';
+    tag(ringX - 4, rig.wy - 2, ringX - 55, rig.wy - 34, wTitle, 'Free-sliding ring eye');
+
+    // 2. Slack fluorocarbon separation callout
+    const midX = (ringX + rig.bx - 24) * 0.5;
+    const midY = Math.max(ringY, rig.by) + (1 - rig.lineTension) * 14;
+    tag(midX, midY, midX - 45, midY + 46, 'Slack Fluorocarbon', 'Zero lead resistance');
+
+    // 3. Soft plastic + 3/0 EWG callout
+    const baitNames = {
+      craw: '3.5" Slim Finesse Craw',
+      minnow: '4.5" Straight Minnow',
+      beaver: '4" Ribbed Beaver'
+    };
+    tag(rig.bx + 8, rig.by - 4, rig.bx + 54, rig.by - 48, baitNames[state.bait], '3/0 EWG (Texposed)');
+  }
+
+  let lastTime = performance.now();
+  function loop(now) {
+    const dt = Math.min(0.05, (now - lastTime) / 1000);
+    lastTime = now;
+
+    update(dt);
+    drawBackground();
+    drawTerrain();
+    drawSilt();
+    drawLargemouthBass();
+    drawRigAndBait();
+    drawCallouts();
+
+    requestAnimationFrame(loop);
+  }
+
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
