@@ -76,8 +76,10 @@
   .stage-wrap {
     position: relative;
     width: 100%;
-    flex: 1;
+    height: clamp(440px, 68vh, 680px);
     min-height: 440px;
+    flex: 0 0 auto;
+    overflow: hidden;
     background: radial-gradient(circle at 50% 10%, #10324a 0%, #071622 65%, #040d14 100%);
   }
   canvas {
@@ -301,12 +303,20 @@
 
   function resize() {
     const rect = stageWrap.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    canvas.width = rect.width * dpr;
-    canvas.height = rect.height * dpr;
+    canvas.width = Math.round(rect.width * dpr);
+    canvas.height = Math.round(rect.height * dpr);
+    canvas.style.width = rect.width + "px";
+    canvas.style.height = rect.height + "px";
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   }
-  window.addEventListener("resize", resize);
+  window.addEventListener("resize", resize, { passive: true });
+  if ("ResizeObserver" in window) {
+    const stageObserver = new ResizeObserver(() => resize());
+    stageObserver.observe(stageWrap);
+  }
+  requestAnimationFrame(resize);
   resize();
 
   // Wire UI buttons
