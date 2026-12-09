@@ -1947,7 +1947,7 @@ function initSoftPlasticAnimation(root){
     knotGuideView.hidden=true;
     if(knotGuideReturnToRig)rigGuideView.hidden=false;
     else guidesCategoryView.hidden=false;
-    document.body.style.overflow='hidden';
+    document.body.style.overflow=knotGuideReturnToRig?'hidden':'';
   }
   document.getElementById('rigKnotShortcut')?.addEventListener('click',()=>openKnotGuide(true));
   document.getElementById('openKnotGuideCard')?.addEventListener('click',()=>openKnotGuide(false));
