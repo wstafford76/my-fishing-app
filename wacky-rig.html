@@ -1,5 +1,4 @@
 <!DOCTYPE html>
-<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -999,3 +998,68 @@
         ctx.fillText('LINE JUMPS ON THE FALL — SWEEP HOOKSET!', wormX - 45, surfY - 14);
         ctx.restore();
       }
+    }
+
+    // Callout Labels
+    if (state.labels) {
+      drawCallout(
+        swivelX - 6,
+        swivelY,
+        W * 0.10,
+        surfY + 62,
+        'Small Barrel Swivel',
+        'Prevents line twist & joins braid to fluoro leader',
+        '#a78bfa'
+      );
+
+      drawCallout(
+        hookEyeX - 4,
+        hookEyeY + 4,
+        W * 0.56,
+        surfY + 24,
+        state.rig === 'oring' ? 'Silicone O-Ring + Finesse Hook' : 'Weedless Wire-Guard Hook',
+        state.rig === 'oring' ? 'Holds hook perpendicular & prevents tearing worm' : 'Deflects brush & dock pilings cleanly',
+        '#a3e635'
+      );
+
+      const wormTitles = {
+        gp: '5" Green Pumpkin Stickbait',
+        wm: '5" Watermelon Red Stickbait',
+        pink: '5" Bubblegum / Pink Stickbait'
+      };
+      const weightSubs = {
+        weightless: 'Heavy salt-impregnated body • Horizontal shimmy fall',
+        neko: '1/16 oz tungsten nail weight • Head-down standup action'
+      };
+      drawCallout(
+        wormX + 36,
+        wormY + 6,
+        W * 0.56,
+        H * 0.72,
+        wormTitles[state.worm],
+        weightSubs[state.weight],
+        '#38bdf8'
+      );
+
+      if (state.weight === 'neko') {
+        drawCallout(
+          wormX - 58,
+          wormY + 12,
+          W * 0.10,
+          H * 0.66,
+          '1/16 oz Tungsten Nail Weight',
+          'Inserted in nose for faster Neko-style drop',
+          '#fbbf24'
+        );
+      }
+    }
+
+    requestAnimationFrame(render);
+  }
+
+  updateUI();
+  requestAnimationFrame(render);
+})();
+</script>
+</body>
+</html>
