@@ -801,7 +801,7 @@ button:focus-visible,a:focus-visible{outline:3px solid #d7b56e;outline-offset:3p
 #knotGuideContent .knot3d-heading{display:flex;flex-direction:column;gap:3px;padding:12px 14px;border-bottom:1px solid #ffffff20}
 #knotGuideContent .knot3d-heading strong{font-size:1rem;color:#f2c14e}
 #knotGuideContent .knot3d-heading span{font-size:.76rem;color:#c5d2dc}
-#knotGuideContent .knot3d-stage{position:relative;height:300px;background:radial-gradient(ellipse at 50% 45%,#25445b 0%,#10283c 62%,#081a29 100%);overflow:hidden}
+#knotGuideContent .knot3d-stage{position:relative;height:430px;background:radial-gradient(ellipse at 50% 45%,#25445b 0%,#10283c 62%,#081a29 100%);overflow:hidden}
 #palomar3dCanvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
 #palomar3dCanvas:active{cursor:grabbing}
 #knotGuideContent .knot3d-hint{position:absolute;left:10px;bottom:9px;padding:5px 8px;border-radius:7px;background:#071522d9;color:#fff;font-size:.76rem;pointer-events:none}
@@ -810,7 +810,7 @@ button:focus-visible,a:focus-visible{outline:3px solid #d7b56e;outline-offset:3p
 #knotGuideContent .knot3d-controls #palomar3dPlay{background:#c9a34f;color:#10243a;border-color:#e4c878;min-width:65px}
 #knotGuideContent .knot3d-caption{padding:10px 13px 2px;color:#f4f7fa;font-size:.88rem;line-height:1.45}
 #knotGuideContent .knot3d-note{padding:0 13px 12px;color:#bdcbd5;font-size:.73rem;line-height:1.4;margin:6px 0 0!important}
-@media(max-width:480px){#knotGuideContent .knot3d-stage{height:260px}#knotGuideContent .knot3d-controls button{padding:8px}}
+@media(max-width:480px){#knotGuideContent .knot3d-stage{height:360px}#knotGuideContent .knot3d-controls button{padding:8px}}
 </style>
 </head>
 
@@ -1498,7 +1498,7 @@ data-search="castpoint lure selection field guide lures artificial bait lure cho
  <div class="knot3d-heading"><strong>3D Palomar demonstration</strong><span>Drag to rotate · scroll or use + / − to zoom</span></div>
  <div class="knot3d-stage"><canvas id="palomar3dCanvas" aria-label="Rotatable 3D Palomar knot model"></canvas><div class="knot3d-hint" id="palomar3dHint"></div></div>
  <div class="knot3d-controls"><button type="button" id="palomar3dPrev">← Previous</button><button type="button" id="palomar3dPlay">Play</button><button type="button" id="palomar3dNext">Next →</button><button type="button" id="palomar3dReset">Reset view</button><button type="button" id="palomar3dZoomOut">−</button><button type="button" id="palomar3dZoomIn">+</button></div>
- <div class="knot3d-caption" id="palomar3dCaption"></div><p class="knot3d-note">This is an illustrative 3D line-path prototype, not a load-tested knot simulator. Use the written tying steps as the authority while checking the crossings from different angles.</p>
+ <div class="knot3d-caption" id="palomar3dCaption"></div><p class="knot3d-note">Rotate the model to inspect the line path. This is a visual teaching aid; use the written steps and inspect your tied knot before fishing.</p>
 </div><ol><li>Double 6–8 inches of line and pass the loop through the eye.</li><li>Tie a loose overhand knot with the doubled line.</li><li>Pass the hook or lure through the large loop.</li><li>Moisten and pull the standing line and tag evenly until seated. Trim the tag.</li></ol><p><strong>Check:</strong> Ensure the doubled line does not catch on the hook point.</p></div></details>
    <details class="knot-entry"><summary>Improved Clinch Knot</summary><div class="knot-entry-body"><p><strong>Best for:</strong> Hooks and swivels with mono or many fluorocarbon lines; not the first choice for slick braid.</p><div class="knot-flow"><span>Pass eye</span><b>→</b><span>Wrap 5–7 times</span><b>→</b><span>Return through loops</span><b>→</b><span>Cinch</span></div><ol><li>Pass line through the eye and leave a tag.</li><li>Wrap tag around standing line 5–7 times; use fewer wraps with thicker line.</li><li>Pass tag through the small opening beside the eye, then back through the larger loop just formed.</li><li>Moisten and pull the standing line to snug the coils neatly. Trim.</li></ol><p><strong>Check:</strong> Coils should sit side by side without crossing.</p></div></details>
    <details class="knot-entry"><summary>Uni Knot</summary><div class="knot-entry-body"><p><strong>Best for:</strong> Hooks, swivels, lures; also used in the Double Uni connection.</p><div class="knot-flow"><span>Pass eye</span><b>→</b><span>Form loop</span><b>→</b><span>Wrap through loop</span><b>→</b><span>Slide &amp; cinch</span></div><ol><li>Pass line through eye and bring tag back alongside standing line to form a loop.</li><li>Wrap tag around both strands and through the loop 5–7 times for common mono or fluorocarbon; add neat wraps for thin braid.</li><li>Moisten and pull tag to form a compact barrel.</li><li>Slide knot to the eye, tighten, and trim.</li></ol><p><strong>Check:</strong> Adjust wraps for line size and test the finished knot.</p></div></details>
@@ -1975,55 +1975,63 @@ function initSoftPlasticAnimation(root){
   document.getElementById('openKnotGuideCard')?.addEventListener('click',()=>openKnotGuide(false));
   document.getElementById('knotGuideClose')?.addEventListener('click',closeKnotGuide);
   document.getElementById('knotGuideDone')?.addEventListener('click',closeKnotGuide);
-  // Canvas-based 3D Palomar prototype: self-contained and usable without a 3D library.
+  // Rebuilt Palomar teaching model: enlarged 3D perspective, explicit stages and depth cues.
   (function(){
     const c=document.getElementById('palomar3dCanvas');if(!c)return;
     const g=c.getContext('2d'),hint=document.getElementById('palomar3dHint'),cap=document.getElementById('palomar3dCaption'),playBtn=document.getElementById('palomar3dPlay');
-    const copy=[
-      'Double 6–8 inches of line and pass the folded loop through the hook eye. The two legs remain parallel.',
-      'Tie a loose overhand knot with the doubled line. Keep the loop open; do not tighten it yet.',
-      'Pass the hook or lure completely through the large doubled loop.',
-      'Moisten, then pull the standing line and tag evenly to seat the knot. Check for crossed line or a loop caught on the hook point.'
+    const stages=[
+      {name:'1 · DOUBLE THE LINE',text:'Fold about 6 inches of line. Pass the folded bight through the hook eye. Keep the hook hanging freely; the two ends remain together on the standing-line side.',line:[ [3,.2,0],[1.5,.2,0],[.25,.2,0],[-.25,.12,0],[-1.5,.05,.05],[-2.55,.05,.1],[-2.9,-.15,.12],[-2.55,-.42,.1],[-1.5,-.42,0],[-.25,-.2,0],[.25,-.2,0],[1.5,-.2,0],[3,-.2,0] ],loop:true},
+      {name:'2 · TIE A LOOSE OVERHAND',text:'With the doubled line, make one loose overhand knot. Keep it open and untwisted. The hook should hang below the loose knot; do not cinch it yet.',line:[[3,.2,0],[1.2,.2,0],[.15,.2,0],[-.55,.55,.22],[-1.15,.88,.32],[-1.8,.55,.22],[-1.65,-.08,-.2],[-1.1,-.48,-.3],[-.62,-.12,.32],[-.2,-.2,.15],[.25,-.2,0],[1.5,-.2,0],[3,-.2,0]],loop:true},
+      {name:'3 · PASS THE HOOK THROUGH THE LOOP',text:'Take the large folded loop and pass the entire hook through it. The loop must clear the hook point and barb completely before you pull it up toward the knot.',line:[[3,.2,0],[1.15,.2,0],[.12,.2,0],[-.55,.55,.22],[-1.15,.88,.32],[-1.8,.55,.22],[-1.65,-.08,-.2],[-1.1,-.48,-.3],[-.62,-.12,.32],[-.2,-.2,.15],[.25,-.2,0],[1.5,-.2,0],[3,-.2,0]],loop:true,pass:true},
+      {name:'4 · SEAT THE KNOT',text:'Wet the line. Hold the hook and pull the standing line and tag end slowly and evenly. The loose overhand knot closes down against the eye. Check that both strands seat neatly without crossing.',line:[[3,.18,0],[1.2,.18,0],[.22,.16,0],[-.2,.42,.18],[-.65,.5,.24],[-.92,.08,-.18],[-.45,-.34,-.18],[.18,-.18,0],[1.5,-.18,0],[3,-.18,0]],loop:false,finished:true}
     ];
-    const models=[
-      [[[-3,-.14,0],[-1.5,-.14,0],[0,-.14,0],[1.5,-.14,0],[2.8,-.14,0]], [[-3,.14,0],[-1.5,.14,0],[0,.14,0],[1.5,.14,0],[2.8,.14,0],[3,.0,.15],[2.8,-.25,.2]]],
-      [[[-3,-.13,0],[-1.2,-.13,0],[-.45,.35,.3],[.2,.62,.35],[.65,.1,.1],[.1,-.48,-.25],[-.55,-.12,-.3],[0,-.13,0],[1.5,-.13,0],[2.8,-.13,0]],[[-3,.13,0],[-1.3,.13,0],[-.55,.13,0],[-.05,.4,-.25],[.45,.25,-.35],[.3,-.32,-.25],[-.35,-.35,.15],[-.55,.13,.3],[.1,.13,0],[1.5,.13,0],[2.8,.13,0],[3,.0,.15],[2.85,-.22,.2]]],
-      [[[-3,-.13,0],[-1.2,-.13,0],[-.45,.35,.3],[.2,.62,.35],[.65,.1,.1],[.1,-.48,-.25],[-.55,-.12,-.3],[0,-.13,0],[1.5,-.13,0],[2.8,-.13,0]],[[-3,.13,0],[-1.3,.13,0],[-.55,.13,0],[-.05,.4,-.25],[.45,.25,-.35],[.3,-.32,-.25],[-.35,-.35,.15],[-.55,.13,.3],[.1,.13,0],[1.5,.13,0],[2.8,.13,0],[3,.0,.15],[2.85,-.22,.2]]],
-      [[[-3,-.12,0],[-1.4,-.12,0],[-.5,.0,.15],[-.22,.28,.3],[.18,.35,.32],[.4,.02,.1],[.12,-.28,-.18],[-.3,-.12,-.28],[.1,-.12,0],[1.5,-.12,0],[2.8,-.12,0]],[[-3,.12,0],[-1.4,.12,0],[-.5,.12,0],[-.12,.28,-.2],[.25,.16,-.3],[.2,-.2,-.25],[-.18,-.22,.12],[-.32,.12,.28],[.12,.12,0],[1.5,.12,0],[2.8,.12,0],[3,.0,.15],[2.8,-.2,.2]]]
-    ];
-    const labels=['Double the line','Form loose overhand','Pass tackle through loop','Seat the knot'];
-    let step=0,yaw=-.55,pitch=.25,zoom=1,drag=null,timer=null,playing=false,parts=[];
-    function proj(p){const [x,y,z]=p,cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch),X=x*cy-z*sy,Z=x*sy+z*cy,Y=y*cp-Z*sp,D=y*sp+Z*cp,f=Math.min(c.width,c.height)*.49*zoom/(4.8+D*.12);return{x:c.width/2+X*f,y:c.height*.51-Y*f,d:D,f};}
-    function curve(points){const out=[];for(let i=0;i<points.length-1;i++){const a=points[Math.max(0,i-1)],b=points[i],d=points[i+1],e=points[Math.min(points.length-1,i+2)];for(let j=0;j<12;j++){const t=j/12,t2=t*t,t3=t2*t;out.push([0,1,2].map(k=>.5*(2*b[k]+(-a[k]+d[k])*t+(2*a[k]-5*b[k]+4*d[k]-e[k])*t2+(-a[k]+3*b[k]-3*d[k]+e[k])*t3)));}}out.push(points[points.length-1]);return out;}
-    function add(points,color,width){const q=curve(points).map(proj);for(let i=0;i<q.length-1;i++)parts.push({a:q[i],b:q[i+1],d:(q[i].d+q[i+1].d)/2,color,width});}
-    function render(){const w=c.width,h=c.height;if(!w||!h)return;g.clearRect(0,0,w,h);parts=[];
-      // Perspective eye ring and short shank: the line passes through this opening.
-      const eye=[];for(let i=0;i<=72;i++){const a=i/72*Math.PI*2;eye.push([-.06,Math.cos(a)*.43,Math.sin(a)*.43]);}add(eye,'#bdc9d1',5);add([[-.06,0,.42],[-.06,0,.92],[-.06,-.2,1.18]],'#bdc9d1',5);
-      add(models[step][0],'#e6bd62',6);add(models[step][1],'#f5f0e5',6);
-      parts.sort((a,b)=>a.d-b.d);
-      parts.forEach(s=>{g.lineCap='round';g.lineJoin='round';g.strokeStyle='rgba(0,0,0,.42)';g.lineWidth=s.width+3;g.beginPath();g.moveTo(s.a.x+1.5,s.a.y+2);g.lineTo(s.b.x+1.5,s.b.y+2);g.stroke();g.strokeStyle=s.color;g.lineWidth=s.width;g.beginPath();g.moveTo(s.a.x,s.a.y);g.lineTo(s.b.x,s.b.y);g.stroke();});
-      g.fillStyle='rgba(240,246,250,.72)';g.font=Math.max(10,c.width/70)+'px system-ui';g.fillText('HOOK EYE',w*.72,h*.78);
-      hint.textContent='STEP '+(step+1)+' / 4 · '+labels[step];cap.textContent=copy[step];
+    let step=0,yaw=-.34,pitch=.12,zoom=1,drag=null,timer=null,playing=false,parts=[];
+    function project(p){const [x,y,z]=p,cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch),X=x*cy-z*sy,Z=x*sy+z*cy,Y=y*cp-Z*sp,D=y*sp+Z*cp,f=Math.min(c.width*.17,c.height*.31)*zoom/(1+D*.035);return{x:c.width/2+X*f,y:c.height*.52-Y*f,d:D,f};}
+    function addPath(points,color,width){const q=points.map(project);for(let i=0;i<q.length-1;i++)parts.push({a:q[i],b:q[i+1],d:(q[i].d+q[i+1].d)/2,color,width});}
+    function smooth(points){const out=[];for(let i=0;i<points.length-1;i++){const a=points[Math.max(0,i-1)],b=points[i],d=points[i+1],e=points[Math.min(points.length-1,i+2)];for(let j=0;j<10;j++){const t=j/10,t2=t*t,t3=t2*t;out.push([0,1,2].map(k=>.5*(2*b[k]+(-a[k]+d[k])*t+(2*a[k]-5*b[k]+4*d[k]-e[k])*t2+(-a[k]+3*b[k]-3*d[k]+e[k])*t3)));}}out.push(points.at(-1));return out;}
+    function path(points,color,width){addPath(smooth(points),color,width);}
+    function strokeSegment(a,b,color,width){const A=project(a),B=project(b);parts.push({a:A,b:B,d:(A.d+B.d)/2,color,width});}
+    function drawHook(){// A single, oversized hook silhouette; eye is physically attached to its shank.
+      const silver='#c8d4dc';
+      const ring=[];for(let i=0;i<=64;i++){const t=i/64*Math.PI*2;ring.push([.18+Math.cos(t)*.25,Math.sin(t)*.25,.05]);}
+      path(ring,silver,12);
+      path([[.18,0,.05],[.18,-.38,.05],[.18,-.9,.05],[.05,-1.28,.05],[-.25,-1.48,.05],[-.62,-1.42,.05],[-.82,-1.12,.05],[-.78,-.88,.05],[-.58,-.72,.05]],silver,13);
+      // barb and point
+      strokeSegment([-.78,-.88,.05],[-.98,-.68,.05],silver,7);
     }
-    function size(){const r=c.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);c.width=Math.max(1,Math.round(r.width*d));c.height=Math.max(1,Math.round(r.height*d));render();}
-    function set(n){step=(n+4)%4;render();}
+    function drawLine(){const m=stages[step];path(m.line,'#e8bd5d',12);
+      // Draw a fine bright highlight offset from the main line for a rounded monofilament look.
+      const hi=m.line.map(([x,y,z])=>[x,y+.035,z+.025]);path(hi,'#fff0b8',2.2);
+      if(m.pass){// Oversized translucent travel loop and directional cue: makes the pass-over-hook action visible.
+        g.save();g.strokeStyle='rgba(242,193,78,.95)';g.lineWidth=4;g.setLineDash([10,8]);g.beginPath();g.ellipse(c.width*.5,c.height*.56,c.width*.22,c.height*.30,-.18,0,Math.PI*2);g.stroke();g.setLineDash([]);g.fillStyle='#f2c14e';g.font='bold 18px system-ui';g.fillText('MOVE LOOP OVER THE WHOLE HOOK',c.width*.5-c.width*.22,c.height*.18);g.restore();
+      }
+    }
+    function render(){const w=c.width,h=c.height;if(!w||!h)return;g.clearRect(0,0,w,h);parts=[];
+      // Grounding plane and axis guides help the viewer read depth.
+      g.save();g.strokeStyle='rgba(190,215,230,.10)';g.lineWidth=1;for(let i=-3;i<=3;i++){const a=project([-3,i*.55,-1]),b=project([3,i*.55,-1]);g.beginPath();g.moveTo(a.x,a.y);g.lineTo(b.x,b.y);g.stroke();}g.restore();
+      drawHook();drawLine();parts.sort((a,b)=>a.d-b.d);
+      parts.forEach(s=>{g.lineCap='round';g.lineJoin='round';g.strokeStyle='rgba(0,0,0,.68)';g.lineWidth=s.width+5;g.beginPath();g.moveTo(s.a.x+2,s.a.y+3);g.lineTo(s.b.x+2,s.b.y+3);g.stroke();g.strokeStyle=s.color;g.lineWidth=s.width;g.beginPath();g.moveTo(s.a.x,s.a.y);g.lineTo(s.b.x,s.b.y);g.stroke();});
+      // Clear endpoint labels are screen-space, not floating over the hook.
+      g.save();g.font='600 15px system-ui';g.fillStyle='#f5f7fa';g.fillText('STANDING LINE',w*.69,h*.37);g.fillText('TAG END',w*.69,h*.69);g.fillStyle='#f2c14e';g.fillText('HOOK EYE',w*.40,h*.63);g.restore();
+      hint.textContent=stages[step].name;cap.textContent=stages[step].text;
+    }
+    function size(){const r=c.getBoundingClientRect(),d=Math.min(window.devicePixelRatio||1,2);c.width=Math.max(1,Math.round(r.width*d));c.height=Math.max(1,Math.round(r.height*d));render();}
+    function set(n){step=Math.max(0,Math.min(stages.length-1,n));render();document.getElementById('palomar3dPrev').disabled=step===0;document.getElementById('palomar3dNext').disabled=step===stages.length-1;}
     function stop(){playing=false;clearInterval(timer);timer=null;playBtn.textContent='Play';}
-    playBtn.addEventListener('click',()=>{if(playing){stop();return;}playing=true;playBtn.textContent='Pause';timer=setInterval(()=>{if(step===3){stop();return;}set(step+1);},2300);});
+    playBtn.addEventListener('click',()=>{if(playing){stop();return;}if(step===stages.length-1)set(0);playing=true;playBtn.textContent='Pause';timer=setInterval(()=>{if(step>=stages.length-1){stop();return;}set(step+1);},3600);});
     document.getElementById('palomar3dPrev').addEventListener('click',()=>{stop();set(step-1);});
     document.getElementById('palomar3dNext').addEventListener('click',()=>{stop();set(step+1);});
-    document.getElementById('palomar3dReset').addEventListener('click',()=>{yaw=-.55;pitch=.25;zoom=1;render();});
-    document.getElementById('palomar3dZoomIn').addEventListener('click',()=>{zoom=Math.min(1.7,zoom+.12);render();});
-    document.getElementById('palomar3dZoomOut').addEventListener('click',()=>{zoom=Math.max(.65,zoom-.12);render();});
+    document.getElementById('palomar3dReset').addEventListener('click',()=>{yaw=-.34;pitch=.12;zoom=1;render();});
+    document.getElementById('palomar3dZoomIn').addEventListener('click',()=>{zoom=Math.min(1.6,zoom+.1);render();});
+    document.getElementById('palomar3dZoomOut').addEventListener('click',()=>{zoom=Math.max(.7,zoom-.1);render();});
     c.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY};c.setPointerCapture(e.pointerId);});
-    c.addEventListener('pointermove',e=>{if(!drag)return;yaw+=(e.clientX-drag.x)*.009;pitch=Math.max(-1.1,Math.min(1.1,pitch+(e.clientY-drag.y)*.009));drag={x:e.clientX,y:e.clientY};render();});
+    c.addEventListener('pointermove',e=>{if(!drag)return;yaw+=(e.clientX-drag.x)*.008;pitch=Math.max(-.9,Math.min(.9,pitch+(e.clientY-drag.y)*.008));drag={x:e.clientX,y:e.clientY};render();});
     ['pointerup','pointercancel','lostpointercapture'].forEach(n=>c.addEventListener(n,()=>drag=null));
-    c.addEventListener('wheel',e=>{e.preventDefault();zoom=Math.max(.65,Math.min(1.7,zoom+(e.deltaY<0?.08:-.08)));render();},{passive:false});
+    c.addEventListener('wheel',e=>{e.preventDefault();zoom=Math.max(.7,Math.min(1.6,zoom+(e.deltaY<0?.07:-.07)));render();},{passive:false});
     const ro=new ResizeObserver(size);ro.observe(c);window.addEventListener('resize',size);size();
     const details=c.closest('details');details?.addEventListener('toggle',()=>{if(details.open)size();else stop();});
     ['knotGuideClose','knotGuideDone','rigKnotShortcut','openKnotGuideCard'].forEach(id=>document.getElementById(id)?.addEventListener('click',stop));
   })();
-
-
 
   const guideList = document.getElementById('guides');
   const guideCategorySelect = document.getElementById('guideCategorySelect');
