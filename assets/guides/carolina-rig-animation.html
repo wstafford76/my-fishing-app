@@ -950,3 +950,95 @@
     drawSinker(sinkerX, sinkerY);
     drawGlassBead(backBeadX, backBeadY, 6.5, false);
     drawBarrelSwivel(swivelX, swivelY, -0.08);
+
+    const baitAngle = Math.sin(state.t * 3 + 0.5) * 0.08 - 0.05;
+    drawHookAndBait(baitX, baitY, baitAngle, state.bait, state.t);
+
+    // 5. Draw striking fish during Fish Strike mode
+    if (state.mode === "strike") {
+      const approachP = Math.min(1, state.strikeProgress / 0.25);
+      const fishStartX = w + 120;
+      const fishTargetX = baitX + 16;
+      const fishX = fishStartX + (fishTargetX - fishStartX) * (1 - Math.pow(1 - approachP, 3));
+      const fishY = baitY + 2 + Math.sin(state.t * 8) * 3;
+      drawStrikingFish(fishX, fishY, -0.04, state.t);
+    }
+
+    // 6. Technical Callout Labels
+    drawCallout(
+      sinkerX * 0.44,
+      (h * 0.14 + sinkerY) * 0.46,
+      sinkerX * 0.44 - 20,
+      (h * 0.14 + sinkerY) * 0.46 - 48,
+      "Braided Main Line",
+      state.mode === "strike" ? "Slipping Freely Through Weight" : "20–30 lb Test"
+    );
+
+    drawCallout(
+      sinkerX,
+      sinkerY - 14,
+      sinkerX - 18,
+      sinkerY - 72,
+      "Egg Sinker (Free-Sliding)",
+      "Holds Bottom in Current"
+    );
+
+    if (state.bead === "double") {
+      drawCallout(
+        frontBeadX,
+        frontBeadY - 6,
+        frontBeadX - 78,
+        frontBeadY - 46,
+        "Front Clacker Bead",
+        "Upstream Side of Sinker"
+      );
+      drawCallout(
+        backBeadX,
+        backBeadY + 7,
+        backBeadX - 12,
+        sandHeightAt(backBeadX, w, h) + 34,
+        "Rear Bead & Barrel Swivel",
+        "Protects Knot • Stops Weight"
+      );
+    } else {
+      drawCallout(
+        (backBeadX + swivelX) * 0.5,
+        swivelY + 6,
+        swivelX + 10,
+        sandHeightAt(swivelX, w, h) + 34,
+        "Glass Bead & Barrel Swivel",
+        "Cushions Knot • Prevents Twist"
+      );
+    }
+
+    drawCallout(
+      (swivelX + baitX) * 0.5,
+      ctrlY,
+      (swivelX + baitX) * 0.5,
+      ctrlY - 56,
+      `${state.leaderLen}" Fluorocarbon Leader`,
+      "20–25 lb Abrasion Resistant"
+    );
+
+    const baitNames = {
+      shrimp: "Live Shrimp on Circle Hook",
+      mullet: "Finger Mullet on Circle Hook",
+      paddletail: "Paddle-Tail Swimbait"
+    };
+    drawCallout(
+      baitX + 20,
+      baitY - 10,
+      Math.min(w - 95, baitX + 35),
+      baitY - 64,
+      baitNames[state.bait],
+      state.mode === "strike" ? "Fish Hooked & Running!" : "Natural Off-Bottom Drift"
+    );
+
+    requestAnimationFrame(render);
+  }
+
+  requestAnimationFrame(render);
+})();
+</script>
+</body>
+</html>
