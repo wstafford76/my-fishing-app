@@ -1,0 +1,1013 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Drop-Shot Rig — Interactive Technical Animation</title>
+<style>
+  :root {
+    --bg-deep: #07111a;
+    --bg-panel: rgba(11, 24, 37, 0.92);
+    --border-subtle: rgba(56, 189, 248, 0.18);
+    --text-primary: #e2e8f0;
+    --text-secondary: #94a3b8;
+    --accent-cyan: #38bdf8;
+    --accent-teal: #2dd4bf;
+    --accent-amber: #fbbf24;
+    --accent-rose: #fb7185;
+  }
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+  }
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: var(--bg-deep);
+    color: var(--text-primary);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+  }
+  #app {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+  }
+  header {
+    position: absolute;
+    top: 14px;
+    left: 16px;
+    right: 16px;
+    z-index: 10;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    pointer-events: none;
+  }
+  .title-block {
+    background: var(--bg-panel);
+    border: 1px solid var(--border-subtle);
+    border-radius: 10px;
+    padding: 10px 14px;
+    backdrop-filter: blur(8px);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  }
+  .title-block h1 {
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    color: #f8fafc;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .title-block h1 span.dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--accent-cyan);
+    box-shadow: 0 0 8px var(--accent-cyan);
+  }
+  .title-block p {
+    font-size: 11.5px;
+    color: var(--text-secondary);
+    margin-top: 2px;
+  }
+  .top-actions {
+    pointer-events: auto;
+    display: flex;
+    gap: 8px;
+  }
+  button.pill-btn {
+    background: var(--bg-panel);
+    border: 1px solid var(--border-subtle);
+    color: var(--text-primary);
+    font-size: 11.5px;
+    font-weight: 600;
+    padding: 7px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    backdrop-filter: blur(8px);
+    transition: all 0.18s ease;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+  }
+  button.pill-btn:hover {
+    border-color: var(--accent-cyan);
+    color: #ffffff;
+  }
+  button.pill-btn.active {
+    background: rgba(56, 189, 248, 0.18);
+    border-color: var(--accent-cyan);
+    color: #7dd3fc;
+  }
+  canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    flex: 1;
+  }
+  .controls {
+    position: absolute;
+    bottom: 14px;
+    left: 16px;
+    right: 16px;
+    z-index: 10;
+    background: var(--bg-panel);
+    border: 1px solid var(--border-subtle);
+    border-radius: 12px;
+    padding: 10px 14px;
+    backdrop-filter: blur(10px);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 16px;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .control-group {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .control-label {
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-secondary);
+  }
+  .btn-row {
+    display: flex;
+    gap: 5px;
+    flex-wrap: wrap;
+  }
+  .seg-btn {
+    background: rgba(15, 31, 47, 0.9);
+    border: 1px solid rgba(148, 163, 184, 0.22);
+    color: #cbd5e1;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 5px 9px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    white-space: nowrap;
+  }
+  .seg-btn:hover {
+    border-color: rgba(56, 189, 248, 0.55);
+    color: #f8fafc;
+  }
+  .seg-btn.active {
+    background: rgba(56, 189, 248, 0.22);
+    border-color: var(--accent-cyan);
+    color: #e0f2fe;
+    box-shadow: 0 0 10px rgba(56, 189, 248, 0.18);
+  }
+  .seg-btn.strike.active {
+    background: rgba(251, 113, 133, 0.22);
+    border-color: var(--accent-rose);
+    color: #ffe4e6;
+    box-shadow: 0 0 10px rgba(251, 113, 133, 0.22);
+  }
+  .slider-wrap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  input[type="range"] {
+    -webkit-appearance: none;
+    width: 84px;
+    height: 4px;
+    background: rgba(148, 163, 184, 0.25);
+    border-radius: 2px;
+    outline: none;
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 13px;
+    height: 13px;
+    border-radius: 50%;
+    background: var(--accent-cyan);
+    cursor: pointer;
+    box-shadow: 0 0 8px rgba(56, 189, 248, 0.6);
+  }
+  .val-badge {
+    font-size: 11px;
+    font-weight: 600;
+    color: #7dd3fc;
+    min-width: 34px;
+    text-align: right;
+  }
+  @media (max-width: 760px) {
+    header { top: 10px; left: 10px; right: 10px; }
+    .controls { bottom: 10px; left: 10px; right: 10px; padding: 8px 10px; gap: 8px 10px; }
+    .title-block h1 { font-size: 13.5px; }
+    .title-block p { font-size: 10.5px; }
+    .seg-btn { padding: 4px 7px; font-size: 10.5px; }
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="title-block">
+      <h1><span class="dot"></span>DROP-SHOT RIG</h1>
+      <p id="subtitle">Palomar Direct-Tie Hook • Stationary Bottom Sinker • Vertical Finesse Quiver</p>
+    </div>
+    <div class="top-actions">
+      <button id="toggleLabels" class="pill-btn active">Labels: ON</button>
+    </div>
+  </header>
+
+  <canvas id="scene"></canvas>
+
+  <div class="controls">
+    <div class="control-group">
+      <span class="control-label">Action Mode</span>
+      <div class="btn-row" id="modeBtns">
+        <button class="seg-btn active" data-mode="hover">Hover &amp; Quiver</button>
+        <button class="seg-btn" data-mode="shake">Slack-Line Shake</button>
+        <button class="seg-btn strike" data-mode="strike">Fish Strike</button>
+      </div>
+    </div>
+
+    <div class="control-group">
+      <span class="control-label">Bait &amp; Rigging</span>
+      <div class="btn-row" id="baitBtns">
+        <button class="seg-btn active" data-bait="nose-worm">Nose-Hooked Worm</button>
+        <button class="seg-btn" data-bait="ewg-worm">Weedless EWG Worm</button>
+        <button class="seg-btn" data-bait="fluke">Finesse Fluke</button>
+      </div>
+    </div>
+
+    <div class="control-group">
+      <span class="control-label">Weight Shape</span>
+      <div class="btn-row" id="weightBtns">
+        <button class="seg-btn active" data-weight="cylinder">Cylinder (Rocks)</button>
+        <button class="seg-btn" data-weight="teardrop">Teardrop (Sand)</button>
+      </div>
+    </div>
+
+    <div class="control-group">
+      <span class="control-label">Drop Length</span>
+      <div class="btn-row" id="dropBtns">
+        <button class="seg-btn" data-drop="8">8"</button>
+        <button class="seg-btn active" data-drop="14">14"</button>
+        <button class="seg-btn" data-drop="22">22"</button>
+      </div>
+    </div>
+
+    <div class="control-group">
+      <span class="control-label">Current</span>
+      <div class="slider-wrap">
+        <input type="range" id="currentSlider" min="0.1" max="1.6" step="0.1" value="0.4">
+        <span class="val-badge" id="currentVal">0.4 kt</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const canvas = document.getElementById('scene');
+  const ctx = canvas.getContext('2d');
+
+  const state = {
+    mode: 'hover',        // 'hover' | 'shake' | 'strike'
+    bait: 'nose-worm',    // 'nose-worm' | 'ewg-worm' | 'fluke'
+    weight: 'cylinder',   // 'cylinder' | 'teardrop'
+    dropInches: 14,       // 8 | 14 | 22
+    current: 0.4,
+    showLabels: true,
+    time: 0,
+    strikeProgress: 0,
+    fishX: 0,
+    fishY: 0,
+    fishAngle: 0
+  };
+
+  let width = 0;
+  let height = 0;
+  let dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+  // Ambient particles
+  const particles = Array.from({ length: 58 }, () => ({
+    x: Math.random(),
+    y: Math.random() * 0.86,
+    r: 0.7 + Math.random() * 1.8,
+    speed: 0.15 + Math.random() * 0.55,
+    alpha: 0.12 + Math.random() * 0.35
+  }));
+
+  function resize() {
+    width = window.innerWidth;
+    height = window.innerHeight;
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.floor(width * dpr);
+    canvas.height = Math.floor(height * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  // UI Wire-up
+  function bindGroup(containerId, attr, stateKey, onChange) {
+    const container = document.getElementById(containerId);
+    container.querySelectorAll('button').forEach(btn => {
+      btn.addEventListener('click', () => {
+        container.querySelectorAll('button').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const val = btn.getAttribute(attr);
+        state[stateKey] = stateKey === 'dropInches' ? Number(val) : val;
+        if (onChange) onChange(state[stateKey]);
+      });
+    });
+  }
+
+  bindGroup('modeBtns', 'data-mode', 'mode', (mode) => {
+    if (mode === 'strike') {
+      state.strikeProgress = 0;
+    }
+  });
+  bindGroup('baitBtns', 'data-bait', 'bait');
+  bindGroup('weightBtns', 'data-weight', 'weight');
+  bindGroup('dropBtns', 'data-drop', 'dropInches');
+
+  const currentSlider = document.getElementById('currentSlider');
+  const currentVal = document.getElementById('currentVal');
+  currentSlider.addEventListener('input', (e) => {
+    state.current = parseFloat(e.target.value);
+    currentVal.textContent = `${state.current.toFixed(1)} kt`;
+  });
+
+  const toggleLabelsBtn = document.getElementById('toggleLabels');
+  toggleLabelsBtn.addEventListener('click', () => {
+    state.showLabels = !state.showLabels;
+    toggleLabelsBtn.textContent = `Labels: ${state.showLabels ? 'ON' : 'OFF'}`;
+    toggleLabelsBtn.classList.toggle('active', state.showLabels);
+  });
+
+  // Helper drawing functions
+  function drawBackground(bedY) {
+    const grad = ctx.createLinearGradient(0, 0, 0, height);
+    grad.addColorStop(0, '#07131e');
+    grad.addColorStop(0.55, '#091926');
+    grad.addColorStop(1, '#050d15');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, width, height);
+
+    // Subtle light shafts from top
+    ctx.save();
+    for (let i = 0; i < 4; i++) {
+      const x0 = width * (0.15 + i * 0.22);
+      const beam = ctx.createLinearGradient(x0, 0, x0 + 90, bedY);
+      beam.addColorStop(0, 'rgba(56, 189, 248, 0.045)');
+      beam.addColorStop(1, 'rgba(56, 189, 248, 0)');
+      ctx.fillStyle = beam;
+      ctx.beginPath();
+      ctx.moveTo(x0 - 40, 0);
+      ctx.lineTo(x0 + 50, 0);
+      ctx.lineTo(x0 + 180, bedY);
+      ctx.lineTo(x0 + 20, bedY);
+      ctx.closePath();
+      ctx.fill();
+    }
+    ctx.restore();
+
+    // Water particles
+    particles.forEach(p => {
+      p.x += (p.speed * (0.25 + state.current * 0.85)) * 0.0016;
+      if (p.x > 1.02) p.x = -0.02;
+      const px = p.x * width;
+      const py = p.y * bedY + Math.sin(state.time * 1.4 + p.x * 12) * 3;
+      ctx.fillStyle = `rgba(148, 210, 245, ${p.alpha})`;
+      ctx.beginPath();
+      ctx.arc(px, py, p.r, 0, Math.PI * 2);
+      ctx.fill();
+    });
+
+    // Seabed / Lakebed
+    const bedGrad = ctx.createLinearGradient(0, bedY - 12, 0, height);
+    if (state.weight === 'cylinder') {
+      bedGrad.addColorStop(0, '#13222f');
+      bedGrad.addColorStop(0.35, '#0d1924');
+      bedGrad.addColorStop(1, '#070e15');
+    } else {
+      bedGrad.addColorStop(0, '#172734');
+      bedGrad.addColorStop(0.35, '#0f1c27');
+      bedGrad.addColorStop(1, '#081017');
+    }
+    ctx.fillStyle = bedGrad;
+    ctx.beginPath();
+    ctx.moveTo(0, bedY);
+    for (let x = 0; x <= width; x += 24) {
+      const ripple = state.weight === 'cylinder'
+        ? Math.sin(x * 0.018) * 4 + Math.cos(x * 0.045) * 2
+        : Math.sin(x * 0.014) * 3;
+      ctx.lineTo(x, bedY + ripple);
+    }
+    ctx.lineTo(width, height);
+    ctx.lineTo(0, height);
+    ctx.closePath();
+    ctx.fill();
+
+    // Bed contour line
+    ctx.strokeStyle = 'rgba(56, 189, 248, 0.22)';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    for (let x = 0; x <= width; x += 24) {
+      const ripple = state.weight === 'cylinder'
+        ? Math.sin(x * 0.018) * 4 + Math.cos(x * 0.045) * 2
+        : Math.sin(x * 0.014) * 3;
+      if (x === 0) ctx.moveTo(x, bedY + ripple);
+      else ctx.lineTo(x, bedY + ripple);
+    }
+    ctx.stroke();
+
+    // Substrate detail: rocks/cobble for cylinder mode, sand/shell specks for teardrop mode
+    ctx.save();
+    if (state.weight === 'cylinder') {
+      const rocks = [
+        { rx: 0.14, ry: 8, w: 34, h: 15 },
+        { rx: 0.26, ry: 12, w: 46, h: 18 },
+        { rx: 0.42, ry: 6, w: 28, h: 12 },
+        { rx: 0.63, ry: 10, w: 52, h: 20 },
+        { rx: 0.78, ry: 7, w: 36, h: 14 },
+        { rx: 0.89, ry: 14, w: 44, h: 17 }
+      ];
+      rocks.forEach(rk => {
+        const cx = rk.rx * width;
+        const cy = bedY + rk.ry;
+        ctx.fillStyle = '#1b2c3b';
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.22)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.ellipse(cx, cy, rk.w * 0.5, rk.h * 0.5, -0.06, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      });
+    } else {
+      for (let i = 0; i < 36; i++) {
+        const sx = ((i * 73) % 100) / 100 * width;
+        const sy = bedY + 8 + ((i * 29) % 42);
+        ctx.fillStyle = 'rgba(148, 163, 184, 0.16)';
+        ctx.beginPath();
+        ctx.arc(sx, sy, 1.3, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+    ctx.restore();
+  }
+
+  function drawCallout(anchorX, anchorY, boxX, boxY, title, sub, align = 'left') {
+    if (!state.showLabels) return;
+    ctx.save();
+    // Leader pointer line
+    ctx.strokeStyle = 'rgba(56, 189, 248, 0.55)';
+    ctx.lineWidth = 1.1;
+    ctx.setLineDash([3, 3]);
+    ctx.beginPath();
+    ctx.moveTo(anchorX, anchorY);
+    const elbowX = align === 'left' ? boxX + 8 : boxX - 8;
+    ctx.lineTo(elbowX, boxY);
+    ctx.lineTo(boxX, boxY);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Anchor dot
+    ctx.fillStyle = '#38bdf8';
+    ctx.beginPath();
+    ctx.arc(anchorX, anchorY, 3, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Label text box
+    ctx.font = '700 11px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+    const w1 = ctx.measureText(title).width;
+    ctx.font = '500 10px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+    const w2 = sub ? ctx.measureText(sub).width : 0;
+    const padX = 8;
+    const boxW = Math.max(w1, w2) + padX * 2;
+    const boxH = sub ? 31 : 20;
+    const drawX = align === 'left' ? boxX - boxW : boxX;
+    const drawY = boxY - boxH * 0.5;
+
+    ctx.fillStyle = 'rgba(9, 21, 33, 0.88)';
+    ctx.strokeStyle = 'rgba(56, 189, 248, 0.35)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.roundRect(drawX, drawY, boxW, boxH, 5);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = '#f1f5f9';
+    ctx.font = '700 11px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+    ctx.fillText(title, drawX + padX, drawY + 13);
+
+    if (sub) {
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '500 10px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+      ctx.fillText(sub, drawX + padX, drawY + 25);
+    }
+    ctx.restore();
+  }
+
+  function drawDropShotWeight(wx, wy, tilt) {
+    ctx.save();
+    ctx.translate(wx, wy);
+    ctx.rotate(tilt);
+
+    // Line-pinch swivel clip at top of weight
+    ctx.strokeStyle = '#cbd5e1';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.arc(0, -28, 3.2, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // Pinch ears
+    ctx.fillStyle = '#94a3b8';
+    ctx.beginPath();
+    ctx.moveTo(-3.5, -26);
+    ctx.lineTo(3.5, -26);
+    ctx.lineTo(2.2, -21);
+    ctx.lineTo(-2.2, -21);
+    ctx.closePath();
+    ctx.fill();
+
+    // Swivel barrel
+    ctx.fillStyle = '#475569';
+    ctx.fillRect(-2.5, -21, 5, 5);
+
+    if (state.weight === 'cylinder') {
+      // Slim pencil cylinder drop-shot weight
+      const grad = ctx.createLinearGradient(-5, -16, 5, -16);
+      grad.addColorStop(0, '#475569');
+      grad.addColorStop(0.45, '#94a3b8');
+      grad.addColorStop(1, '#334155');
+      ctx.fillStyle = grad;
+      ctx.strokeStyle = '#cbd5e1';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.roundRect(-4.5, -16, 9, 28, 3.5);
+      ctx.fill();
+      ctx.stroke();
+
+      // Weight stamp
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.75)';
+      ctx.font = '700 7.5px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('1/4', 0, 2);
+    } else {
+      // Teardrop / pear drop-shot weight
+      const grad = ctx.createRadialGradient(-2, 0, 1, 0, 2, 14);
+      grad.addColorStop(0, '#cbd5e1');
+      grad.addColorStop(0.55, '#64748b');
+      grad.addColorStop(1, '#334155');
+      ctx.fillStyle = grad;
+      ctx.strokeStyle = '#cbd5e1';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(0, -16);
+      ctx.bezierCurveTo(6, -8, 10, 2, 8.5, 8);
+      ctx.arc(0, 8, 8.5, 0, Math.PI, false);
+      ctx.bezierCurveTo(-10, 2, -6, -8, 0, -16);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    }
+
+    ctx.restore();
+  }
+
+  function drawPalomarHookAndBait(hx, hy, quiverY, quiverAngle, currentPush) {
+    ctx.save();
+    ctx.translate(hx, hy);
+
+    // Palomar knot wrap on vertical leader
+    ctx.fillStyle = '#e2e8f0';
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 2.6, 4.2, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Hook eye sticking right at 90 degrees
+    ctx.strokeStyle = '#cbd5e1';
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.arc(5, 0, 2.6, 0, Math.PI * 2);
+    ctx.stroke();
+
+    if (state.bait === 'ewg-worm') {
+      // Light-wire EWG drop-shot hook (point UP)
+      ctx.save();
+      ctx.rotate(quiverAngle * 0.5);
+      ctx.strokeStyle = '#e2e8f0';
+      ctx.lineWidth = 2.1;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.beginPath();
+      ctx.moveTo(7.5, 0);
+      ctx.lineTo(13, 0);
+      ctx.lineTo(15, 11);
+      ctx.quadraticCurveTo(38, 13, 52, 8);
+      ctx.quadraticCurveTo(60, 4, 57, -4);
+      ctx.lineTo(48, -6); // Point tucked flush into worm back
+      ctx.stroke();
+
+      // Straight-tail finesse worm rigged weedless on EWG
+      const segs = 22;
+      const len = 116;
+      const pts = [];
+      for (let i = 0; i <= segs; i++) {
+        const t = i / segs;
+        const bx = 11 + t * len;
+        const wave = t < 0.42
+          ? Math.sin(t * Math.PI) * 1.5
+          : Math.sin(state.time * (5.2 + state.current * 3) - t * 6.5) * (t * 8.5) + quiverY * (t * 1.1);
+        const by = -2 + wave + t * currentPush * 3;
+        pts.push({ x: bx, y: by, r: t < 0.15 ? 4.8 : (t < 0.65 ? 4.4 - t * 1.4 : 3.2 - (t - 0.65) * 5.2) });
+      }
+
+      // Worm body gradient (Green Pumpkin / Purple Laminate)
+      for (let i = 0; i < pts.length - 1; i++) {
+        const p1 = pts[i];
+        const p2 = pts[i + 1];
+        ctx.strokeStyle = i % 2 === 0 ? '#3f6212' : '#4d7c0f';
+        ctx.lineWidth = Math.max(1.8, p1.r * 2);
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(p1.x, p1.y);
+        ctx.lineTo(p2.x, p2.y);
+        ctx.stroke();
+
+        // Highlight belly
+        ctx.strokeStyle = 'rgba(192, 132, 252, 0.45)';
+        ctx.lineWidth = Math.max(0.9, p1.r * 0.7);
+        ctx.beginPath();
+        ctx.moveTo(p1.x, p1.y + p1.r * 0.35);
+        ctx.lineTo(p2.x, p2.y + p2.r * 0.35);
+        ctx.stroke();
+      }
+      ctx.restore();
+    } else {
+      // Short-shank finesse octopus drop-shot hook (point UP)
+      ctx.strokeStyle = '#e2e8f0';
+      ctx.lineWidth = 2.1;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(7.5, 0);
+      ctx.lineTo(13, 0);
+      ctx.arc(17, -5.5, 6.5, Math.PI * 0.65, -Math.PI * 0.12, true);
+      ctx.lineTo(21.5, -11.5); // Exposed upward hook point
+      ctx.stroke();
+
+      // Barb
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(21.8, -9.2);
+      ctx.lineTo(19.5, -7.2);
+      ctx.stroke();
+
+      ctx.save();
+      ctx.translate(21, -8);
+      ctx.rotate(quiverAngle);
+
+      if (state.bait === 'nose-worm') {
+        // Nose-hooked straight-tail finesse worm (Morning Dawn / Pink-Chartreuse tail)
+        const segs = 24;
+        const len = 118;
+        const pts = [];
+        for (let i = 0; i <= segs; i++) {
+          const t = i / segs;
+          const bx = t * len;
+          const wave = Math.sin(state.time * (5.6 + state.current * 3.5) - t * 7.2) * (t * 10.5)
+                     + quiverY * (t * 1.25);
+          const by = wave + t * currentPush * 2.5;
+          const radius = t < 0.55 ? 4.3 - t * 1.2 : Math.max(1.2, 3.6 - (t - 0.55) * 5.4);
+          pts.push({ x: bx, y: by, r: radius, t });
+        }
+
+        for (let i = 0; i < pts.length - 1; i++) {
+          const p1 = pts[i];
+          const p2 = pts[i + 1];
+          // Classic Morning Dawn pink body with chartreuse tail tip
+          ctx.strokeStyle = p1.t > 0.78 ? '#a3e635' : (i % 2 === 0 ? '#f472b6' : '#ec4899');
+          ctx.lineWidth = Math.max(1.8, p1.r * 2);
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(p1.x, p1.y);
+          ctx.lineTo(p2.x, p2.y);
+          ctx.stroke();
+
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.28)';
+          ctx.lineWidth = Math.max(0.8, p1.r * 0.55);
+          ctx.beginPath();
+          ctx.moveTo(p1.x, p1.y - p1.r * 0.35);
+          ctx.lineTo(p2.x, p2.y - p2.r * 0.35);
+          ctx.stroke();
+        }
+      } else {
+        // Finesse Fluke / Shad Minnow nose-hooked
+        const tailWag = Math.sin(state.time * (6.2 + state.current * 3.5)) * 7 + quiverY * 0.9;
+        const grad = ctx.createLinearGradient(0, -10, 0, 10);
+        grad.addColorStop(0, '#475569');
+        grad.addColorStop(0.45, '#e2e8f0');
+        grad.addColorStop(1, '#f8fafc');
+
+        ctx.fillStyle = grad;
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.65)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.quadraticCurveTo(22, -12, 54, -5 + tailWag * 0.35);
+        // Forked tail upper lobe
+        ctx.lineTo(78, -11 + tailWag);
+        ctx.lineTo(66, 0 + tailWag * 0.8);
+        // Forked tail lower lobe
+        ctx.lineTo(78, 11 + tailWag);
+        ctx.lineTo(54, 5 + tailWag * 0.35);
+        ctx.quadraticCurveTo(22, 11, 0, 0);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Lateral silver flash line
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.55)';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(10, -1);
+        ctx.quadraticCurveTo(32, -2, 54, -1 + tailWag * 0.35);
+        ctx.stroke();
+
+        // Baitfish eye
+        ctx.fillStyle = '#0f172a';
+        ctx.beginPath();
+        ctx.arc(10, -2.5, 2.3, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#f8fafc';
+        ctx.beginPath();
+        ctx.arc(9.4, -3.1, 0.8, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    ctx.restore();
+  }
+
+  function drawStrikingFish(x, y, angle) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(angle);
+
+    const tailBeat = Math.sin(state.time * 14) * 11;
+
+    // Bass / Walleye sleek silhouette
+    const bodyGrad = ctx.createLinearGradient(0, -28, 0, 28);
+    bodyGrad.addColorStop(0, '#1e3a2f');
+    bodyGrad.addColorStop(0.45, '#365314');
+    bodyGrad.addColorStop(0.75, '#bef264');
+    bodyGrad.addColorStop(1, '#ecfccb');
+
+    ctx.fillStyle = bodyGrad;
+    ctx.strokeStyle = 'rgba(163, 230, 53, 0.55)';
+    ctx.lineWidth = 1.4;
+
+    // Dorsal fin
+    ctx.beginPath();
+    ctx.moveTo(28, -16);
+    ctx.quadraticCurveTo(52, -34, 76, -15);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Main body
+    ctx.beginPath();
+    ctx.moveTo(0, 0); // Mouth clamped on bait
+    ctx.quadraticCurveTo(24, -24, 66, -19);
+    ctx.quadraticCurveTo(96, -13, 114, -6 + tailBeat * 0.35);
+    ctx.lineTo(138, -20 + tailBeat);
+    ctx.quadraticCurveTo(130, tailBeat * 0.8, 138, 20 + tailBeat);
+    ctx.lineTo(114, 6 + tailBeat * 0.35);
+    ctx.quadraticCurveTo(92, 18, 58, 21);
+    ctx.quadraticCurveTo(22, 20, 0, 3);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Lateral dark bass stripe
+    ctx.strokeStyle = 'rgba(15, 23, 42, 0.65)';
+    ctx.lineWidth = 4;
+    ctx.setLineDash([7, 4]);
+    ctx.beginPath();
+    ctx.moveTo(24, -1);
+    ctx.quadraticCurveTo(64, -3, 108, -1 + tailBeat * 0.25);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Eye
+    ctx.fillStyle = '#fbbf24';
+    ctx.beginPath();
+    ctx.arc(18, -6, 3.8, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#090d16';
+    ctx.beginPath();
+    ctx.arc(17.2, -6, 1.9, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.restore();
+  }
+
+  function render() {
+    state.time += 0.016;
+    const bedY = Math.min(height - 96, height * 0.83);
+
+    drawBackground(bedY);
+
+    // Rig geometry
+    const dropPx = state.dropInches === 8 ? 64 : (state.dropInches === 14 ? 108 : 156);
+    const weightX = width * 0.44;
+    const weightY = bedY - 11;
+
+    // Strike animation progression
+    if (state.mode === 'strike') {
+      state.strikeProgress = Math.min(1, state.strikeProgress + 0.018);
+    } else {
+      state.strikeProgress = Math.max(0, state.strikeProgress - 0.04);
+    }
+
+    const sp = state.strikeProgress;
+    // Smooth ease
+    const ease = sp * sp * (3 - 2 * sp);
+
+    // Shake motion
+    const shakeWave = state.mode === 'shake'
+      ? Math.sin(state.time * 13) * 6.5 * Math.sin(state.time * 2.2)
+      : Math.sin(state.time * 2.2) * 1.2;
+
+    const currentBow = state.current * 14;
+
+    // Hook position on vertical leader
+    const baseHookX = weightX + currentBow * 0.45 + shakeWave * 0.35;
+    const baseHookY = weightY - 28 - dropPx;
+
+    const hookX = baseHookX + ease * 88;
+    const hookY = baseHookY - ease * 26 + (state.mode === 'shake' ? Math.cos(state.time * 13) * 3.5 : Math.sin(state.time * 2.4) * 2);
+
+    // Braid-to-fluoro knot position above hook
+    const knotX = hookX - 72 + ease * 24;
+    const knotY = hookY - 96 + ease * 18;
+
+    // Rod tip incoming line origin (upper left)
+    const rodX = Math.max(24, width * 0.12);
+    const rodY = Math.max(66, height * 0.14);
+
+    // 1. Braided Main Line (Rod tip -> FG/Uni Knot)
+    ctx.save();
+    ctx.strokeStyle = '#38bdf8';
+    ctx.lineWidth = 2.1;
+    ctx.beginPath();
+    ctx.moveTo(rodX, rodY);
+    const slackMidX = (rodX + knotX) * 0.5 - (state.mode === 'shake' ? 14 : 6) * (1 - ease);
+    const slackMidY = (rodY + knotY) * 0.5 + (state.mode === 'shake' ? 18 : 8) * (1 - ease);
+    ctx.quadraticCurveTo(slackMidX, slackMidY, knotX, knotY);
+    ctx.stroke();
+
+    // Subtle braid weave ticks
+    ctx.strokeStyle = 'rgba(224, 242, 254, 0.5)';
+    ctx.lineWidth = 1;
+    ctx.setLineDash([3, 5]);
+    ctx.beginPath();
+    ctx.moveTo(rodX, rodY);
+    ctx.quadraticCurveTo(slackMidX, slackMidY, knotX, knotY);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.restore();
+
+    // 2. Fluorocarbon Leader (FG Knot -> Palomar Hook)
+    ctx.save();
+    ctx.strokeStyle = 'rgba(203, 213, 225, 0.72)';
+    ctx.lineWidth = 1.65;
+    ctx.beginPath();
+    ctx.moveTo(knotX, knotY);
+    const upperCtrlX = (knotX + hookX) * 0.5 - (state.mode === 'shake' ? 9 : 3) * (1 - ease);
+    const upperCtrlY = (knotY + hookY) * 0.5 + (state.mode === 'shake' ? 8 : 3) * (1 - ease);
+    ctx.quadraticCurveTo(upperCtrlX, upperCtrlY, hookX, hookY);
+    ctx.stroke();
+
+    // 3. Fluorocarbon Tag End Drop (Palomar Hook -> Drop-Shot Weight)
+    ctx.beginPath();
+    ctx.moveTo(hookX, hookY);
+    const dropCtrlX = (hookX + weightX) * 0.5 + currentBow * 0.4 + shakeWave * 0.5;
+    const dropCtrlY = (hookY + (weightY - 28)) * 0.5;
+    ctx.quadraticCurveTo(dropCtrlX, dropCtrlY, weightX, weightY - 28);
+    ctx.stroke();
+    ctx.restore();
+
+    // FG / Uni Leader Knot visual
+    ctx.save();
+    ctx.translate(knotX, knotY);
+    const kAngle = Math.atan2(hookY - knotY, hookX - knotX);
+    ctx.rotate(kAngle);
+    ctx.fillStyle = '#38bdf8';
+    ctx.strokeStyle = '#e0f2fe';
+    ctx.lineWidth = 0.8;
+    ctx.beginPath();
+    ctx.roundRect(-7, -2.2, 14, 4.4, 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+
+    // Slack-line shake pulse rings around hook
+    if (state.mode === 'shake') {
+      const pulse = (state.time * 2.4) % 1;
+      ctx.save();
+      ctx.strokeStyle = `rgba(56, 189, 248, ${(1 - pulse) * 0.45})`;
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.arc(hookX + 42, hookY - 4, 14 + pulse * 36, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // 4. Drop-Shot Weight anchored on bottom
+    const weightTilt = ease * 0.38;
+    drawDropShotWeight(weightX, weightY, weightTilt);
+
+    // 5. Palomar Hook & Soft Plastic Bait
+    const quiverY = state.mode === 'shake'
+      ? Math.sin(state.time * 14) * 5.5
+      : Math.sin(state.time * 3.1) * 1.8;
+    const quiverAngle = state.mode === 'shake'
+      ? Math.sin(state.time * 13) * 0.14
+      : Math.sin(state.time * 2.6) * 0.045;
+    drawPalomarHookAndBait(hookX, hookY, quiverY, quiverAngle, state.current);
+
+    // 6. Striking Fish (when Fish Strike mode active)
+    if (ease > 0.02) {
+      const baitMouthX = hookX + (state.bait === 'ewg-worm' ? 28 : 22);
+      const baitMouthY = hookY - (state.bait === 'ewg-worm' ? 2 : 8);
+      const startFishX = baitMouthX + 180;
+      const fx = startFishX + (baitMouthX - startFishX) * Math.min(1, ease * 1.45);
+      const fy = baitMouthY + Math.sin(state.time * 6) * 3;
+      drawStrikingFish(fx, fy, -0.14 * ease);
+    }
+
+    // 7. Technical Component Callout Labels
+    const baitTitle = state.bait === 'nose-worm'
+      ? 'Nose-Hooked Finesse Worm'
+      : (state.bait === 'ewg-worm' ? 'Weedless EWG Worm' : 'Finesse Fluke Minnow');
+    const weightTitle = state.weight === 'cylinder'
+      ? 'Cylinder Drop-Shot Weight'
+      : 'Teardrop Drop-Shot Weight';
+
+    drawCallout(
+      knotX, knotY,
+      Math.max(150, knotX - 42), knotY - 18,
+      'FG / Uni Leader Knot',
+      'Braid to Fluorocarbon',
+      'left'
+    );
+
+    drawCallout(
+      hookX, hookY,
+      Math.max(165, hookX - 48), hookY + 6,
+      'Palomar Direct-Tie Hook',
+      'Point UP • No Dropper Loop',
+      'left'
+    );
+
+    drawCallout(
+      hookX + 58, hookY - 12,
+      Math.min(width - 170, hookX + 112), hookY - 46,
+      baitTitle,
+      `Suspended ${state.dropInches}" Off Bottom`,
+      'right'
+    );
+
+    drawCallout(
+      (hookX + weightX) * 0.5 + currentBow * 0.35, (hookY + weightY) * 0.5,
+      Math.max(155, weightX - 54), (hookY + weightY) * 0.5,
+      `${state.dropInches}" Tag-End Drop`,
+      'Taut Vertical Leader',
+      'left'
+    );
+
+    drawCallout(
+      weightX + 6, weightY - 8,
+      Math.min(width - 175, weightX + 58), weightY - 22,
+      weightTitle,
+      'Line-Pinch Swivel • Holds Bottom',
+      'right'
+    );
+
+    requestAnimationFrame(render);
+  }
+
+  requestAnimationFrame(render);
+})();
+</script>
+</body>
+</html>
