@@ -1,0 +1,1001 @@
+<!DOCTYPE html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wacky Rig — Interactive Animation</title>
+<style>
+  :root {
+    --bg-outer: #060f18;
+    --bg-panel: #0b1927;
+    --bg-ctrl: #102438;
+    --bg-btn: #152e47;
+    --bg-btn-hover: #1d3f61;
+    --border: #1e3b56;
+    --accent: #0ea5e9;
+    --accent-bright: #38bdf8;
+    --text-main: #f1f5f9;
+    --text-muted: #94a3b8;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg-outer);
+    color: var(--text-main);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    overflow: hidden;
+    user-select: none;
+  }
+  .top-bar {
+    background: var(--bg-panel);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .title-area h1 {
+    font-size: 16px;
+    font-weight: 700;
+    color: #ffffff;
+    letter-spacing: 0.2px;
+  }
+  .title-area p {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-top: 2px;
+  }
+  .top-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .mode-badge {
+    background: var(--bg-ctrl);
+    border: 1px solid var(--border);
+    color: var(--accent-bright);
+    font-size: 12px;
+    font-weight: 600;
+    padding: 6px 12px;
+    border-radius: 6px;
+  }
+  .btn-toggle {
+    background: var(--accent);
+    border: 1px solid var(--accent-bright);
+    color: #ffffff;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 6px 12px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .btn-toggle.off {
+    background: var(--bg-btn);
+    border-color: var(--border);
+    color: var(--text-muted);
+  }
+  .stage {
+    flex: 1;
+    position: relative;
+    width: 100%;
+    min-height: 0;
+  }
+  canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    cursor: pointer;
+  }
+  .bottom-panel {
+    background: var(--bg-panel);
+    border-top: 1px solid var(--border);
+    padding: 12px 20px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .ctrl-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .ctrl-cluster {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .ctrl-label {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.7px;
+    color: var(--text-muted);
+    min-width: 82px;
+  }
+  .btn-group {
+    display: inline-flex;
+    background: rgba(6, 15, 24, 0.65);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 3px;
+    gap: 3px;
+  }
+  .btn-opt {
+    background: transparent;
+    border: 1px solid transparent;
+    color: var(--text-main);
+    font-size: 12px;
+    font-weight: 600;
+    padding: 5px 11px;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .btn-opt:hover {
+    background: var(--bg-btn-hover);
+  }
+  .btn-opt.active {
+    background: var(--accent);
+    border-color: var(--accent-bright);
+    color: #ffffff;
+  }
+  .sliders-wrap {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .slider-wrap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .slider-wrap span {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-muted);
+  }
+  input[type="range"] {
+    width: 96px;
+    accent-color: var(--accent-bright);
+    cursor: pointer;
+  }
+  .readout {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--accent-bright);
+    min-width: 44px;
+  }
+</style>
+</head>
+<body>
+
+<div class="top-bar">
+  <div class="title-area">
+    <h1>Wacky Rig (Center-Hooked Finesse Stickbait)</h1>
+    <p>Center Silicone O-Ring &bull; Wide-Gap Finesse Hook &bull; Hypnotic Shimmy Fall &bull; Dock &amp; Grass Edge Specialist</p>
+  </div>
+  <div class="top-actions">
+    <div class="mode-badge" id="modeBadge">Mode: Slow Flutter Fall</div>
+    <button class="btn-toggle" id="labelsBtn">Labels: ON</button>
+  </div>
+</div>
+
+<div class="stage">
+  <canvas id="rigCanvas"></canvas>
+</div>
+
+<div class="bottom-panel">
+  <div class="ctrl-row">
+    <div class="ctrl-cluster">
+      <span class="ctrl-label">Action:</span>
+      <div class="btn-group" id="actionGroup">
+        <button class="btn-opt active" data-action="fall">Slow Flutter Fall</button>
+        <button class="btn-opt" data-action="twitch">Slack-Line Twitch</button>
+        <button class="btn-opt" data-action="strike">Bite &amp; Sweep Set</button>
+      </div>
+    </div>
+    <div class="sliders-wrap">
+      <div class="slider-wrap">
+        <span>Cadence</span>
+        <input type="range" id="cadenceSlider" min="0.4" max="2.0" step="0.1" value="1.0">
+        <span class="readout" id="cadenceReadout">1.0x</span>
+      </div>
+      <div class="slider-wrap">
+        <span>Current</span>
+        <input type="range" id="currentSlider" min="0.0" max="2.0" step="0.1" value="0.3">
+        <span class="readout" id="currentReadout">0.3 kt</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="ctrl-row">
+    <div class="ctrl-cluster">
+      <span class="ctrl-label">Stickbait:</span>
+      <div class="btn-group" id="wormGroup">
+        <button class="btn-opt active" data-worm="gp">5" Green Pumpkin</button>
+        <button class="btn-opt" data-worm="wm">5" Watermelon Red</button>
+        <button class="btn-opt" data-worm="pink">5" Bubblegum / Pink</button>
+      </div>
+    </div>
+    <div class="ctrl-cluster">
+      <span class="ctrl-label">Rigging:</span>
+      <div class="btn-group" id="rigGroup">
+        <button class="btn-opt active" data-rig="oring">Silicone O-Ring + Exposed</button>
+        <button class="btn-opt" data-rig="weedless">Weedless Wire-Guard Hook</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="ctrl-row">
+    <div class="ctrl-cluster">
+      <span class="ctrl-label">Weighting:</span>
+      <div class="btn-group" id="weightGroup">
+        <button class="btn-opt active" data-weight="weightless">Weightless (Horizontal Shimmy)</button>
+        <button class="btn-opt" data-weight="neko">1/16 oz Nail Weight (Neko)</button>
+      </div>
+    </div>
+    <div class="ctrl-cluster">
+      <span class="ctrl-label">Target Cover:</span>
+      <div class="btn-group" id="coverGroup">
+        <button class="btn-opt active" data-cover="dock">Dock Pilings &amp; Shade</button>
+        <button class="btn-opt" data-cover="grass">Submerged Grass Edge</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const canvas = document.getElementById('rigCanvas');
+  const ctx = canvas.getContext('2d');
+  const modeBadge = document.getElementById('modeBadge');
+  const labelsBtn = document.getElementById('labelsBtn');
+  const cadenceSlider = document.getElementById('cadenceSlider');
+  const cadenceReadout = document.getElementById('cadenceReadout');
+  const currentSlider = document.getElementById('currentSlider');
+  const currentReadout = document.getElementById('currentReadout');
+
+  const ACTIONS = ['fall', 'twitch', 'strike'];
+  const state = {
+    action: 'fall',
+    worm: 'gp',
+    rig: 'oring',
+    weight: 'weightless',
+    cover: 'dock',
+    cadence: 1.0,
+    current: 0.3,
+    labels: true
+  };
+
+  let W = 900;
+  let H = 480;
+  let dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+  function resize() {
+    const rect = canvas.parentElement.getBoundingClientRect();
+    W = Math.max(320, rect.width);
+    H = Math.max(240, rect.height);
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = W * dpr;
+    canvas.height = H * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  let fallCycle = 0.0;
+
+  function updateUI() {
+    document.querySelectorAll('#actionGroup .btn-opt').forEach(b => {
+      b.classList.toggle('active', b.dataset.action === state.action);
+    });
+    document.querySelectorAll('#wormGroup .btn-opt').forEach(b => {
+      b.classList.toggle('active', b.dataset.worm === state.worm);
+    });
+    document.querySelectorAll('#rigGroup .btn-opt').forEach(b => {
+      b.classList.toggle('active', b.dataset.rig === state.rig);
+    });
+    document.querySelectorAll('#weightGroup .btn-opt').forEach(b => {
+      b.classList.toggle('active', b.dataset.weight === state.weight);
+    });
+    document.querySelectorAll('#coverGroup .btn-opt').forEach(b => {
+      b.classList.toggle('active', b.dataset.cover === state.cover);
+    });
+
+    const modeNames = {
+      fall: 'Mode: Slow Flutter Fall',
+      twitch: 'Mode: Slack-Line Twitch',
+      strike: 'Mode: Bite & Sweep Set'
+    };
+    modeBadge.textContent = modeNames[state.action];
+    labelsBtn.textContent = 'Labels: ' + (state.labels ? 'ON' : 'OFF');
+    labelsBtn.classList.toggle('off', !state.labels);
+    cadenceReadout.textContent = state.cadence.toFixed(1) + 'x';
+    currentReadout.textContent = state.current.toFixed(1) + ' kt';
+  }
+
+  document.querySelectorAll('#actionGroup .btn-opt').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.action = btn.dataset.action;
+      if (state.action === 'fall') fallCycle = 0.0;
+      updateUI();
+    });
+  });
+  document.querySelectorAll('#wormGroup .btn-opt').forEach(btn => {
+    btn.addEventListener('click', () => { state.worm = btn.dataset.worm; updateUI(); });
+  });
+  document.querySelectorAll('#rigGroup .btn-opt').forEach(btn => {
+    btn.addEventListener('click', () => { state.rig = btn.dataset.rig; updateUI(); });
+  });
+  document.querySelectorAll('#weightGroup .btn-opt').forEach(btn => {
+    btn.addEventListener('click', () => { state.weight = btn.dataset.weight; updateUI(); });
+  });
+  document.querySelectorAll('#coverGroup .btn-opt').forEach(btn => {
+    btn.addEventListener('click', () => { state.cover = btn.dataset.cover; updateUI(); });
+  });
+  labelsBtn.addEventListener('click', () => { state.labels = !state.labels; updateUI(); });
+  cadenceSlider.addEventListener('input', (e) => {
+    state.cadence = parseFloat(e.target.value);
+    updateUI();
+  });
+  currentSlider.addEventListener('input', (e) => {
+    state.current = parseFloat(e.target.value);
+    updateUI();
+  });
+  canvas.addEventListener('click', () => {
+    const idx = ACTIONS.indexOf(state.action);
+    state.action = ACTIONS[(idx + 1) % ACTIONS.length];
+    if (state.action === 'fall') fallCycle = 0.0;
+    updateUI();
+  });
+
+  function roundRect(x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.lineTo(x + w - r, y);
+    ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+    ctx.lineTo(x + w, y + h - r);
+    ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    ctx.lineTo(x + r, y + h);
+    ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+    ctx.lineTo(x, y + r);
+    ctx.quadraticCurveTo(x, y, x + r, y);
+    ctx.closePath();
+  }
+
+  const specks = Array.from({ length: 40 }, () => ({
+    x: Math.random(),
+    y: 0.16 + Math.random() * 0.74,
+    r: 0.8 + Math.random() * 1.4,
+    spd: 0.14 + Math.random() * 0.28,
+    a: 0.14 + Math.random() * 0.22
+  }));
+
+  let t = 0;
+  let strikeAmt = 0;
+
+  function drawSwivel(x, y, angle) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(angle);
+
+    ctx.strokeStyle = '#cbd5e1';
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.arc(-8, 0, 2.5, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(8, 0, 2.5, 0, Math.PI * 2);
+    ctx.stroke();
+
+    const bg = ctx.createLinearGradient(-5, -2.8, 5, 2.8);
+    bg.addColorStop(0, '#475569');
+    bg.addColorStop(0.5, '#1e293b');
+    bg.addColorStop(1, '#0f172a');
+    ctx.fillStyle = bg;
+    roundRect(-5, -2.8, 10, 5.6, 2);
+    ctx.fill();
+    ctx.strokeStyle = '#94a3b8';
+    ctx.lineWidth = 0.85;
+    ctx.stroke();
+
+    ctx.restore();
+  }
+
+  function drawWackyWormAndHook(cx, cy, tiltAngle, flexAmt, wormType, rigType, weightType) {
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(tiltAngle);
+
+    // Color palettes for 5" Stickbait
+    const palettes = {
+      gp: {
+        top: '#365314',
+        mid: '#4d7c0f',
+        bot: '#65a30d',
+        stroke: '#1a2e05',
+        flake1: '#090d16',
+        flake2: '#a855f7'
+      },
+      wm: {
+        top: '#15803d',
+        mid: '#22c55e',
+        bot: '#4ade80',
+        stroke: '#14532d',
+        flake1: '#ef4444',
+        flake2: '#090d16'
+      },
+      pink: {
+        top: '#db2777',
+        mid: '#f472b6',
+        bot: '#fbcfe8',
+        stroke: '#9d174d',
+        flake1: '#ffffff',
+        flake2: '#38bdf8'
+      }
+    };
+    const pal = palettes[wormType];
+
+    // Calculate flexible worm centerline points from -62 to +62
+    // In weightless mode, both ends pulse symmetrically up/down; in Neko mode, left head dips lower with nail weight
+    const nekoBias = weightType === 'neko' ? 14 : 0;
+    const leftTipY = flexAmt * 22 + nekoBias;
+    const rightTipY = flexAmt * 22 - nekoBias * 0.45;
+    const midLeftY = flexAmt * 8 + nekoBias * 0.4;
+    const midRightY = flexAmt * 8 - nekoBias * 0.15;
+
+    // 1. Back pass of Wacky Finesse Hook (shank & lower bend behind worm center)
+    ctx.save();
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+
+    const drawHookCurve = () => {
+      ctx.beginPath();
+      // Hook eye at (0, -24), vertical shank down to (-3, -8), wide round bend around (0, +10), point curving back up to (+9, -5)
+      ctx.moveTo(0, -21);
+      ctx.lineTo(-2, -10);
+      ctx.bezierCurveTo(-13, -6, -13, 12, 0, 12);
+      ctx.bezierCurveTo(12, 12, 13, -1, 8, -7);
+    };
+
+    ctx.strokeStyle = '#090d16';
+    ctx.lineWidth = 4.0;
+    drawHookCurve();
+    ctx.stroke();
+
+    const hg = ctx.createLinearGradient(-12, -22, 12, 12);
+    hg.addColorStop(0, '#94a3b8');
+    hg.addColorStop(0.5, '#f8fafc');
+    hg.addColorStop(1, '#64748b');
+    ctx.strokeStyle = hg;
+    ctx.lineWidth = 2.3;
+    drawHookCurve();
+    ctx.stroke();
+    ctx.restore();
+
+    // 2. Soft Plastic Stickbait Body (Senko-style ribbed cylinder with tapered ends)
+    ctx.save();
+    const wormGrad = ctx.createLinearGradient(0, -8, 0, 10);
+    wormGrad.addColorStop(0, pal.top);
+    wormGrad.addColorStop(0.5, pal.mid);
+    wormGrad.addColorStop(1, pal.bot);
+    ctx.fillStyle = wormGrad;
+
+    ctx.beginPath();
+    // Top profile left-to-right
+    ctx.moveTo(-62, leftTipY);
+    ctx.quadraticCurveTo(-56, leftTipY - 4.2, -32, midLeftY - 5.2);
+    ctx.quadraticCurveTo(-12, -5.6, 0, -5.6);
+    ctx.quadraticCurveTo(12, -5.6, 32, midRightY - 5.2);
+    ctx.quadraticCurveTo(56, rightTipY - 4.2, 62, rightTipY);
+    // Bottom profile right-to-left
+    ctx.quadraticCurveTo(56, rightTipY + 4.2, 32, midRightY + 5.2);
+    ctx.quadraticCurveTo(12, 5.6, 0, 5.6);
+    ctx.quadraticCurveTo(-12, 5.6, -32, midLeftY + 5.2);
+    ctx.quadraticCurveTo(-56, leftTipY + 4.2, -62, leftTipY);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.strokeStyle = pal.stroke;
+    ctx.lineWidth = 1.1;
+    ctx.stroke();
+
+    // Molded Senko ring ribs & smooth egg sack in middle (-10 to +10)
+    ctx.strokeStyle = 'rgba(15, 23, 42, 0.28)';
+    ctx.lineWidth = 0.9;
+    for (let rx = -52; rx <= 52; rx += 4.5) {
+      if (Math.abs(rx) < 11) continue; // Smooth egg-sack center
+      const tNorm = rx / 62;
+      const yOff = rx < 0
+        ? (tNorm * tNorm) * leftTipY
+        : (tNorm * tNorm) * rightTipY;
+      ctx.beginPath();
+      ctx.moveTo(rx, yOff - 4.3);
+      ctx.lineTo(rx, yOff + 4.3);
+      ctx.stroke();
+    }
+
+    // Salt & glitter flecks along body
+    const fleckOffsets = [
+      [-46, -1.5, 1], [-38, 2.0, 2], [-26, -2.2, 1], [-18, 1.8, 2],
+      [-6, -2.0, 1], [5, 2.2, 2], [18, -1.8, 1], [28, 2.0, 2],
+      [40, -1.6, 1], [48, 1.5, 2]
+    ];
+    fleckOffsets.forEach(([fx, fy, which]) => {
+      const tNorm = fx / 62;
+      const yOff = fx < 0
+        ? (tNorm * tNorm) * leftTipY
+        : (tNorm * tNorm) * rightTipY;
+      ctx.fillStyle = which === 1 ? pal.flake1 : pal.flake2;
+      ctx.beginPath();
+      ctx.arc(fx, yOff + fy, 1.05, 0, Math.PI * 2);
+      ctx.fill();
+    });
+
+    // Optional 1/16 oz Tungsten Nail Weight inserted in left nose tip (Neko Rig)
+    if (weightType === 'neko') {
+      ctx.save();
+      ctx.translate(-61, leftTipY);
+      const headAngle = Math.atan2(leftTipY - midLeftY, -30);
+      ctx.rotate(headAngle);
+      const ng = ctx.createLinearGradient(-4, -3, 6, 3);
+      ng.addColorStop(0, '#f8fafc');
+      ng.addColorStop(0.5, '#64748b');
+      ng.addColorStop(1, '#1e293b');
+      ctx.fillStyle = ng;
+      roundRect(-4.5, -2.6, 8, 5.2, 1.5);
+      ctx.fill();
+      ctx.strokeStyle = '#cbd5e1';
+      ctx.lineWidth = 0.8;
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    ctx.restore();
+
+    // 3. Center Rigging Band: Silicone O-Ring OR Direct-Pierced Worm + Weedless Wire Guard
+    if (rigType === 'oring') {
+      // Black/translucent silicone O-ring band wrapped tightly around worm center
+      ctx.save();
+      ctx.fillStyle = '#090d16';
+      roundRect(-2.6, -6.4, 5.2, 12.8, 2.2);
+      ctx.fill();
+      ctx.strokeStyle = '#64748b';
+      ctx.lineWidth = 0.9;
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // 4. Front pass of Hook (eye at top, emergent hook point + barb above O-ring, optional wire weedguard)
+    ctx.save();
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+
+    // Hook eye
+    ctx.strokeStyle = '#090d16';
+    ctx.lineWidth = 3.8;
+    ctx.beginPath();
+    ctx.arc(0, -23.5, 2.7, 0, Math.PI * 2);
+    ctx.stroke();
+
+    ctx.strokeStyle = '#f8fafc';
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.arc(0, -23.5, 2.7, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // Hook shank above worm
+    ctx.strokeStyle = '#090d16';
+    ctx.lineWidth = 3.8;
+    ctx.beginPath();
+    ctx.moveTo(0, -20.8);
+    ctx.lineTo(-2, -6.2);
+    ctx.stroke();
+
+    ctx.strokeStyle = '#f8fafc';
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.moveTo(0, -20.8);
+    ctx.lineTo(-2, -6.2);
+    ctx.stroke();
+
+    // Emergent wide-gap hook point & barb riding cleanly under O-ring / through center
+    ctx.strokeStyle = '#090d16';
+    ctx.lineWidth = 3.8;
+    ctx.beginPath();
+    ctx.moveTo(10.5, -2.5);
+    ctx.quadraticCurveTo(10.2, -5.8, 7.5, -8.2);
+    ctx.stroke();
+
+    ctx.strokeStyle = '#f8fafc';
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.moveTo(10.5, -2.5);
+    ctx.quadraticCurveTo(10.2, -5.8, 7.5, -8.2);
+    ctx.stroke();
+
+    // Sharp hook point & barb
+    ctx.fillStyle = '#f8fafc';
+    ctx.beginPath();
+    ctx.moveTo(7.5, -8.2);
+    ctx.lineTo(10.2, -6.2);
+    ctx.lineTo(8.3, -5.6);
+    ctx.closePath();
+    ctx.fill();
+
+    // Optional Titanium Wire Weed Guard from eye down to hook point
+    if (rigType === 'weedless') {
+      ctx.strokeStyle = 'rgba(226, 232, 240, 0.85)';
+      ctx.lineWidth = 1.15;
+      ctx.beginPath();
+      ctx.moveTo(1.5, -22);
+      ctx.quadraticCurveTo(9, -16, 8.2, -8.5);
+      ctx.stroke();
+    }
+
+    ctx.restore();
+    ctx.restore();
+  }
+
+  function drawLargemouthBass(x, y, mouthOpen, tailPhase, alphaVal) {
+    if (alphaVal <= 0.01) return;
+    ctx.save();
+    ctx.globalAlpha = Math.max(0, Math.min(1, alphaVal));
+    ctx.translate(x, y);
+
+    const wag = Math.sin(tailPhase * 15) * 10;
+
+    // Largemouth Bass silhouette facing left
+    const bodyGrad = ctx.createLinearGradient(0, -38, 0, 36);
+    bodyGrad.addColorStop(0, '#14532d');
+    bodyGrad.addColorStop(0.32, '#3f6212');
+    bodyGrad.addColorStop(0.62, '#a3e635');
+    bodyGrad.addColorStop(1, '#f8fafc');
+    ctx.fillStyle = bodyGrad;
+
+    ctx.beginPath();
+    ctx.moveTo(-2, -6 - mouthOpen * 12);
+    ctx.quadraticCurveTo(32, -38, 84, -32 + wag * 0.25);
+    ctx.quadraticCurveTo(122, -22 + wag * 0.5, 152, -11 + wag * 0.85);
+    // Broad tail fin
+    ctx.lineTo(182, -27 + wag * 1.25);
+    ctx.lineTo(175, wag * 1.15);
+    ctx.lineTo(182, 27 + wag * 1.25);
+    ctx.lineTo(152, 11 + wag * 0.85);
+    ctx.quadraticCurveTo(120, 26 + wag * 0.5, 76, 32 + wag * 0.2);
+    ctx.quadraticCurveTo(32, 34, 2, 12 + mouthOpen * 14);
+    ctx.lineTo(28, 3);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.strokeStyle = '#1a2e05';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
+    // Spiky anterior + soft posterior dorsal fin
+    ctx.fillStyle = 'rgba(63, 98, 18, 0.78)';
+    ctx.beginPath();
+    ctx.moveTo(46, -32);
+    ctx.lineTo(62, -49);
+    ctx.lineTo(78, -45);
+    ctx.lineTo(86, -33);
+    ctx.lineTo(104, -46);
+    ctx.lineTo(124, -24 + wag * 0.35);
+    ctx.closePath();
+    ctx.fill();
+
+    // Characteristic dark lateral blotch stripe
+    ctx.fillStyle = 'rgba(9, 13, 22, 0.42)';
+    [48, 66, 84, 102, 120].forEach((bx, idx) => {
+      ctx.beginPath();
+      ctx.ellipse(bx, -2 + Math.sin(idx) * 2 + wag * (idx * 0.08), 7, 4.5, 0.1, 0, Math.PI * 2);
+      ctx.fill();
+    });
+
+    // Gill plate
+    ctx.strokeStyle = '#14532d';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.arc(38, 0, 16, 2.3, 3.8);
+    ctx.stroke();
+
+    // Amber-gold bass eye
+    ctx.fillStyle = '#facc15';
+    ctx.beginPath();
+    ctx.arc(20, -11, 4.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#090d16';
+    ctx.beginPath();
+    ctx.arc(19.2, -11, 2.4, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.restore();
+  }
+
+  function drawCallout(anchorX, anchorY, boxX, boxY, title, sub, accentColor) {
+    const padX = 10;
+    ctx.font = '700 11.5px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+    const w1 = ctx.measureText(title).width;
+    ctx.font = '500 10px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+    const w2 = ctx.measureText(sub).width;
+    const bw = Math.max(w1, w2) + padX * 2;
+    const bh = 38;
+
+    const clampedX = Math.max(12, Math.min(W - bw - 12, boxX));
+    const clampedY = Math.max(12, Math.min(H - bh - 12, boxY));
+
+    const targetX = Math.max(clampedX + 10, Math.min(clampedX + bw - 10, anchorX));
+    const targetY = anchorY < clampedY ? clampedY : (anchorY > clampedY + bh ? clampedY + bh : clampedY + bh * 0.5);
+
+    ctx.save();
+    ctx.strokeStyle = accentColor;
+    ctx.lineWidth = 1.2;
+    ctx.setLineDash([3, 3]);
+    ctx.beginPath();
+    ctx.moveTo(anchorX, anchorY);
+    ctx.lineTo(targetX, targetY);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    ctx.fillStyle = accentColor;
+    ctx.beginPath();
+    ctx.arc(anchorX, anchorY, 3, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = 'rgba(11, 25, 39, 0.92)';
+    ctx.strokeStyle = accentColor;
+    ctx.lineWidth = 1.15;
+    roundRect(clampedX, clampedY, bw, bh, 6);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '700 11.5px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'top';
+    ctx.fillText(title, clampedX + padX, clampedY + 6.5);
+
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = '500 10px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+    ctx.fillText(sub, clampedX + padX, clampedY + 21);
+
+    ctx.restore();
+  }
+
+  function render() {
+    const dt = 0.016;
+    t += dt * state.cadence;
+
+    if (state.action === 'fall') {
+      fallCycle += dt * 0.34 * state.cadence;
+      if (fallCycle > 1.25) fallCycle = 0.0;
+    } else {
+      fallCycle += (0.65 - fallCycle) * 0.08;
+    }
+
+    const targetStrike = state.action === 'strike' ? 1 : 0;
+    strikeAmt += (targetStrike - strikeAmt) * 0.085;
+
+    ctx.clearRect(0, 0, W, H);
+
+    const surfY = 58;
+
+    // Above-water sky band
+    const skyGrad = ctx.createLinearGradient(0, 0, 0, surfY);
+    skyGrad.addColorStop(0, '#040b13');
+    skyGrad.addColorStop(1, '#081828');
+    ctx.fillStyle = skyGrad;
+    ctx.fillRect(0, 0, W, surfY);
+
+    // Water column background
+    const waterGrad = ctx.createLinearGradient(0, surfY, 0, H);
+    waterGrad.addColorStop(0, '#08223a');
+    waterGrad.addColorStop(0.55, '#071c30');
+    waterGrad.addColorStop(1, '#04111e');
+    ctx.fillStyle = waterGrad;
+    ctx.fillRect(0, surfY, W, H - surfY);
+
+    // Subtle underwater light rays
+    ctx.save();
+    for (let i = 0; i < 4; i++) {
+      const rx = W * (0.22 + i * 0.19) + Math.sin(t * 0.4 + i) * 14;
+      const rg = ctx.createLinearGradient(rx, surfY, rx + 45, H * 0.88);
+      rg.addColorStop(0, 'rgba(56, 189, 248, 0.05)');
+      rg.addColorStop(1, 'rgba(56, 189, 248, 0)');
+      ctx.fillStyle = rg;
+      ctx.beginPath();
+      ctx.moveTo(rx - 20, surfY);
+      ctx.lineTo(rx + 25, surfY);
+      ctx.lineTo(rx + 85, H * 0.88);
+      ctx.lineTo(rx + 12, H * 0.88);
+      ctx.closePath();
+      ctx.fill();
+    }
+    ctx.restore();
+
+    const bottomY = H - 28;
+
+    // Cover scenery on right side: Dock Piling OR Submerged Grass Edge
+    if (state.cover === 'dock') {
+      const pilingX = W - 86;
+      // Dock overhead deck beam
+      ctx.fillStyle = '#1e293b';
+      ctx.fillRect(pilingX - 42, 16, 118, 16);
+      ctx.strokeStyle = '#334155';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(pilingX - 42, 16, 118, 16);
+
+      // Vertical timber piling
+      const pilingGrad = ctx.createLinearGradient(pilingX, 0, pilingX + 46, 0);
+      pilingGrad.addColorStop(0, '#1e293b');
+      pilingGrad.addColorStop(0.4, '#334155');
+      pilingGrad.addColorStop(1, '#0f172a');
+      ctx.fillStyle = pilingGrad;
+      ctx.fillRect(pilingX, 32, 46, H - 52);
+
+      // Shade shadow cast under dock
+      const shadeGrad = ctx.createLinearGradient(pilingX - 60, surfY, pilingX, surfY + 120);
+      shadeGrad.addColorStop(0, 'rgba(2, 6, 23, 0.45)');
+      shadeGrad.addColorStop(1, 'rgba(2, 6, 23, 0)');
+      ctx.fillStyle = shadeGrad;
+      ctx.fillRect(pilingX - 60, surfY, 60, H - surfY - 28);
+    } else {
+      // Submerged Hydrilla / Grass Bed along right bottom
+      ctx.save();
+      for (let gx = W * 0.56; gx < W - 16; gx += 14) {
+        const bladeH = 85 + Math.sin(gx * 0.25) * 38;
+        const sway = Math.sin(t * 1.4 + gx * 0.05) * (8 + state.current * 10);
+        ctx.strokeStyle = gx % 28 === 0 ? 'rgba(34, 197, 94, 0.32)' : 'rgba(21, 128, 61, 0.38)';
+        ctx.lineWidth = 3.2;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(gx, bottomY + 2);
+        ctx.quadraticCurveTo(gx + sway * 0.5, bottomY - bladeH * 0.5, gx + sway, bottomY - bladeH);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    // Bottom contour
+    const sandGrad = ctx.createLinearGradient(0, bottomY - 10, 0, H);
+    sandGrad.addColorStop(0, '#162836');
+    sandGrad.addColorStop(1, '#0b1620');
+    ctx.fillStyle = sandGrad;
+    ctx.beginPath();
+    ctx.moveTo(0, H);
+    for (let bx = 0; bx <= W; bx += 40) {
+      ctx.lineTo(bx, bottomY + Math.sin(bx * 0.015) * 4);
+    }
+    ctx.lineTo(W, H);
+    ctx.closePath();
+    ctx.fill();
+
+    // Current particles
+    specks.forEach(p => {
+      p.x += dt * p.spd * (0.1 + state.current * 0.5);
+      if (p.x > 1.02) p.x = -0.02;
+      const px = p.x * W;
+      const py = p.y * H;
+      if (py > surfY + 6) {
+        ctx.fillStyle = `rgba(186, 230, 253, ${p.a})`;
+        ctx.beginPath();
+        ctx.arc(px, py, p.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    });
+
+    // Surface wave line
+    ctx.strokeStyle = 'rgba(56, 189, 248, 0.55)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    for (let sx = 0; sx <= W; sx += 20) {
+      const sy = surfY + Math.sin(sx * 0.025 + t * 2.2) * 2.2;
+      if (sx === 0) ctx.moveTo(sx, sy);
+      else ctx.lineTo(sx, sy);
+    }
+    ctx.stroke();
+
+    // Top-left status text
+    ctx.save();
+    ctx.fillStyle = 'rgba(148, 163, 184, 0.8)';
+    ctx.font = '600 11px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText(`CURRENT: ${state.current.toFixed(1)} KT →   |   CADENCE: ${state.cadence.toFixed(1)}X`, 18, 22);
+    ctx.restore();
+
+    // Kinematics for Slow Flutter Fall, Slack-Line Twitch, and Bite & Sweep Set
+    const rodX = 36;
+    const rodY = 36 - strikeAmt * 16;
+    const currentSweep = state.current * 28;
+
+    const fallProgress = Math.min(1.0, fallCycle);
+    const twitchPulse = state.action === 'twitch' ? Math.max(0, Math.sin(t * 4.2)) : 0;
+
+    const baseWormX = W * 0.45 + currentSweep + Math.sin(t * 1.4) * 8;
+    const fallStartY = surfY + 38;
+    const fallEndY = bottomY - 46;
+
+    let wormX = baseWormX + strikeAmt * 28;
+    let wormY = state.action === 'fall'
+      ? fallStartY + (fallEndY - fallStartY) * fallProgress
+      : (H * 0.56 - twitchPulse * 28 - strikeAmt * 18);
+
+    // Signature wacky shimmy flex: ends flutter up/down as bait falls or twitches
+    const shimmyFreq = state.action === 'fall' ? 7.5 : (state.action === 'twitch' ? 11.0 : 4.0);
+    const shimmyAmp = state.action === 'fall'
+      ? (1 - fallProgress * 0.25) * 0.85
+      : (0.45 + twitchPulse * 0.65) * (1 - strikeAmt * 0.6);
+    const flexAmt = Math.sin(t * shimmyFreq) * shimmyAmp;
+    const wormTilt = Math.cos(t * 2.2) * 0.09 - twitchPulse * 0.14 - strikeAmt * 0.12;
+
+    // Swivel sits ~72px above the hook eye to join braided mainline to fluorocarbon leader
+    const hookEyeX = wormX + Math.sin(wormTilt) * 23.5;
+    const hookEyeY = wormY - Math.cos(wormTilt) * 23.5;
+
+    const swivelX = hookEyeX - 18 - currentSweep * 0.35 - strikeAmt * 18;
+    const swivelY = hookEyeY - 78 + twitchPulse * 6 + strikeAmt * 10;
+
+    // 1. Braided Mainline (Rod Tip -> Slack Water Entry -> Barrel Swivel)
+    ctx.save();
+    ctx.strokeStyle = strikeAmt > 0.3 ? '#38bdf8' : '#22d3ee';
+    ctx.lineWidth = 2.05;
+    ctx.beginPath();
+    ctx.moveTo(rodX, rodY);
+    const slackBow = (1 - strikeAmt) * (44 - twitchPulse * 22);
+    ctx.quadraticCurveTo(
+      (rodX + swivelX) * 0.46,
+      Math.max(surfY + 12, (rodY + swivelY) * 0.55) + slackBow,
+      swivelX,
+      swivelY
+    );
+    ctx.stroke();
+    ctx.restore();
+
+    // 2. Fluorocarbon Leader (Swivel -> Hook Eye, bowing naturally during slack fall/twitch)
+    ctx.save();
+    ctx.strokeStyle = 'rgba(226, 232, 240, 0.82)';
+    ctx.lineWidth = 1.65;
+    ctx.beginPath();
+    ctx.moveTo(swivelX, swivelY);
+    const leaderBow = (1 - strikeAmt) * (16 - twitchPulse * 10);
+    ctx.quadraticCurveTo(
+      (swivelX + hookEyeX) * 0.5 - leaderBow,
+      (swivelY + hookEyeY) * 0.5 + leaderBow * 0.4,
+      hookEyeX,
+      hookEyeY
+    );
+    ctx.stroke();
+    ctx.restore();
+
+    // Draw Small Barrel Swivel
+    const swivelAngle = Math.atan2(hookEyeY - swivelY, hookEyeX - swivelX);
+    drawSwivel(swivelX, swivelY, swivelAngle);
+
+    // Draw Center-Hooked Stickbait, Silicone O-Ring & Finesse Hook
+    drawWackyWormAndHook(wormX, wormY, wormTilt, flexAmt, state.worm, state.rig, state.weight);
+
+    // Predator Largemouth Bass inhaling the fluttering stickbait on Strike
+    if (strikeAmt > 0.02) {
+      const fishOffsetX = (1 - strikeAmt) * 195 + 48;
+      const fishMouthOpen = Math.sin(Math.min(1, strikeAmt * 1.4) * Math.PI) * 0.95 + 0.15;
+      drawLargemouthBass(wormX + fishOffsetX, wormY + 2, fishMouthOpen, t, strikeAmt * 1.35);
+
+      if (strikeAmt > 0.35) {
+        ctx.save();
+        ctx.globalAlpha = Math.min(1, (strikeAmt - 0.35) * 1.5);
+        ctx.fillStyle = '#fde047';
+        ctx.font = '700 11px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText('LINE JUMPS ON THE FALL — SWEEP HOOKSET!', wormX - 45, surfY - 14);
+        ctx.restore();
+      }
