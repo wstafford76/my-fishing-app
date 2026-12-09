@@ -2,500 +2,498 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Carolina Rig — Interactive Technical Animation</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>Carolina &amp; Santee Cooper Rig Animation</title>
 <style>
-  :root {
-    --bg-deep: #07111a;
-    --bg-panel: rgba(11, 24, 37, 0.92);
-    --border-subtle: rgba(100, 175, 225, 0.18);
-    --border-active: rgba(56, 189, 248, 0.65);
-    --text-primary: #e6f2fa;
-    --text-muted: #8aa8be;
-    --accent-cyan: #38bdf8;
-    --accent-amber: #fbbf24;
-    --accent-coral: #fb7185;
-    --accent-emerald: #34d399;
-  }
-
   * {
     box-sizing: border-box;
     margin: 0;
     padding: 0;
-    user-select: none;
-    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
   }
-
   html, body {
     width: 100%;
     height: 100%;
-    background: var(--bg-deep);
-    color: var(--text-primary);
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    background: #07111a;
+    color: #e2edf5;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     overflow: hidden;
+    user-select: none;
+  }
+  #app {
     display: flex;
     flex-direction: column;
+    width: 100%;
+    height: 100%;
   }
-
   header {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 10px 18px;
-    background: var(--bg-panel);
-    border-bottom: 1px solid var(--border-subtle);
-    z-index: 10;
+    padding: 10px 16px;
+    background: rgba(10, 22, 34, 0.94);
+    border-bottom: 1px solid rgba(94, 152, 198, 0.18);
     flex-shrink: 0;
-  }
-
-  .title-group {
-    display: flex;
-    align-items: center;
     gap: 10px;
   }
-
-  .badge {
-    font-size: 10px;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    padding: 3px 7px;
-    border-radius: 4px;
-    background: rgba(56, 189, 248, 0.14);
-    color: var(--accent-cyan);
-    border: 1px solid rgba(56, 189, 248, 0.35);
-  }
-
-  h1 {
+  .title-block h1 {
     font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+    color: #f0f7fc;
+  }
+  .title-block p {
+    font-size: 11px;
+    color: #88a7bf;
+    margin-top: 2px;
+  }
+  .header-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .pill-badge {
+    font-size: 11px;
     font-weight: 600;
-    letter-spacing: 0.01em;
-    color: var(--text-primary);
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: rgba(45, 136, 189, 0.16);
+    border: 1px solid rgba(77, 171, 224, 0.35);
+    color: #7cc6f0;
+    white-space: nowrap;
   }
-
-  .subtitle {
-    font-size: 12px;
-    color: var(--text-muted);
-  }
-
-  .canvas-wrap {
+  #canvas-wrap {
     position: relative;
     flex: 1;
     width: 100%;
-    overflow: hidden;
+    min-height: 0;
+    background: radial-gradient(circle at 30% 15%, #112a40 0%, #091724 58%, #060f18 100%);
   }
-
   canvas {
     display: block;
     width: 100%;
     height: 100%;
   }
-
-  .hud-note {
-    position: absolute;
-    top: 12px;
-    left: 16px;
-    background: rgba(7, 17, 26, 0.78);
-    border: 1px solid var(--border-subtle);
-    border-radius: 6px;
-    padding: 7px 11px;
-    font-size: 12px;
-    color: var(--text-muted);
-    pointer-events: none;
-    backdrop-filter: blur(6px);
-    max-width: 440px;
-    line-height: 1.4;
+  footer {
+    background: rgba(9, 20, 31, 0.96);
+    border-top: 1px solid rgba(94, 152, 198, 0.18);
+    padding: 10px 14px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    flex-shrink: 0;
   }
-
-  .hud-note strong {
-    color: var(--text-primary);
-    font-weight: 600;
-  }
-
-  .controls {
+  .control-row {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 10px 14px;
-    padding: 10px 16px;
-    background: var(--bg-panel);
-    border-top: 1px solid var(--border-subtle);
-    z-index: 10;
-    flex-shrink: 0;
+    gap: 8px;
   }
-
-  .control-group {
+  .btn-group {
     display: flex;
-    align-items: center;
-    gap: 6px;
     flex-wrap: wrap;
+    align-items: center;
+    gap: 5px;
   }
-
   .group-label {
-    font-size: 11px;
-    font-weight: 600;
+    font-size: 10px;
+    font-weight: 700;
     text-transform: uppercase;
-    letter-spacing: 0.06em;
-    color: var(--text-muted);
-    margin-right: 2px;
+    letter-spacing: 0.7px;
+    color: #6f91ab;
+    margin-right: 3px;
   }
-
   button {
-    background: rgba(18, 38, 58, 0.85);
-    color: var(--text-muted);
-    border: 1px solid var(--border-subtle);
-    border-radius: 5px;
+    appearance: none;
+    border: 1px solid rgba(102, 157, 199, 0.25);
+    background: rgba(18, 37, 54, 0.85);
+    color: #b7d0e3;
+    font-size: 11.5px;
+    font-weight: 600;
     padding: 5px 10px;
-    font-size: 12px;
-    font-weight: 500;
+    border-radius: 7px;
     cursor: pointer;
     transition: all 0.16s ease;
+    white-space: nowrap;
   }
-
   button:hover {
-    color: var(--text-primary);
-    border-color: rgba(100, 175, 225, 0.45);
-    background: rgba(25, 52, 78, 0.9);
-  }
-
-  button.active {
+    background: rgba(29, 58, 84, 0.95);
+    border-color: rgba(125, 184, 228, 0.45);
     color: #ffffff;
-    background: rgba(14, 116, 168, 0.45);
-    border-color: var(--border-active);
-    box-shadow: 0 0 10px rgba(56, 189, 248, 0.18);
   }
-
+  button.active {
+    background: linear-gradient(180deg, #1f74a8 0%, #16557d 100%);
+    border-color: #5cb8ee;
+    color: #ffffff;
+    box-shadow: 0 0 10px rgba(45, 156, 219, 0.28);
+  }
   button.strike-btn.active {
-    background: rgba(190, 45, 75, 0.42);
-    border-color: rgba(251, 113, 133, 0.75);
-    box-shadow: 0 0 12px rgba(251, 113, 133, 0.22);
+    background: linear-gradient(180deg, #c7512c 0%, #963618 100%);
+    border-color: #ff8c66;
+    box-shadow: 0 0 10px rgba(235, 94, 52, 0.35);
   }
-
-  .slider-wrap {
+  button.float-btn.active {
+    background: linear-gradient(180deg, #2d8a68 0%, #1d6349 100%);
+    border-color: #6ee7b7;
+    box-shadow: 0 0 10px rgba(52, 211, 153, 0.28);
+  }
+  .slider-box {
     display: flex;
     align-items: center;
     gap: 8px;
+    background: rgba(16, 33, 49, 0.85);
+    border: 1px solid rgba(102, 157, 199, 0.2);
+    padding: 4px 10px;
+    border-radius: 7px;
   }
-
+  .slider-box label {
+    font-size: 11px;
+    font-weight: 600;
+    color: #8eb0c9;
+  }
   input[type="range"] {
-    width: 96px;
-    accent-color: var(--accent-cyan);
+    width: 84px;
+    accent-color: #3da5e0;
     cursor: pointer;
   }
-
   .val-readout {
-    font-size: 12px;
-    font-variant-numeric: tabular-nums;
-    color: var(--accent-cyan);
-    min-width: 40px;
-  }
-
-  @media (max-width: 820px) {
-    .subtitle { display: none; }
-    .hud-note { font-size: 11px; max-width: 300px; }
+    font-size: 11px;
+    font-weight: 700;
+    color: #7cc6f0;
+    min-width: 38px;
+    text-align: right;
   }
 </style>
 </head>
 <body>
-
-<header>
-  <div class="title-group">
-    <span class="badge">Saltwater Rig</span>
-    <h1>Carolina Rig — Free-Sliding Bottom Presentation</h1>
-  </div>
-  <div class="subtitle">Braided Main Line • Sliding Sinker &amp; Clacker Beads • Barrel Swivel • Fluorocarbon Leader</div>
-</header>
-
-<div class="canvas-wrap">
-  <canvas id="rigCanvas"></canvas>
-  <div class="hud-note" id="modeNote">
-    <strong>Bottom Drift:</strong> Sinker rests on the sandy trough while the leader trails down-current, letting bait swim naturally off bottom.
-  </div>
-</div>
-
-<div class="controls">
-  <div class="control-group">
-    <span class="group-label">Action:</span>
-    <button class="mode-btn active" data-mode="drift">Bottom Drift</button>
-    <button class="mode-btn" data-mode="drag">Slow Drag &amp; Clack</button>
-    <button class="mode-btn strike-btn" data-mode="strike">Fish Strike / Free Slide</button>
-  </div>
-
-  <div class="control-group">
-    <span class="group-label">Bait:</span>
-    <button class="bait-btn active" data-bait="shrimp">Live Shrimp</button>
-    <button class="bait-btn" data-bait="mullet">Finger Mullet</button>
-    <button class="bait-btn" data-bait="paddletail">Paddle-Tail</button>
-  </div>
-
-  <div class="control-group">
-    <span class="group-label">Beads:</span>
-    <button class="bead-btn active" data-bead="single">Single Bead</button>
-    <button class="bead-btn" data-bead="double">Double (Both Sides)</button>
-  </div>
-
-  <div class="control-group">
-    <span class="group-label">Leader:</span>
-    <button class="leader-btn" data-leader="12">12"</button>
-    <button class="leader-btn active" data-leader="24">24"</button>
-    <button class="leader-btn" data-leader="36">36"</button>
-  </div>
-
-  <div class="control-group">
-    <span class="group-label">Current:</span>
-    <div class="slider-wrap">
-      <input type="range" id="currentSlider" min="0.2" max="2.5" step="0.1" value="1.0" />
-      <span class="val-readout" id="currentVal">1.0 kt</span>
+<div id="app">
+  <header>
+    <div class="title-block">
+      <h1 id="rig-title">Carolina Rig (Standard Low-Hover)</h1>
+      <p id="rig-subtitle">Sliding Sinker &bull; Clacker Beads &bull; Swivel Stop &bull; Low Bottom Drift</p>
     </div>
-    <button id="labelsBtn" class="active">Labels: ON</button>
+    <div class="header-right">
+      <span class="pill-badge" id="status-pill">Mode: Bottom Drift</span>
+      <button id="btn-labels" class="active">Labels: ON</button>
+    </div>
+  </header>
+
+  <div id="canvas-wrap">
+    <canvas id="scene"></canvas>
   </div>
+
+  <footer>
+    <div class="control-row">
+      <div class="btn-group">
+        <span class="group-label">Action:</span>
+        <button class="mode-btn active" data-mode="drift">Bottom Drift</button>
+        <button class="mode-btn" data-mode="drag">Slow Drag &amp; Clack</button>
+        <button class="mode-btn strike-btn" data-mode="strike">Fish Strike / Free Slide</button>
+      </div>
+
+      <div class="btn-group">
+        <span class="group-label">Peg Float:</span>
+        <button class="float-btn active" data-float="off">Off (Carolina)</button>
+        <button class="float-btn" data-float="on">On (Santee Cooper)</button>
+      </div>
+
+      <div class="slider-box">
+        <label for="current-slider">Current</label>
+        <input id="current-slider" type="range" min="0.2" max="2.5" step="0.1" value="1.0" />
+        <span class="val-readout" id="current-val">1.0 kt</span>
+      </div>
+    </div>
+
+    <div class="control-row">
+      <div class="btn-group">
+        <span class="group-label">Bait:</span>
+        <button class="bait-btn active" data-bait="shrimp">Live Shrimp</button>
+        <button class="bait-btn" data-bait="mullet">Finger Mullet</button>
+        <button class="bait-btn" data-bait="paddletail">Paddle-Tail</button>
+      </div>
+
+      <div class="btn-group">
+        <span class="group-label">Beads:</span>
+        <button class="bead-btn active" data-bead="single">Single Bead</button>
+        <button class="bead-btn" data-bead="double">Double (Both Sides)</button>
+      </div>
+
+      <div class="btn-group">
+        <span class="group-label">Leader:</span>
+        <button class="leader-btn" data-leader="12">12&quot;</button>
+        <button class="leader-btn active" data-leader="24">24&quot;</button>
+        <button class="leader-btn" data-leader="36">36&quot;</button>
+      </div>
+    </div>
+  </footer>
 </div>
 
 <script>
 (() => {
-  const canvas = document.getElementById("rigCanvas");
-  const ctx = canvas.getContext("2d");
+  const canvas = document.getElementById('scene');
+  const ctx = canvas.getContext('2d');
 
   const state = {
-    mode: "drift",       // drift | drag | strike
-    bait: "shrimp",      // shrimp | mullet | paddletail
-    bead: "single",      // single | double
+    mode: 'drift',       // 'drift' | 'drag' | 'strike'
+    pegFloat: 'off',     // 'off' | 'on'
+    bait: 'shrimp',      // 'shrimp' | 'mullet' | 'paddletail'
+    beads: 'single',     // 'single' | 'double'
     leaderLen: 24,       // 12 | 24 | 36
     current: 1.0,
-    showLabels: true,
+    labels: true,
     t: 0,
-    modeTime: 0,
-    dragOffset: 0,
+    dragPhase: 0,
     strikeProgress: 0,
-    clackFlash: 0,
-    particles: [],
-    sandGrains: []
+    clackTimer: 0
   };
 
-  const modeDescriptions = {
-    drift: "<strong>Bottom Drift:</strong> Sinker holds on the sand while the fluorocarbon leader trails down-current, letting the bait swim naturally just off the bottom.",
-    drag: "<strong>Slow Drag &amp; Clack:</strong> Rod sweeps pull the sinker across the sand—striking against the bead(s) to create acoustic clicks before pausing.",
-    strike: "<strong>Fish Strike / Free Slide:</strong> A redfish takes the bait and runs down-current; the main line slips freely through the stationary sinker with zero weight resistance."
-  };
+  // Particle system
+  const particles = Array.from({ length: 48 }, () => ({
+    x: Math.random(),
+    y: Math.random() * 0.82,
+    r: 0.7 + Math.random() * 1.6,
+    speed: 0.3 + Math.random() * 0.9,
+    alpha: 0.14 + Math.random() * 0.32
+  }));
 
-  function initEnvironment() {
-    state.particles = [];
-    for (let i = 0; i < 65; i++) {
-      state.particles.push({
-        x: Math.random(),
-        y: Math.random() * 0.85,
-        r: 0.7 + Math.random() * 1.7,
-        speed: 0.25 + Math.random() * 0.85,
-        alpha: 0.14 + Math.random() * 0.35
-      });
-    }
-    state.sandGrains = [];
-    for (let i = 0; i < 160; i++) {
-      state.sandGrains.push({
-        x: Math.random(),
-        y: Math.random(),
-        r: 0.8 + Math.random() * 1.8,
-        tone: Math.random()
-      });
-    }
-  }
+  // Sand grains & shell bits
+  const sandSpecks = Array.from({ length: 110 }, () => ({
+    rx: Math.random(),
+    ry: Math.random(),
+    r: 0.8 + Math.random() * 1.8,
+    tone: Math.random() > 0.5 ? '#c7b28e' : '#857355'
+  }));
 
   function resize() {
+    const rect = canvas.parentElement.getBoundingClientRect();
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const rect = canvas.getBoundingClientRect();
     canvas.width = Math.max(1, Math.floor(rect.width * dpr));
     canvas.height = Math.max(1, Math.floor(rect.height * dpr));
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   }
-
-  window.addEventListener("resize", resize);
+  window.addEventListener('resize', resize);
   resize();
-  initEnvironment();
 
-  // UI Bindings
-  document.querySelectorAll(".mode-btn").forEach(btn => {
-    btn.addEventListener("click", () => {
-      document.querySelectorAll(".mode-btn").forEach(b => b.classList.remove("active"));
-      btn.classList.add("active");
+  function updateHeader() {
+    const titleEl = document.getElementById('rig-title');
+    const subEl = document.getElementById('rig-subtitle');
+    const pillEl = document.getElementById('status-pill');
+
+    if (state.pegFloat === 'on') {
+      titleEl.textContent = 'Santee Cooper Rig (Floating Peg Setup)';
+      subEl.textContent = 'Sliding Sinker • Buoyant Leader Peg Float • Lifted Strike-Zone Drift';
+    } else {
+      titleEl.textContent = 'Carolina Rig (Standard Low-Hover)';
+      subEl.textContent = 'Sliding Sinker • Clacker Beads • Swivel Stop • Low Bottom Drift';
+    }
+
+    const modeMap = {
+      drift: 'Mode: Bottom Drift',
+      drag: 'Mode: Slow Drag & Clack',
+      strike: 'Mode: Fish Strike (Free Slide)'
+    };
+    pillEl.textContent = modeMap[state.mode];
+  }
+
+  // UI Wiring
+  document.querySelectorAll('.mode-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
       state.mode = btn.dataset.mode;
-      state.modeTime = 0;
-      if (state.mode === "strike") state.strikeProgress = 0;
-      document.getElementById("modeNote").innerHTML = modeDescriptions[state.mode];
+      if (state.mode === 'strike') state.strikeProgress = 0;
+      if (state.mode === 'drag') state.dragPhase = 0;
+      updateHeader();
     });
   });
 
-  document.querySelectorAll(".bait-btn").forEach(btn => {
-    btn.addEventListener("click", () => {
-      document.querySelectorAll(".bait-btn").forEach(b => b.classList.remove("active"));
-      btn.classList.add("active");
+  document.querySelectorAll('.float-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.float-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      state.pegFloat = btn.dataset.float;
+      updateHeader();
+    });
+  });
+
+  document.querySelectorAll('.bait-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.bait-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
       state.bait = btn.dataset.bait;
     });
   });
 
-  document.querySelectorAll(".bead-btn").forEach(btn => {
-    btn.addEventListener("click", () => {
-      document.querySelectorAll(".bead-btn").forEach(b => b.classList.remove("active"));
-      btn.classList.add("active");
-      state.bead = btn.dataset.bead;
+  document.querySelectorAll('.bead-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.bead-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      state.beads = btn.dataset.bead;
     });
   });
 
-  document.querySelectorAll(".leader-btn").forEach(btn => {
-    btn.addEventListener("click", () => {
-      document.querySelectorAll(".leader-btn").forEach(b => b.classList.remove("active"));
-      btn.classList.add("active");
+  document.querySelectorAll('.leader-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.leader-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
       state.leaderLen = parseInt(btn.dataset.leader, 10);
     });
   });
 
-  const currentSlider = document.getElementById("currentSlider");
-  const currentVal = document.getElementById("currentVal");
-  currentSlider.addEventListener("input", () => {
+  const currentSlider = document.getElementById('current-slider');
+  const currentVal = document.getElementById('current-val');
+  currentSlider.addEventListener('input', () => {
     state.current = parseFloat(currentSlider.value);
-    currentVal.textContent = state.current.toFixed(1) + " kt";
+    currentVal.textContent = state.current.toFixed(1) + ' kt';
   });
 
-  const labelsBtn = document.getElementById("labelsBtn");
-  labelsBtn.addEventListener("click", () => {
-    state.showLabels = !state.showLabels;
-    labelsBtn.textContent = state.showLabels ? "Labels: ON" : "Labels: OFF";
-    labelsBtn.classList.toggle("active", state.showLabels);
+  const btnLabels = document.getElementById('btn-labels');
+  btnLabels.addEventListener('click', () => {
+    state.labels = !state.labels;
+    btnLabels.textContent = state.labels ? 'Labels: ON' : 'Labels: OFF';
+    btnLabels.classList.toggle('active', state.labels);
   });
 
-  function sandHeightAt(x, w, h) {
-    const base = h * 0.80;
-    return base + Math.sin(x * 0.0085 + 0.6) * 7 + Math.cos(x * 0.021) * 3;
+  function sandYAt(x, w, h) {
+    const base = h * 0.81;
+    return base + Math.sin(x * 0.011 + 0.6) * 6 + Math.cos(x * 0.023) * 3;
   }
 
-  function drawBackground(w, h, dt) {
+  function drawBackdrop(w, h) {
     const grad = ctx.createLinearGradient(0, 0, 0, h);
-    grad.addColorStop(0, "#07131f");
-    grad.addColorStop(0.55, "#0b1d2e");
-    grad.addColorStop(1, "#0d2234");
+    grad.addColorStop(0, '#0e2538');
+    grad.addColorStop(0.55, '#081724');
+    grad.addColorStop(1, '#050d15');
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, w, h);
 
-    // Subtle volumetric light rays
+    // Subtle light shafts
     ctx.save();
     for (let i = 0; i < 4; i++) {
-      const rx = w * (0.15 + i * 0.24) + Math.sin(state.t * 0.25 + i) * 24;
-      const rayGrad = ctx.createLinearGradient(rx, 0, rx + 90, h * 0.82);
-      rayGrad.addColorStop(0, "rgba(56, 189, 248, 0.045)");
-      rayGrad.addColorStop(1, "rgba(56, 189, 248, 0)");
-      ctx.fillStyle = rayGrad;
+      const rx = w * (0.16 + i * 0.22) + Math.sin(state.t * 0.35 + i) * 18;
+      const beam = ctx.createLinearGradient(rx, 0, rx + 70, h * 0.8);
+      beam.addColorStop(0, 'rgba(92, 178, 224, 0.055)');
+      beam.addColorStop(1, 'rgba(92, 178, 224, 0)');
+      ctx.fillStyle = beam;
       ctx.beginPath();
       ctx.moveTo(rx - 30, 0);
-      ctx.lineTo(rx + 55, 0);
-      ctx.lineTo(rx + 170, h * 0.82);
+      ctx.lineTo(rx + 45, 0);
+      ctx.lineTo(rx + 125, h * 0.82);
       ctx.lineTo(rx + 25, h * 0.82);
       ctx.closePath();
       ctx.fill();
     }
     ctx.restore();
 
-    // Water current particles
+    // Current arrow indicator top-right
     ctx.save();
-    state.particles.forEach(p => {
-      p.x += (0.04 + state.current * 0.075) * p.speed * dt;
-      if (p.x > 1.03) {
-        p.x = -0.03;
-        p.y = Math.random() * 0.82;
-      }
-      const px = p.x * w;
-      const py = p.y * h + Math.sin(state.t * 1.6 + p.x * 12) * 2.5;
-      ctx.fillStyle = `rgba(148, 210, 246, ${p.alpha})`;
-      ctx.beginPath();
-      ctx.ellipse(px, py, p.r * (1 + state.current * 0.45), p.r * 0.75, 0, 0, Math.PI * 2);
-      ctx.fill();
-    });
-    ctx.restore();
-
-    // Current direction indicator top-right
-    ctx.save();
-    const cx = w - 150;
-    const cy = 28;
-    ctx.strokeStyle = "rgba(56, 189, 248, 0.38)";
+    const ax = w - 135;
+    const ay = 26;
+    ctx.strokeStyle = 'rgba(124, 198, 240, 0.38)';
+    ctx.fillStyle = 'rgba(124, 198, 240, 0.55)';
     ctx.lineWidth = 1.5;
     ctx.beginPath();
-    ctx.moveTo(cx, cy);
-    ctx.lineTo(cx + 95, cy);
-    ctx.lineTo(cx + 87, cy - 5);
-    ctx.moveTo(cx + 95, cy);
-    ctx.lineTo(cx + 87, cy + 5);
+    ctx.moveTo(ax, ay);
+    ctx.lineTo(ax + 68, ay);
     ctx.stroke();
-    ctx.fillStyle = "rgba(148, 196, 224, 0.7)";
-    ctx.font = "600 11px -apple-system, BlinkMacSystemFont, sans-serif";
-    ctx.fillText(`SURF CURRENT (${state.current.toFixed(1)} KT)`, cx - 10, cy - 8);
+    ctx.beginPath();
+    ctx.moveTo(ax + 74, ay);
+    ctx.lineTo(ax + 65, ay - 4);
+    ctx.lineTo(ax + 65, ay + 4);
+    ctx.closePath();
+    ctx.fill();
+    ctx.font = '600 10px -apple-system, BlinkMacSystemFont, sans-serif';
+    ctx.fillText(`CURRENT ${state.current.toFixed(1)} KT`, ax, ay - 7);
     ctx.restore();
+
+    // Floating particles
+    particles.forEach(p => {
+      const px = p.x * w;
+      const py = p.y * h + Math.sin(state.t * 1.4 + p.x * 12) * 3;
+      ctx.fillStyle = `rgba(155, 214, 245, ${p.alpha})`;
+      ctx.beginPath();
+      ctx.arc(px, py, p.r, 0, Math.PI * 2);
+      ctx.fill();
+    });
 
     // Sandy seabed
     ctx.save();
     ctx.beginPath();
     ctx.moveTo(0, h);
     for (let x = 0; x <= w; x += 12) {
-      ctx.lineTo(x, sandHeightAt(x, w, h));
+      ctx.lineTo(x, sandYAt(x, w, h));
     }
     ctx.lineTo(w, h);
     ctx.closePath();
-
-    const sandGrad = ctx.createLinearGradient(0, h * 0.78, 0, h);
-    sandGrad.addColorStop(0, "#24313d");
-    sandGrad.addColorStop(0.22, "#1c2732");
-    sandGrad.addColorStop(1, "#111922");
+    const sandGrad = ctx.createLinearGradient(0, h * 0.79, 0, h);
+    sandGrad.addColorStop(0, '#9e8968');
+    sandGrad.addColorStop(0.28, '#756347');
+    sandGrad.addColorStop(1, '#3b3021');
     ctx.fillStyle = sandGrad;
     ctx.fill();
 
-    // Seabed crest highlight
+    // Top sand crest highlight
+    ctx.strokeStyle = 'rgba(227, 206, 170, 0.35)';
+    ctx.lineWidth = 1.5;
     ctx.beginPath();
     for (let x = 0; x <= w; x += 12) {
-      const sy = sandHeightAt(x, w, h);
+      const sy = sandYAt(x, w, h);
       if (x === 0) ctx.moveTo(x, sy);
       else ctx.lineTo(x, sy);
     }
-    ctx.strokeStyle = "rgba(186, 214, 232, 0.22)";
-    ctx.lineWidth = 1.5;
     ctx.stroke();
 
-    // Sand texture speckles
-    state.sandGrains.forEach(g => {
-      const gx = g.x * w;
-      const topY = sandHeightAt(gx, w, h) + 3;
-      const gy = topY + g.y * (h - topY);
-      ctx.fillStyle = g.tone > 0.5 ? "rgba(210, 225, 238, 0.10)" : "rgba(8, 14, 20, 0.28)";
+    // Sand texture specks
+    sandSpecks.forEach(s => {
+      const sx = s.rx * w;
+      const top = sandYAt(sx, w, h) + 3;
+      const sy = top + s.ry * (h - top - 4);
+      ctx.fillStyle = s.tone;
+      ctx.globalAlpha = 0.35;
       ctx.beginPath();
-      ctx.arc(gx, gy, g.r, 0, Math.PI * 2);
+      ctx.arc(sx, sy, s.r, 0, Math.PI * 2);
       ctx.fill();
     });
     ctx.restore();
   }
 
-  function drawGlassBead(x, y, radius, isBrass = false) {
+  function drawGlassBead(x, y, radius, colorType) {
     ctx.save();
-    ctx.translate(x, y);
-    const grad = ctx.createRadialGradient(-radius * 0.3, -radius * 0.3, 1, 0, 0, radius);
-    if (isBrass) {
-      grad.addColorStop(0, "#fef08a");
-      grad.addColorStop(0.45, "#eab308");
-      grad.addColorStop(1, "#854d0e");
+    const grad = ctx.createRadialGradient(x - radius * 0.3, y - radius * 0.35, 1, x, y, radius);
+    if (colorType === 'brass') {
+      grad.addColorStop(0, '#fff3b0');
+      grad.addColorStop(0.55, '#d4a137');
+      grad.addColorStop(1, '#7a5612');
     } else {
-      grad.addColorStop(0, "#fda4af");
-      grad.addColorStop(0.45, "#e11d48");
-      grad.addColorStop(1, "#881337");
+      grad.addColorStop(0, '#ff9e9e');
+      grad.addColorStop(0.5, '#d92b2b');
+      grad.addColorStop(1, '#6e0d0d');
     }
     ctx.fillStyle = grad;
     ctx.beginPath();
-    ctx.arc(0, 0, radius, 0, Math.PI * 2);
+    ctx.arc(x, y, radius, 0, Math.PI * 2);
     ctx.fill();
-    ctx.strokeStyle = "rgba(255,255,255,0.35)";
-    ctx.lineWidth = 1;
+    ctx.strokeStyle = 'rgba(255,255,255,0.35)';
+    ctx.lineWidth = 0.9;
     ctx.stroke();
 
     // Specular glint
-    ctx.fillStyle = "rgba(255,255,255,0.75)";
+    ctx.fillStyle = 'rgba(255,255,255,0.65)';
     ctx.beginPath();
-    ctx.arc(-radius * 0.32, -radius * 0.32, radius * 0.24, 0, Math.PI * 2);
+    ctx.arc(x - radius * 0.32, y - radius * 0.32, radius * 0.25, 0, Math.PI * 2);
     ctx.fill();
+    ctx.restore();
+  }
+
+  function drawSinker(x, y, angle) {
+    ctx.save(); ctx.translate(x,y); ctx.rotate(angle);
+    const rx=20, ry=12, grad=ctx.createLinearGradient(0,-ry,0,ry);
+    grad.addColorStop(0,'#9aa8b5'); grad.addColorStop(.45,'#647280'); grad.addColorStop(1,'#343d47');
+    ctx.fillStyle=grad; ctx.beginPath(); ctx.ellipse(0,0,rx,ry,0,0,Math.PI*2); ctx.fill();
+    ctx.strokeStyle='#b9c6d2'; ctx.lineWidth=1.1; ctx.stroke();
+    ctx.fillStyle='#1b2229'; ctx.beginPath();
+    ctx.ellipse(-rx+1.5,0,2.2,3.6,0,0,Math.PI*2); ctx.ellipse(rx-1.5,0,2.2,3.6,0,0,Math.PI*2); ctx.fill();
     ctx.restore();
   }
 
@@ -504,202 +502,223 @@
     ctx.translate(x, y);
     ctx.rotate(angle);
 
+    ctx.strokeStyle = '#c5d3de';
+    ctx.lineWidth = 1.8;
+
     // Left eye
-    ctx.strokeStyle = "#cbd5e1";
-    ctx.lineWidth = 2.2;
     ctx.beginPath();
-    ctx.arc(-11, 0, 4.2, 0, Math.PI * 2);
+    ctx.arc(-11, 0, 3.4, 0, Math.PI * 2);
     ctx.stroke();
 
     // Right eye
     ctx.beginPath();
-    ctx.arc(11, 0, 4.2, 0, Math.PI * 2);
+    ctx.arc(11, 0, 3.4, 0, Math.PI * 2);
     ctx.stroke();
 
     // Center barrel
-    const bGrad = ctx.createLinearGradient(0, -5, 0, 5);
-    bGrad.addColorStop(0, "#475569");
-    bGrad.addColorStop(0.35, "#cbd5e1");
-    bGrad.addColorStop(0.7, "#334155");
-    bGrad.addColorStop(1, "#1e293b");
-    ctx.fillStyle = bGrad;
-    ctx.beginPath();
-    ctx.roundRect(-7.5, -4.5, 15, 9, 3);
-    ctx.fill();
-    ctx.strokeStyle = "rgba(255,255,255,0.3)";
-    ctx.lineWidth = 0.9;
-    ctx.stroke();
-
-    ctx.restore();
-  }
-
-  function drawSinker(x, y) {
-    ctx.save();
-    ctx.translate(x, y);
-    // Egg sinker only, matching the approved Carolina Rig reference.
-    const grad = ctx.createLinearGradient(0, -14, 0, 14);
-    grad.addColorStop(0, "#94a3b8");
-    grad.addColorStop(0.35, "#64748b");
-    grad.addColorStop(0.8, "#334155");
-    grad.addColorStop(1, "#1e293b");
+    const grad = ctx.createLinearGradient(0, -4, 0, 4);
+    grad.addColorStop(0, '#d0dce6');
+    grad.addColorStop(0.5, '#6c7c8a');
+    grad.addColorStop(1, '#2f3942');
     ctx.fillStyle = grad;
     ctx.beginPath();
-    ctx.ellipse(0, 0, 23, 13.5, 0, 0, Math.PI * 2);
+    ctx.roundRect(-7.5, -3.8, 15, 7.6, 2.5);
     ctx.fill();
-    ctx.strokeStyle = "rgba(226, 232, 240, 0.35)";
-    ctx.lineWidth = 1.1;
+    ctx.strokeStyle = '#9fb0be';
+    ctx.lineWidth = 1;
     ctx.stroke();
-    ctx.fillStyle = "#0f172a";
-    ctx.beginPath();
-    ctx.ellipse(-22, 0, 2.2, 4.2, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.beginPath();
-    ctx.ellipse(22, 0, 2.2, 4.2, 0, 0, Math.PI * 2);
-    ctx.fill();
+
     ctx.restore();
   }
 
-  function drawHookAndBait(x, y, angle, baitType, time) {
+  function drawPegFloat(x, y, angle) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(angle);
+
+    // Cigar foam float body (chartreuse left half, bright orange right half)
+    const len = 28;
+    const rad = 7.5;
+
+    // Left half (chartreuse)
+    ctx.beginPath();
+    ctx.ellipse(0, 0, len * 0.5, rad, 0, Math.PI * 0.5, Math.PI * 1.5);
+    ctx.closePath();
+    ctx.fillStyle = '#c6f636';
+    ctx.fill();
+
+    // Right half (fluorescent orange)
+    ctx.beginPath();
+    ctx.ellipse(0, 0, len * 0.5, rad, 0, -Math.PI * 0.5, Math.PI * 0.5);
+    ctx.closePath();
+    ctx.fillStyle = '#ff6b2b';
+    ctx.fill();
+
+    // Outline & highlight
+    ctx.strokeStyle = 'rgba(255,255,255,0.45)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.ellipse(0, 0, len * 0.5, rad, 0, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // Plastic peg pins protruding slightly on ends
+    ctx.strokeStyle = '#e5eef5';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(-len * 0.5 - 3, 0);
+    ctx.lineTo(-len * 0.5 + 1, 0);
+    ctx.moveTo(len * 0.5 - 1, 0);
+    ctx.lineTo(len * 0.5 + 3, 0);
+    ctx.stroke();
+
+    ctx.restore();
+  }
+
+  function drawHookAndBait(x, y, angle, t) {
     ctx.save();
     ctx.translate(x, y);
     ctx.rotate(angle);
 
     // Circle / Kahle hook
-    ctx.strokeStyle = "#cbd5e1";
+    ctx.strokeStyle = '#d3e0ea';
     ctx.lineWidth = 2.1;
     ctx.beginPath();
-    ctx.moveTo(0, 0);
-    ctx.lineTo(13, 0);
-    ctx.arc(13, 6.5, 6.5, -Math.PI / 2, Math.PI * 0.85, false);
-    ctx.lineTo(9.5, 8.5);
+    ctx.arc(0, 0, 2.5, 0, Math.PI * 2);
     ctx.stroke();
 
-    if (baitType === "shrimp") {
-      const swim = Math.sin(time * 5.5) * 0.14;
-      ctx.save();
-      ctx.translate(15, 4);
-      ctx.rotate(swim);
+    ctx.beginPath();
+    ctx.moveTo(2.5, 0);
+    ctx.lineTo(15, 0);
+    ctx.bezierCurveTo(23, 0, 24, 13, 14, 13);
+    ctx.bezierCurveTo(8, 13, 7, 7, 11, 5);
+    ctx.stroke();
 
-      // Translucent shrimp body segments
-      const sGrad = ctx.createLinearGradient(0, -8, 34, 8);
-      sGrad.addColorStop(0, "rgba(253, 186, 174, 0.88)");
-      sGrad.addColorStop(0.55, "rgba(244, 143, 132, 0.82)");
-      sGrad.addColorStop(1, "rgba(225, 112, 102, 0.78)");
-      ctx.fillStyle = sGrad;
+    const wiggle = Math.sin(t * (3.2 + state.current * 1.6)) * 0.14;
+
+    if (state.bait === 'shrimp') {
+      // Live Shrimp pinned under horn
+      ctx.save();
+      ctx.translate(14, 4);
+      ctx.rotate(wiggle * 0.6);
+
+      // Translucent segmented body
+      const bodyGrad = ctx.createLinearGradient(0, -6, 36, 8);
+      bodyGrad.addColorStop(0, 'rgba(244, 194, 168, 0.92)');
+      bodyGrad.addColorStop(0.6, 'rgba(227, 165, 138, 0.85)');
+      bodyGrad.addColorStop(1, 'rgba(205, 138, 114, 0.88)');
+      ctx.fillStyle = bodyGrad;
 
       ctx.beginPath();
-      ctx.moveTo(-4, -3);
-      ctx.quadraticCurveTo(10, -10, 26, -5);
-      ctx.quadraticCurveTo(35, -1, 41, 4);
-      ctx.lineTo(47, 1);
-      ctx.lineTo(45, 7);
-      ctx.lineTo(48, 10);
-      ctx.lineTo(40, 8);
-      ctx.quadraticCurveTo(26, 7, 14, 5);
-      ctx.quadraticCurveTo(4, 5, -4, 1);
+      ctx.moveTo(-4, -2); // rostrum horn
+      ctx.quadraticCurveTo(10, -8, 25, -4);
+      ctx.quadraticCurveTo(35, -1, 40, 4);
+      ctx.lineTo(46, 1 + Math.sin(t * 7) * 2.5); // tail fan top
+      ctx.lineTo(45, 7 + Math.sin(t * 7) * 2.5); // tail fan bottom
+      ctx.lineTo(38, 6);
+      ctx.quadraticCurveTo(24, 5, 12, 6);
+      ctx.quadraticCurveTo(3, 5, -2, 1);
       ctx.closePath();
       ctx.fill();
-      ctx.strokeStyle = "rgba(255, 228, 222, 0.45)";
+      ctx.strokeStyle = 'rgba(255, 224, 208, 0.55)';
       ctx.lineWidth = 1;
       ctx.stroke();
 
-      // Eye & antennae
-      ctx.fillStyle = "#0f172a";
+      // Eye
+      ctx.fillStyle = '#111820';
       ctx.beginPath();
-      ctx.arc(1, -2.5, 1.8, 0, Math.PI * 2);
+      ctx.arc(2, -2.5, 1.8, 0, Math.PI * 2);
       ctx.fill();
 
-      ctx.strokeStyle = "rgba(254, 205, 198, 0.55)";
+      // Antennae
+      ctx.strokeStyle = 'rgba(245, 204, 184, 0.55)';
       ctx.lineWidth = 0.9;
       ctx.beginPath();
-      ctx.moveTo(-4, -2);
-      ctx.quadraticCurveTo(-16, -9, -24, -6);
-      ctx.moveTo(-4, 0);
-      ctx.quadraticCurveTo(-15, -3, -22, 1);
+      ctx.moveTo(-3, -1);
+      ctx.quadraticCurveTo(12, -14, 34, -12 + Math.sin(t * 5) * 3);
+      ctx.moveTo(-3, 0);
+      ctx.quadraticCurveTo(14, -10, 32, -8 + Math.cos(t * 5) * 3);
       ctx.stroke();
 
-      // Swimming legs
+      // Walking & swimming legs
       for (let i = 0; i < 4; i++) {
-        const lx = 8 + i * 5.5;
-        const legKick = Math.sin(time * 9 + i * 0.9) * 2.5;
+        const lx = 7 + i * 6.5;
+        const kick = Math.sin(t * 8 + i * 1.1) * 2.5;
         ctx.beginPath();
-        ctx.moveTo(lx, 4);
-        ctx.lineTo(lx + legKick, 10);
+        ctx.moveTo(lx, 5);
+        ctx.lineTo(lx + 2 + kick, 11);
         ctx.stroke();
       }
       ctx.restore();
-    } else if (baitType === "mullet") {
-      const tailKick = Math.sin(time * 6.5) * 4.5;
+
+    } else if (state.bait === 'mullet') {
+      // Finger Mullet hooked through lips
       ctx.save();
       ctx.translate(15, 3);
 
-      const mGrad = ctx.createLinearGradient(0, -10, 0, 10);
-      mGrad.addColorStop(0, "#334155");
-      mGrad.addColorStop(0.42, "#94a3b8");
-      mGrad.addColorStop(0.75, "#e2e8f0");
-      mGrad.addColorStop(1, "#cbd5e1");
-      ctx.fillStyle = mGrad;
+      // Torso
+      const fishGrad = ctx.createLinearGradient(0, -8, 0, 8);
+      fishGrad.addColorStop(0, '#4f6578');
+      fishGrad.addColorStop(0.45, '#9cb3c4');
+      fishGrad.addColorStop(1, '#dce7ef');
+      ctx.fillStyle = fishGrad;
 
+      const tailWag = Math.sin(t * (5 + state.current * 2)) * 4;
       ctx.beginPath();
-      ctx.moveTo(-2, 0);
-      ctx.quadraticCurveTo(14, -11, 36, -5);
-      ctx.lineTo(48, -10 + tailKick);
-      ctx.lineTo(44, tailKick * 0.6);
-      ctx.lineTo(49, 9 + tailKick);
-      ctx.lineTo(36, 4);
-      ctx.quadraticCurveTo(14, 10, -2, 0);
+      ctx.moveTo(0, 0);
+      ctx.quadraticCurveTo(16, -9, 38, -3);
+      ctx.lineTo(48, -8 + tailWag);
+      ctx.lineTo(45, tailWag * 0.5);
+      ctx.lineTo(48, 8 + tailWag);
+      ctx.lineTo(38, 3);
+      ctx.quadraticCurveTo(16, 9, 0, 0);
       ctx.closePath();
       ctx.fill();
-      ctx.strokeStyle = "rgba(255,255,255,0.35)";
+      ctx.strokeStyle = 'rgba(220, 236, 247, 0.45)';
       ctx.lineWidth = 1;
       ctx.stroke();
 
-      // Gill & eye
-      ctx.fillStyle = "#0f172a";
+      // Eye & gill
+      ctx.fillStyle = '#121a22';
       ctx.beginPath();
-      ctx.arc(4, -1.5, 2.1, 0, Math.PI * 2);
+      ctx.arc(6, -1.5, 2, 0, Math.PI * 2);
       ctx.fill();
-      ctx.strokeStyle = "rgba(71, 85, 105, 0.7)";
+      ctx.strokeStyle = 'rgba(55, 75, 92, 0.65)';
       ctx.beginPath();
-      ctx.arc(10, 0, 5, -0.7, 0.8);
+      ctx.arc(11, 0, 4.5, -0.7, 0.7);
       ctx.stroke();
       ctx.restore();
+
     } else {
-      // Soft plastic paddle-tail swimbait
-      const tailThump = Math.sin(time * 7.2) * 5;
+      // Soft Plastic Paddle-Tail Swimbait
       ctx.save();
       ctx.translate(14, 3);
+      const tailKick = Math.sin(t * (5.5 + state.current * 2.2)) * 5;
 
-      const pGrad = ctx.createLinearGradient(0, -8, 0, 8);
-      pGrad.addColorStop(0, "#a3e635");
-      pGrad.addColorStop(0.5, "#f8fafc");
-      pGrad.addColorStop(1, "#e2e8f0");
-      ctx.fillStyle = pGrad;
+      const lureGrad = ctx.createLinearGradient(0, -7, 0, 7);
+      lureGrad.addColorStop(0, '#c8f53b');
+      lureGrad.addColorStop(0.55, '#eef7d4');
+      lureGrad.addColorStop(1, '#ffffff');
+      ctx.fillStyle = lureGrad;
 
       ctx.beginPath();
-      ctx.moveTo(-2, -3);
-      ctx.quadraticCurveTo(15, -9, 34, -3);
-      ctx.lineTo(43, -2 + tailThump * 0.5);
-      ctx.lineTo(48, -8 + tailThump);
-      ctx.quadraticCurveTo(51, 1 + tailThump, 46, 8 + tailThump);
-      ctx.lineTo(42, 2 + tailThump * 0.5);
-      ctx.quadraticCurveTo(22, 7, -2, 3);
+      ctx.moveTo(0, -3);
+      ctx.quadraticCurveTo(14, -8, 30, -3);
+      ctx.lineTo(41, -1.5 + tailKick * 0.6);
+      // Boot paddle
+      ctx.lineTo(45, -6 + tailKick);
+      ctx.lineTo(47, 5 + tailKick);
+      ctx.lineTo(41, 2.5 + tailKick * 0.6);
+      ctx.quadraticCurveTo(22, 6, 0, 3);
       ctx.closePath();
       ctx.fill();
-      ctx.strokeStyle = "rgba(163, 230, 53, 0.55)";
+      ctx.strokeStyle = 'rgba(182, 230, 50, 0.6)';
       ctx.lineWidth = 1;
       ctx.stroke();
 
-      // Chartreuse boot tail accent
-      ctx.fillStyle = "#bef264";
+      // Eye
+      ctx.fillStyle = '#e63946';
       ctx.beginPath();
-      ctx.ellipse(47, tailThump, 3.2, 6.8, 0.2, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Bait eye
-      ctx.fillStyle = "#ef4444";
-      ctx.beginPath();
-      ctx.arc(4, -1.5, 2, 0, Math.PI * 2);
+      ctx.arc(5, -1, 1.8, 0, Math.PI * 2);
       ctx.fill();
       ctx.restore();
     }
@@ -707,336 +726,348 @@
     ctx.restore();
   }
 
-  function drawStrikingFish(x, y, angle, time) {
+  function drawStrikingRedfish(x, y, angle) {
     ctx.save();
     ctx.translate(x, y);
     ctx.rotate(angle);
 
-    const tailWag = Math.sin(time * 13) * 8;
+    const tailSwish = Math.sin(state.t * 11) * 7;
 
-    // Redfish (Channel Bass) technical silhouette
-    const fGrad = ctx.createLinearGradient(0, -28, 0, 26);
-    fGrad.addColorStop(0, "#7c2d12");
-    fGrad.addColorStop(0.32, "#b45309");
-    fGrad.addColorStop(0.65, "#d97706");
-    fGrad.addColorStop(1, "#f1f5f9");
-    ctx.fillStyle = fGrad;
+    // Redfish / Channel Bass body facing left toward the bait
+    const bodyGrad = ctx.createLinearGradient(0, -24, 0, 24);
+    bodyGrad.addColorStop(0, '#9e5d38');
+    bodyGrad.addColorStop(0.45, '#cf8e63');
+    bodyGrad.addColorStop(1, '#e8dfd5');
+    ctx.fillStyle = bodyGrad;
 
     ctx.beginPath();
-    ctx.moveTo(0, 2); // Mouth clamped on hook
-    ctx.quadraticCurveTo(24, -24, 68, -22);
-    ctx.quadraticCurveTo(106, -18, 134, -8);
-    ctx.lineTo(158, -22 + tailWag);
-    ctx.quadraticCurveTo(152, tailWag * 0.5, 157, 18 + tailWag);
-    ctx.lineTo(134, 7);
-    ctx.quadraticCurveTo(95, 24, 52, 22);
-    ctx.quadraticCurveTo(20, 20, 0, 6);
+    ctx.moveTo(0, 0); // mouth clamped on hook
+    ctx.quadraticCurveTo(26, -24, 76, -18);
+    ctx.quadraticCurveTo(106, -12, 126, -5);
+    ctx.lineTo(148, -16 + tailSwish);
+    ctx.lineTo(144, tailSwish * 0.5);
+    ctx.lineTo(148, 15 + tailSwish);
+    ctx.lineTo(126, 6);
+    ctx.quadraticCurveTo(96, 20, 52, 21);
+    ctx.quadraticCurveTo(20, 18, 0, 2);
     ctx.closePath();
     ctx.fill();
-    ctx.strokeStyle = "rgba(254, 243, 199, 0.45)";
-    ctx.lineWidth = 1.3;
+    ctx.strokeStyle = 'rgba(245, 216, 193, 0.45)';
+    ctx.lineWidth = 1.2;
     ctx.stroke();
 
     // Dorsal fin
-    ctx.fillStyle = "rgba(180, 83, 9, 0.78)";
+    ctx.fillStyle = 'rgba(176, 108, 68, 0.78)';
     ctx.beginPath();
-    ctx.moveTo(46, -21);
-    ctx.lineTo(62, -35);
-    ctx.lineTo(84, -20);
+    ctx.moveTo(46, -19);
+    ctx.lineTo(66, -33);
+    ctx.lineTo(88, -17);
     ctx.closePath();
     ctx.fill();
 
     // Signature black tail spot
-    ctx.fillStyle = "#090d16";
+    ctx.fillStyle = '#14191f';
     ctx.beginPath();
-    ctx.arc(134, -3, 5.2, 0, Math.PI * 2);
+    ctx.arc(124, -2, 4.2, 0, Math.PI * 2);
     ctx.fill();
-    ctx.strokeStyle = "rgba(255,255,255,0.55)";
-    ctx.lineWidth = 1.1;
+    ctx.strokeStyle = 'rgba(255,255,255,0.45)';
+    ctx.lineWidth = 0.8;
     ctx.stroke();
 
     // Eye & gill plate
-    ctx.fillStyle = "#fef08a";
+    ctx.fillStyle = '#121820';
     ctx.beginPath();
-    ctx.arc(18, -5, 3.8, 0, Math.PI * 2);
+    ctx.arc(16, -4, 3.2, 0, Math.PI * 2);
     ctx.fill();
-    ctx.fillStyle = "#090d16";
-    ctx.beginPath();
-    ctx.arc(17.2, -5, 2, 0, Math.PI * 2);
-    ctx.fill();
-
-    ctx.strokeStyle = "rgba(69, 26, 3, 0.65)";
+    ctx.strokeStyle = 'rgba(110, 62, 34, 0.6)';
     ctx.lineWidth = 1.4;
     ctx.beginPath();
-    ctx.arc(32, 0, 13, -0.75, 0.85);
+    ctx.arc(28, 0, 12, -0.75, 0.75);
     ctx.stroke();
 
     ctx.restore();
   }
 
-  function drawCallout(anchorX, anchorY, boxX, boxY, title, sub) {
-    if (!state.showLabels) return;
+  function drawCallout(px, py, tx, ty, title, subtitle) {
+    if (!state.labels) return;
     ctx.save();
-
-    // Leader pointer line
-    ctx.strokeStyle = "rgba(56, 189, 248, 0.55)";
+    ctx.strokeStyle = 'rgba(124, 198, 240, 0.48)';
     ctx.lineWidth = 1.1;
-    ctx.setLineDash([3, 3]);
     ctx.beginPath();
-    ctx.moveTo(anchorX, anchorY);
-    ctx.lineTo(boxX, boxY);
+    ctx.moveTo(px, py);
+    ctx.lineTo(tx, ty);
     ctx.stroke();
-    ctx.setLineDash([]);
 
-    // Anchor dot
-    ctx.fillStyle = "#38bdf8";
+    ctx.fillStyle = '#7cc6f0';
     ctx.beginPath();
-    ctx.arc(anchorX, anchorY, 3, 0, Math.PI * 2);
+    ctx.arc(px, py, 2.5, 0, Math.PI * 2);
     ctx.fill();
 
-    // Label pill
-    ctx.font = "600 11px -apple-system, BlinkMacSystemFont, sans-serif";
+    ctx.font = '700 11px -apple-system, BlinkMacSystemFont, sans-serif';
     const w1 = ctx.measureText(title).width;
-    ctx.font = "400 10px -apple-system, BlinkMacSystemFont, sans-serif";
-    const w2 = sub ? ctx.measureText(sub).width : 0;
-    const bw = Math.max(w1, w2) + 16;
-    const bh = sub ? 34 : 22;
+    ctx.font = '500 10px -apple-system, BlinkMacSystemFont, sans-serif';
+    const w2 = subtitle ? ctx.measureText(subtitle).width : 0;
+    const boxW = Math.max(w1, w2) + 14;
+    const boxH = subtitle ? 30 : 20;
 
-    const rx = boxX - bw / 2;
-    const ry = boxY - bh / 2;
+    const bx = tx - boxW * 0.5;
+    const by = ty - boxH;
 
-    ctx.fillStyle = "rgba(7, 17, 26, 0.86)";
-    ctx.strokeStyle = "rgba(56, 189, 248, 0.35)";
+    ctx.fillStyle = 'rgba(9, 21, 33, 0.88)';
+    ctx.strokeStyle = 'rgba(96, 165, 214, 0.35)';
     ctx.lineWidth = 1;
     ctx.beginPath();
-    ctx.roundRect(rx, ry, bw, bh, 5);
+    ctx.roundRect(bx, by, boxW, boxH, 5);
     ctx.fill();
     ctx.stroke();
 
-    ctx.fillStyle = "#e6f2fa";
-    ctx.font = "600 11px -apple-system, BlinkMacSystemFont, sans-serif";
-    ctx.textAlign = "center";
-    ctx.fillText(title, boxX, ry + 14);
+    ctx.fillStyle = '#eef7fc';
+    ctx.font = '700 11px -apple-system, BlinkMacSystemFont, sans-serif';
+    ctx.fillText(title, bx + 7, by + 13);
 
-    if (sub) {
-      ctx.fillStyle = "#8aa8be";
-      ctx.font = "400 10px -apple-system, BlinkMacSystemFont, sans-serif";
-      ctx.fillText(sub, boxX, ry + 27);
+    if (subtitle) {
+      ctx.fillStyle = '#89aec9';
+      ctx.font = '500 10px -apple-system, BlinkMacSystemFont, sans-serif';
+      ctx.fillText(subtitle, bx + 7, by + 25);
     }
-
     ctx.restore();
   }
 
-  function render(now) {
-    const dt = Math.min(0.05, (now - (render.last || now)) / 1000);
-    render.last = now;
-    state.t += dt;
-    state.modeTime += dt;
-
-    const w = canvas.getBoundingClientRect().width;
-    const h = canvas.getBoundingClientRect().height;
-
-    drawBackground(w, h, dt);
-
-    // Physics & positions
-    let sinkerShiftX = 0;
-    let strikePullX = 0;
-
-    if (state.mode === "drag") {
-      // Rhythmic slow drag and pause cycle
-      const cycle = (state.modeTime * 0.45) % 1;
-      if (cycle < 0.42) {
-        const p = cycle / 0.42;
-        sinkerShiftX = -26 * Math.sin(p * Math.PI * 0.5);
-        if (p > 0.85) state.clackFlash = 1.0;
-      } else {
-        const p = (cycle - 0.42) / 0.58;
-        sinkerShiftX = -26 * (1 - p);
-      }
-    } else if (state.mode === "strike") {
-      state.strikeProgress = Math.min(1, state.strikeProgress + dt * 0.42);
-      // Fish approaches during first 0.25, then pulls line freely through sinker
-      if (state.strikeProgress > 0.25) {
-        const runP = (state.strikeProgress - 0.25) / 0.75;
-        strikePullX = runP * Math.min(175, w * 0.18);
-      }
-    }
-
-    state.clackFlash = Math.max(0, state.clackFlash - dt * 2.8);
-
-    // Sinker stays stationary on sand during strike while line slips through
-    const sinkerX = w * 0.34 + sinkerShiftX;
-    const sinkerY = sandHeightAt(sinkerX, w, h) - 11;
-
-    // Bead positions: Single = swivel side only; Double = one on each side of sinker
-    const sinkerHalfW = 23;
-    const frontBeadX = sinkerX - sinkerHalfW - 8;
-    const frontBeadY = sinkerY - 3;
-
-    // Downstream bead & barrel swivel slide away with fish during strike
-    const backBeadX = sinkerX + sinkerHalfW + 9 + strikePullX;
-    const backBeadY = sinkerY - 2 - Math.min(18, strikePullX * 0.12);
-
-    const swivelX = backBeadX + 20;
-    const swivelY = backBeadY - 3;
-
-    // Leader length mapping in pixels
-    const leaderPxMap = { 12: 115, 24: 185, 36: 255 };
-    const leaderSpan = Math.min(leaderPxMap[state.leaderLen], w * 0.34);
-
-    const waveBob = Math.sin(state.t * (2.2 + state.current * 1.4)) * (6 + state.current * 3);
-    const baitX = swivelX + leaderSpan;
-    const baitY = swivelY - 22 - state.current * 6 + waveBob + (state.mode === "strike" ? -14 : 0);
-
-    // 1. Braided Main Line from upper left rod tip through sinker to barrel swivel
+  function drawClackRings(x, y, intensity) {
+    if (intensity <= 0.02) return;
     ctx.save();
-    ctx.strokeStyle = state.mode === "strike" ? "#38bdf8" : "#7dd3fc";
-    ctx.lineWidth = 2.2;
-    ctx.beginPath();
-    ctx.moveTo(0, h * 0.14);
-    const midLineX = sinkerX * 0.52;
-    const midLineY = (h * 0.14 + sinkerY) * 0.5 + (state.mode === "strike" ? -14 : 16);
-    ctx.quadraticCurveTo(midLineX, midLineY, sinkerX - sinkerHalfW, sinkerY);
-    ctx.lineTo(swivelX - 11, swivelY);
-    ctx.stroke();
-
-    // Animated line-slip dashes during Fish Strike
-    if (state.mode === "strike" && strikePullX > 4) {
-      ctx.strokeStyle = "#fef08a";
-      ctx.lineWidth = 2;
-      ctx.setLineDash([8, 10]);
-      ctx.lineDashOffset = -state.t * 95;
+    for (let i = 1; i <= 2; i++) {
+      const r = (1 - intensity) * 26 + i * 7;
+      ctx.strokeStyle = `rgba(255, 214, 102, ${intensity * (0.65 / i)})`;
+      ctx.lineWidth = 1.4;
       ctx.beginPath();
-      ctx.moveTo(sinkerX - 65, sinkerY - 24);
-      ctx.lineTo(swivelX - 12, swivelY);
+      ctx.arc(x, y, r, 0, Math.PI * 2);
       ctx.stroke();
-      ctx.setLineDash([]);
     }
     ctx.restore();
+  }
 
-    // 2. Fluorocarbon Leader (subtle translucent line) from barrel swivel to hook
+  function render() {
+    const w = canvas.clientWidth;
+    const h = canvas.clientHeight;
+    const dt = 0.016;
+    state.t += dt * (0.65 + state.current * 0.45);
+
+    // Update particles
+    particles.forEach(p => {
+      p.x += dt * 0.045 * state.current * p.speed;
+      if (p.x > 1.02) p.x = -0.02;
+    });
+
+    // Mode timers
+    let dragOffset = 0;
+    let strikePull = 0;
+
+    if (state.mode === 'drag') {
+      state.dragPhase = (state.dragPhase + dt * 0.55) % 1;
+      // Pulls left briefly then settles right
+      if (state.dragPhase < 0.32) {
+        dragOffset = -Math.sin((state.dragPhase / 0.32) * Math.PI) * 26;
+        if (state.dragPhase > 0.25) state.clackTimer = 1.0;
+      } else {
+        dragOffset = 0;
+      }
+    } else if (state.mode === 'strike') {
+      state.strikeProgress = Math.min(1, state.strikeProgress + dt * 0.42);
+      strikePull = state.strikeProgress * Math.min(155, w * 0.22);
+    }
+
+    if (state.clackTimer > 0) {
+      state.clackTimer = Math.max(0, state.clackTimer - dt * 1.8);
+    }
+
+    drawBackdrop(w, h);
+
+    // Anchor coordinates
+    const rodX = w * 0.04;
+    const rodY = h * 0.14;
+
+    // Sinker sits stationary on sand (except small hop during Slow Drag)
+    const baseSinkerX = w * 0.36 + dragOffset;
+    const sinkerLift = state.mode === 'drag' && state.dragPhase < 0.32
+      ? Math.sin((state.dragPhase / 0.32) * Math.PI) * 6
+      : 0;
+    const sinkerX = baseSinkerX;
+    const sinkerY = sandYAt(sinkerX, w, h) - 10 - sinkerLift;
+
+    // Angle from rod tip to sinker
+    const lineAngle = Math.atan2(sinkerY - rodY, sinkerX - rodX);
+    const cosA = Math.cos(lineAngle);
+    const sinA = Math.sin(lineAngle);
+
+    // Bead & Swivel positions along line
+    // During Fish Strike, swivel and leader pull down-current (to the right) while line slides through stationary sinker
+    const swivelShiftX = strikePull;
+    const swivelX = sinkerX + cosA * 31 + swivelShiftX;
+    const swivelY = Math.min(sandYAt(swivelX, w, h) - 6, sinkerY + sinA * 31 - strikePull * 0.05);
+
+    const downstreamBeadX = swivelX - 16;
+    const downstreamBeadY = swivelY - sinA * 10;
+
+    const upstreamBeadX = sinkerX - cosA * 25;
+    const upstreamBeadY = sinkerY - sinA * 25;
+
+    // 1. Braided Main Line (Rod -> Sinker -> Swivel)
     ctx.save();
-    ctx.strokeStyle = "rgba(203, 235, 255, 0.55)";
+    ctx.strokeStyle = '#63b8ff';
+    ctx.lineWidth = 2.1;
+    ctx.beginPath();
+    ctx.moveTo(rodX, rodY);
+    // Subtle current bow on main line
+    const midX = (rodX + sinkerX) * 0.5 + state.current * 4;
+    const midY = (rodY + sinkerY) * 0.5 + state.current * 6;
+    ctx.quadraticCurveTo(midX, midY, sinkerX, sinkerY);
+    ctx.lineTo(swivelX, swivelY);
+    ctx.stroke();
+    ctx.restore();
+
+    // 2. Beads & Sinker
+    if (state.beads === 'double') {
+      drawGlassBead(upstreamBeadX, upstreamBeadY, 5.2, 'brass');
+    }
+    drawSinker(sinkerX, sinkerY, lineAngle * 0.35);
+    drawGlassBead(downstreamBeadX, downstreamBeadY, 5.5, 'red');
+    drawClackRings(downstreamBeadX, downstreamBeadY, state.clackTimer);
+
+    // 3. Barrel Swivel
+    const swivelAngle = strikePull > 2 ? 0.05 : lineAngle * 0.45;
+    drawBarrelSwivel(swivelX, swivelY, swivelAngle);
+
+    // 4. Fluorocarbon Leader & Bait Height Logic
+    // Scale leader pixel length by 12" / 24" / 36"
+    const lenScale = state.leaderLen === 12 ? 0.72 : (state.leaderLen === 36 ? 1.32 : 1.0);
+    const leaderSpan = Math.min(w * 0.34, 185 * lenScale);
+
+    const hookX = swivelX + leaderSpan;
+    const groundAtHook = sandYAt(hookX, w, h);
+
+    // Realistic Carolina low hover (16-26px off sand) vs. Santee Cooper Peg Float lift (65-95px off sand)
+    const bob = Math.sin(state.t * 2.4) * (3 + state.current * 1.4);
+    let hoverHeight;
+    if (state.pegFloat === 'on') {
+      hoverHeight = (62 + (state.leaderLen - 12) * 1.15) + bob;
+    } else {
+      hoverHeight = (18 + (state.leaderLen - 12) * 0.28) + bob * 0.65;
+    }
+
+    const hookY = groundAtHook - hoverHeight;
+
+    // Leader control point: sags slightly downward in Standard Carolina, arcs upward when Peg Float is on
+    const ctrlX = swivelX + leaderSpan * 0.56;
+    const ctrlY = state.pegFloat === 'on'
+      ? Math.min(swivelY, hookY) - 14 + bob * 0.5
+      : Math.max(swivelY, hookY) + 7 + bob * 0.4;
+
+    ctx.save();
+    ctx.strokeStyle = 'rgba(186, 228, 255, 0.72)';
     ctx.lineWidth = 1.6;
     ctx.beginPath();
-    ctx.moveTo(swivelX + 11, swivelY);
-    const ctrlX = (swivelX + baitX) * 0.5;
-    const ctrlY = Math.max(swivelY, baitY) + (state.mode === "strike" ? 4 : 18 - state.current * 3);
-    ctx.quadraticCurveTo(ctrlX, ctrlY, baitX, baitY);
+    ctx.moveTo(swivelX + 12, swivelY);
+    ctx.quadraticCurveTo(ctrlX, ctrlY, hookX, hookY);
     ctx.stroke();
     ctx.restore();
 
-    // 3. Acoustic clack waves when sinker hits beads
-    if (state.clackFlash > 0.05) {
-      ctx.save();
-      ctx.strokeStyle = `rgba(251, 191, 36, ${state.clackFlash * 0.65})`;
-      ctx.lineWidth = 1.5;
-      const r1 = (1 - state.clackFlash) * 28 + 8;
-      ctx.beginPath();
-      ctx.arc(backBeadX, backBeadY, r1, 0, Math.PI * 2);
-      ctx.stroke();
-      if (state.bead === "double") {
-        ctx.beginPath();
-        ctx.arc(frontBeadX, frontBeadY, r1, 0, Math.PI * 2);
-        ctx.stroke();
-      }
-      ctx.restore();
+    // Optional Santee Cooper Peg Float ~4-6 inches ahead of hook
+    let floatX = 0;
+    let floatY = 0;
+    if (state.pegFloat === 'on') {
+      const tFloat = 0.74;
+      const inv = 1 - tFloat;
+      floatX = inv * inv * (swivelX + 12) + 2 * inv * tFloat * ctrlX + tFloat * tFloat * hookX;
+      floatY = inv * inv * swivelY + 2 * inv * tFloat * ctrlY + tFloat * tFloat * hookY;
+      drawPegFloat(floatX, floatY, -0.18 + Math.sin(state.t * 2.2) * 0.05);
     }
 
-    // 4. Draw terminal components
-    if (state.bead === "double") {
-      drawGlassBead(frontBeadX, frontBeadY, 6.2, true);
-    }
-    drawSinker(sinkerX, sinkerY);
-    drawGlassBead(backBeadX, backBeadY, 6.5, false);
-    drawBarrelSwivel(swivelX, swivelY, -0.08);
+    // 5. Hook & Bait
+    const baitAngle = Math.sin(state.t * 2.8) * 0.07;
+    drawHookAndBait(hookX, hookY, baitAngle, state.t);
 
-    const baitAngle = Math.sin(state.t * 3 + 0.5) * 0.08 - 0.05;
-    drawHookAndBait(baitX, baitY, baitAngle, state.bait, state.t);
-
-    // 5. Draw striking fish during Fish Strike mode
-    if (state.mode === "strike") {
-      const approachP = Math.min(1, state.strikeProgress / 0.25);
-      const fishStartX = w + 120;
-      const fishTargetX = baitX + 16;
-      const fishX = fishStartX + (fishTargetX - fishStartX) * (1 - Math.pow(1 - approachP, 3));
-      const fishY = baitY + 2 + Math.sin(state.t * 8) * 3;
-      drawStrikingFish(fishX, fishY, -0.04, state.t);
+    // 6. Striking Redfish during Fish Strike mode
+    if (state.mode === 'strike') {
+      const approach = Math.max(0, (1 - state.strikeProgress * 3.2)) * 90;
+      drawStrikingRedfish(hookX + 12 + approach, hookY + 2, -0.04 + Math.sin(state.t * 6) * 0.03);
     }
 
-    // 6. Technical Callout Labels
+    // 7. Component Callouts
     drawCallout(
-      sinkerX * 0.44,
-      (h * 0.14 + sinkerY) * 0.46,
-      sinkerX * 0.44 - 20,
-      (h * 0.14 + sinkerY) * 0.46 - 48,
-      "Braided Main Line",
-      state.mode === "strike" ? "Slipping Freely Through Weight" : "20–30 lb Test"
+      (rodX + sinkerX) * 0.46,
+      (rodY + sinkerY) * 0.46,
+      (rodX + sinkerX) * 0.46 + 46,
+      (rodY + sinkerY) * 0.46 - 26,
+      'Braided Main Line',
+      state.mode === 'strike' ? 'Slides freely through weight' : '15–30 lb braid'
     );
 
     drawCallout(
       sinkerX,
-      sinkerY - 14,
+      sinkerY - 11,
       sinkerX - 18,
-      sinkerY - 72,
-      "Egg Sinker (Free-Sliding)",
-      "Holds Bottom in Current"
+      sinkerY - 64,
+      'Sliding Egg Sinker',
+      'Free-sliding on main line'
     );
 
-    if (state.bead === "double") {
+    drawCallout(
+      downstreamBeadX,
+      downstreamBeadY - 5,
+      downstreamBeadX + 24,
+      downstreamBeadY - 102,
+      state.beads === 'double' ? 'Double Clacker Beads' : 'Protective Glass Bead',
+      state.beads === 'double' ? 'Both sides of sinker' : 'Protects swivel knot'
+    );
+
+    drawCallout(
+      swivelX,
+      swivelY - 4,
+      swivelX + 46,
+      swivelY - 54,
+      'Barrel Swivel',
+      'Stops weight & prevents twist'
+    );
+
+    drawCallout(
+      ctrlX,
+      ctrlY,
+      ctrlX - 8,
+      ctrlY - (state.pegFloat === 'on' ? 68 : 48),
+      `${state.leaderLen}" Fluorocarbon Leader`,
+      state.pegFloat === 'on' ? 'Lifted by peg float' : 'Low bottom hover'
+    );
+
+    if (state.pegFloat === 'on') {
       drawCallout(
-        frontBeadX,
-        frontBeadY - 6,
-        frontBeadX - 78,
-        frontBeadY - 46,
-        "Front Clacker Bead",
-        "Upstream Side of Sinker"
-      );
-      drawCallout(
-        backBeadX,
-        backBeadY + 7,
-        backBeadX - 12,
-        sandHeightAt(backBeadX, w, h) + 34,
-        "Rear Bead & Barrel Swivel",
-        "Protects Knot • Stops Weight"
-      );
-    } else {
-      drawCallout(
-        (backBeadX + swivelX) * 0.5,
-        swivelY + 6,
-        swivelX + 10,
-        sandHeightAt(swivelX, w, h) + 34,
-        "Glass Bead & Barrel Swivel",
-        "Cushions Knot • Prevents Twist"
+        floatX,
+        floatY - 8,
+        floatX + 18,
+        floatY - 56,
+        'Peg Float (Santee Cooper)',
+        'Keeps bait off crabs & snags'
       );
     }
 
-    drawCallout(
-      (swivelX + baitX) * 0.5,
-      ctrlY,
-      (swivelX + baitX) * 0.5,
-      ctrlY - 56,
-      `${state.leaderLen}" Fluorocarbon Leader`,
-      "20–25 lb Abrasion Resistant"
-    );
-
     const baitNames = {
-      shrimp: "Live Shrimp on Circle Hook",
-      mullet: "Finger Mullet on Circle Hook",
-      paddletail: "Paddle-Tail Swimbait"
+      shrimp: 'Live Shrimp',
+      mullet: 'Finger Mullet',
+      paddletail: 'Soft Plastic Paddle-Tail'
     };
     drawCallout(
-      baitX + 20,
-      baitY - 10,
-      Math.min(w - 95, baitX + 35),
-      baitY - 64,
+      hookX + 24,
+      hookY - 6,
+      hookX + 42,
+      hookY - 54,
       baitNames[state.bait],
-      state.mode === "strike" ? "Fish Hooked & Running!" : "Natural Off-Bottom Drift"
+      state.pegFloat === 'on' ? 'Suspended in strike zone' : '2–8" off sandy bottom'
     );
 
     requestAnimationFrame(render);
   }
 
+  updateHeader();
   requestAnimationFrame(render);
 })();
 </script>
