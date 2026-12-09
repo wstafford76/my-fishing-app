@@ -1,0 +1,940 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Surf Claw Fish-Finder Rig — Interactive Technical Animation</title>
+<style>
+  :root {
+    --bg: #08121c;
+    --bg-panel: #0d1d2d;
+    --bg-btn: #13283d;
+    --bg-btn-hover: #1b3854;
+    --border: #1e3b56;
+    --accent: #38bdf8;
+    --accent-warm: #f59e0b;
+    --text: #e2e8f0;
+    --text-dim: #94a3b8;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    overflow: hidden;
+    user-select: none;
+  }
+  header {
+    padding: 12px 20px;
+    background: var(--bg-panel);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .title-block h1 {
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: 0.4px;
+    color: #f8fafc;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .title-block .badge {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    padding: 2px 7px;
+    border-radius: 4px;
+    background: rgba(56, 189, 248, 0.15);
+    color: var(--accent);
+    border: 1px solid rgba(56, 189, 248, 0.35);
+  }
+  .title-block p {
+    font-size: 12px;
+    color: var(--text-dim);
+    margin-top: 2px;
+  }
+  .status-pill {
+    font-size: 12px;
+    padding: 5px 12px;
+    border-radius: 999px;
+    background: rgba(15, 23, 42, 0.75);
+    border: 1px solid var(--border);
+    color: var(--accent);
+    font-weight: 500;
+  }
+  .canvas-wrap {
+    flex: 1;
+    position: relative;
+    width: 100%;
+    min-height: 0;
+  }
+  canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  footer {
+    background: var(--bg-panel);
+    border-top: 1px solid var(--border);
+    padding: 10px 16px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    align-items: center;
+    justify-content: center;
+  }
+  .control-group {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(8, 18, 28, 0.55);
+    padding: 4px 8px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+  }
+  .group-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    color: var(--text-dim);
+    margin-right: 4px;
+    font-weight: 600;
+  }
+  button {
+    background: var(--bg-btn);
+    color: var(--text);
+    border: 1px solid var(--border);
+    padding: 5px 10px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  button:hover {
+    background: var(--bg-btn-hover);
+    border-color: #2e587e;
+  }
+  button.active {
+    background: rgba(56, 189, 248, 0.2);
+    border-color: var(--accent);
+    color: #ffffff;
+    box-shadow: 0 0 10px rgba(56, 189, 248, 0.2);
+  }
+  body.embed-mode header,
+  body.embed-mode footer {
+    display: none !important;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="title-block">
+    <h1>Surf Claw Fish-Finder Rig <span class="badge">Surf / Heavy Current</span></h1>
+    <p>Sliding sinker clip allows bait to move naturally and fish to take bait without feeling lead resistance</p>
+  </div>
+  <div class="status-pill" id="statusText">Phase: Anchored Hold — Surf Claw Buried in Sand</div>
+</header>
+
+<div class="canvas-wrap">
+  <canvas id="rigCanvas"></canvas>
+</div>
+
+<footer>
+  <div class="control-group" id="modeGroup">
+    <span class="group-label">Action</span>
+    <button data-mode="hold" class="active">Anchored Hold</button>
+    <button data-mode="surge">Surf Surge</button>
+    <button data-mode="bite">Fish Take (Free Line)</button>
+  </div>
+
+  <div class="control-group" id="baitGroup">
+    <span class="group-label">Bait & Hook</span>
+    <button data-bait="mullet" class="active">Cut Mullet (Circle)</button>
+    <button data-bait="crab">Half Blue Crab</button>
+    <button data-bait="shrimp">Whole Peeled Shrimp</button>
+  </div>
+
+  <div class="control-group" id="sliderGroup">
+    <span class="group-label">Slider</span>
+    <button data-slider="clip" class="active">Sinker Slide Clip</button>
+    <button data-slider="sleeve">3-Way / Tube Slider</button>
+  </div>
+
+  <div class="control-group">
+    <button id="toggleLabels" class="active">Labels: ON</button>
+  </div>
+</footer>
+
+<script>
+(() => {
+  const params = new URLSearchParams(window.location.search);
+  const isEmbed = params.get('embed') === '1';
+  if (isEmbed) {
+    document.body.classList.add('embed-mode');
+  }
+
+  const OPTIONS_SCHEMA = { mode: ['hold', 'surge', 'bite'], bait: ['mullet', 'crab', 'shrimp'], slider: ['clip', 'sleeve'], labels: [true, false] };
+  const state = {
+    mode: params.get('mode') || 'hold',       // 'hold' | 'surge' | 'bite'
+    bait: params.get('bait') || 'mullet',     // 'mullet' | 'crab' | 'shrimp'
+    slider: params.get('slider') || 'clip',   // 'clip' | 'sleeve'
+    labels: params.get('labels') !== '0'
+  };
+
+  const canvas = document.getElementById('rigCanvas');
+  const ctx = canvas.getContext('2d');
+  const statusEl = document.getElementById('statusText');
+
+  let width = 0;
+  let height = 0;
+  let dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+  function resize() {
+    const rect = canvas.parentElement.getBoundingClientRect();
+    width = rect.width;
+    height = rect.height;
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = width * dpr;
+    canvas.height = height * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  // Sand ripples & suspended surf particles
+  const particles = Array.from({ length: 48 }, () => ({
+    x: Math.random(),
+    y: 0.15 + Math.random() * 0.72,
+    r: 1 + Math.random() * 2.1,
+    speed: 0.12 + Math.random() * 0.35,
+    alpha: 0.15 + Math.random() * 0.4
+  }));
+
+  function updateUI() {
+    document.querySelectorAll('#modeGroup button').forEach(b => {
+      b.classList.toggle('active', b.dataset.mode === state.mode);
+    });
+    document.querySelectorAll('#baitGroup button').forEach(b => {
+      b.classList.toggle('active', b.dataset.bait === state.bait);
+    });
+    document.querySelectorAll('#sliderGroup button').forEach(b => {
+      b.classList.toggle('active', b.dataset.slider === state.slider);
+    });
+    const lblBtn = document.getElementById('toggleLabels');
+    if (lblBtn) {
+      lblBtn.classList.toggle('active', state.labels);
+      lblBtn.textContent = `Labels: ${state.labels ? 'ON' : 'OFF'}`;
+    }
+
+    const statusMap = {
+      hold: 'Phase: Anchored Hold — Surf Claw Wires Dug Into Sand Bar',
+      surge: 'Phase: Wave Surge — Leader & Bait Flutter Freely Behind Anchor',
+      bite: 'Phase: Fish Take — Mainline Slides Through Clip Without Moving Sinker'
+    };
+    if (statusEl) statusEl.textContent = statusMap[state.mode] || statusMap.hold;
+  }
+
+  function postBridgeMessage(type, payload) {
+    const msg = JSON.stringify({ source: 'fishing-rig-animation', rig: 'surf-claw-fish-finder', type, payload });
+    if (window.parent && window.parent !== window) {
+      window.parent.postMessage(msg, '*');
+    }
+    if (window.ReactNativeWebView && typeof window.ReactNativeWebView.postMessage === 'function') {
+      window.ReactNativeWebView.postMessage(msg);
+    }
+  }
+
+  function setState(patch, notify = true) {
+    let changed = false;
+    if (patch.mode && ['hold', 'surge', 'bite'].includes(patch.mode) && patch.mode !== state.mode) {
+      state.mode = patch.mode;
+      changed = true;
+    }
+    if (patch.bait && ['mullet', 'crab', 'shrimp'].includes(patch.bait) && patch.bait !== state.bait) {
+      state.bait = patch.bait;
+      changed = true;
+    }
+    if (patch.slider && ['clip', 'sleeve'].includes(patch.slider) && patch.slider !== state.slider) {
+      state.slider = patch.slider;
+      changed = true;
+    }
+    if (typeof patch.labels === 'boolean' && patch.labels !== state.labels) {
+      state.labels = patch.labels;
+      changed = true;
+    }
+    updateUI();
+    if (changed && notify) {
+      postBridgeMessage('STATE_CHANGED', { ...state });
+    }
+  }
+
+  // Bind UI buttons
+  document.querySelectorAll('#modeGroup button').forEach(btn => {
+    btn.addEventListener('click', () => setState({ mode: btn.dataset.mode }));
+  });
+  document.querySelectorAll('#baitGroup button').forEach(btn => {
+    btn.addEventListener('click', () => setState({ bait: btn.dataset.bait }));
+  });
+  document.querySelectorAll('#sliderGroup button').forEach(btn => {
+    btn.addEventListener('click', () => setState({ slider: btn.dataset.slider }));
+  });
+  document.getElementById('toggleLabels').addEventListener('click', () => {
+    setState({ labels: !state.labels });
+  });
+
+  // Listen for parent postMessage commands
+  window.addEventListener('message', (event) => {
+    try {
+      const data = typeof event.data === 'string' ? JSON.parse(event.data) : event.data;
+      if (!data || typeof data !== 'object') return;
+      if (data.type === 'SET_STATE' && data.payload) {
+        setState(data.payload, true);
+      } else if (data.type === 'GET_STATE') {
+        postBridgeMessage('STATE_RESPONSE', { ...state, options: OPTIONS_SCHEMA });
+      }
+    } catch (_) {}
+  });
+
+  updateUI();
+  setTimeout(() => postBridgeMessage('READY', { ...state, options: OPTIONS_SCHEMA }), 50);
+
+  // Drawing Helpers
+  function drawCallout(x, y, tx, ty, title, sub, align = 'left') {
+    if (!state.labels) return;
+    ctx.save();
+    ctx.strokeStyle = 'rgba(148, 163, 184, 0.55)';
+    ctx.lineWidth = 1.2;
+    ctx.setLineDash([3, 3]);
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.lineTo(tx, ty);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    ctx.fillStyle = '#38bdf8';
+    ctx.beginPath();
+    ctx.arc(x, y, 3, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.font = '600 12px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+    ctx.fillStyle = '#f1f5f9';
+    ctx.textAlign = align;
+    ctx.fillText(title, tx + (align === 'left' ? 6 : -6), ty - 2);
+
+    if (sub) {
+      ctx.font = '11px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+      ctx.fillStyle = '#94a3b8';
+      ctx.fillText(sub, tx + (align === 'left' ? 6 : -6), ty + 12);
+    }
+    ctx.restore();
+  }
+
+  function drawSurfClawSinker(cx, cy, angleRad) {
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(angleRad);
+
+    // Central lead nose & body (pointed nose toward top-left / rod direction)
+    const leadGrad = ctx.createLinearGradient(-34, -12, 26, 12);
+    leadGrad.addColorStop(0, '#94a3b8');
+    leadGrad.addColorStop(0.45, '#64748b');
+    leadGrad.addColorStop(1, '#334155');
+
+    // Top wire stem & brass eye
+    ctx.strokeStyle = '#cbd5e1';
+    ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    ctx.moveTo(-26, 0);
+    ctx.lineTo(-42, 0);
+    ctx.stroke();
+
+    ctx.strokeStyle = '#fbbf24';
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.arc(-46, 0, 4.5, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // Torpedo/Sputnik Lead Body
+    ctx.fillStyle = leadGrad;
+    ctx.strokeStyle = '#1e293b';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(-28, 0);
+    ctx.quadraticCurveTo(-18, -11, 14, -10);
+    ctx.lineTo(22, -6);
+    ctx.lineTo(22, 6);
+    ctx.lineTo(14, 10);
+    ctx.quadraticCurveTo(-18, 11, -28, 0);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Ribbed grip rings on lead
+    ctx.strokeStyle = 'rgba(15, 23, 42, 0.5)';
+    ctx.lineWidth = 1.2;
+    for (let rx = -12; rx <= 10; rx += 7) {
+      ctx.beginPath();
+      ctx.moveTo(rx, -9);
+      ctx.lineTo(rx, 9);
+      ctx.stroke();
+    }
+
+    // 4 Stainless Steel Breakaway Claw Legs (curving forward toward the nose/sand!)
+    const legs = [
+      { y0: -8, dir: -1, spread: 24, fwd: -22 },
+      { y0: -4, dir: -1, spread: 16, fwd: -18 },
+      { y0: 4,  dir: 1,  spread: 16, fwd: -18 },
+      { y0: 8,  dir: 1,  spread: 24, fwd: -22 }
+    ];
+
+    legs.forEach((leg, i) => {
+      ctx.strokeStyle = i % 2 === 0 ? '#e2e8f0' : '#94a3b8';
+      ctx.lineWidth = 2.2;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      // Exit from rear collar of lead body, bend outward and forward toward nose
+      ctx.moveTo(18, leg.y0);
+      ctx.lineTo(25, leg.y0 + leg.dir * 5);
+      ctx.quadraticCurveTo(18, leg.dir * (leg.spread + 6), leg.fwd, leg.dir * leg.spread);
+      ctx.stroke();
+
+      // Anchor tip digging into sand on lower legs
+      if (leg.dir > 0) {
+        ctx.fillStyle = 'rgba(217, 179, 108, 0.45)';
+        ctx.beginPath();
+        ctx.arc(leg.fwd, leg.dir * leg.spread, 4.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    });
+
+    ctx.restore();
+  }
+
+  function drawSinkerSlide(sx, sy, lineAngle) {
+    ctx.save();
+    ctx.translate(sx, sy);
+    ctx.rotate(lineAngle);
+
+    if (state.slider === 'clip') {
+      // High-visibility plastic sleeve / zip slider
+      ctx.fillStyle = '#0284c7';
+      ctx.strokeStyle = '#7dd3fc';
+      ctx.lineWidth = 1.3;
+      ctx.beginPath();
+      ctx.roundRect(-14, -4.5, 28, 9, 4.5);
+      ctx.fill();
+      ctx.stroke();
+
+      // Duo-lock snap hanging downward
+      ctx.strokeStyle = '#cbd5e1';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(0, 4.5);
+      ctx.lineTo(0, 14);
+      ctx.arc(0, 17, 3.5, -Math.PI / 2, Math.PI * 1.2);
+      ctx.stroke();
+    } else {
+      // Heavy-duty metal ring + shock tube slider
+      ctx.fillStyle = '#f59e0b';
+      ctx.strokeStyle = '#fef3c7';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.roundRect(-16, -3.5, 32, 7, 3.5);
+      ctx.fill();
+      ctx.stroke();
+
+      // Welded stainless ring
+      ctx.strokeStyle = '#e2e8f0';
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.arc(0, 8, 5, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function drawSwivelAndBead(x, y, angle) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(angle);
+
+    // Shock-absorbing rubber/plastic bumper bead
+    const beadGrad = ctx.createRadialGradient(-16, -2, 1, -15, 0, 7);
+    beadGrad.addColorStop(0, '#fca5a5');
+    beadGrad.addColorStop(0.5, '#ef4444');
+    beadGrad.addColorStop(1, '#7f1d1d');
+    ctx.fillStyle = beadGrad;
+    ctx.beginPath();
+    ctx.arc(-15, 0, 6.5, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Barrel swivel
+    ctx.strokeStyle = '#cbd5e1';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(-5, 0, 3.2, 0, Math.PI * 2);
+    ctx.stroke();
+
+    ctx.fillStyle = '#475569';
+    ctx.strokeStyle = '#94a3b8';
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.roundRect(-2, -3.5, 12, 7, 2.5);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.strokeStyle = '#cbd5e1';
+    ctx.beginPath();
+    ctx.arc(13, 0, 3.2, 0, Math.PI * 2);
+    ctx.stroke();
+
+    ctx.restore();
+  }
+
+  function drawHookAndBait(hx, hy, angle) {
+    ctx.save();
+    ctx.translate(hx, hy);
+    ctx.rotate(angle);
+
+    // 7/0 Heavy Circle Hook
+    ctx.strokeStyle = '#cbd5e1';
+    ctx.lineWidth = 3;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    // Eye
+    ctx.arc(0, 0, 3.5, 0, Math.PI * 2);
+    // Shank
+    ctx.moveTo(3.5, 0);
+    ctx.lineTo(24, 0);
+    // Wide circle bend
+    ctx.bezierCurveTo(38, 0, 40, 22, 24, 24);
+    ctx.bezierCurveTo(12, 25, 10, 14, 17, 11);
+    ctx.stroke();
+
+    // In-turned circle point + barb
+    ctx.strokeStyle = '#f8fafc';
+    ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    ctx.moveTo(17, 11);
+    ctx.lineTo(21, 9.5);
+    ctx.stroke();
+
+    if (state.bait === 'mullet') {
+      // Fresh Cut Mullet Chunk (skin, silver scales, bloody meat edge)
+      ctx.save();
+      ctx.translate(25, 16);
+      ctx.rotate(0.18);
+
+      // Flesh wedge
+      const fleshGrad = ctx.createLinearGradient(-12, -10, 28, 14);
+      fleshGrad.addColorStop(0, '#be123c');
+      fleshGrad.addColorStop(0.55, '#fb7185');
+      fleshGrad.addColorStop(1, '#fda4af');
+      ctx.fillStyle = fleshGrad;
+      ctx.strokeStyle = '#881337';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(-14, -8);
+      ctx.lineTo(28, -12);
+      ctx.quadraticCurveTo(36, 2, 26, 15);
+      ctx.lineTo(-12, 11);
+      ctx.quadraticCurveTo(-18, 1, -14, -8);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Silver-blue dorsal skin band
+      ctx.fillStyle = '#64748b';
+      ctx.beginPath();
+      ctx.moveTo(-14, -8);
+      ctx.lineTo(28, -12);
+      ctx.lineTo(29, -4);
+      ctx.lineTo(-15, -1);
+      ctx.closePath();
+      ctx.fill();
+
+      // Scale cross-hatching
+      ctx.strokeStyle = 'rgba(226, 232, 240, 0.35)';
+      ctx.lineWidth = 1;
+      for (let sx = -8; sx <= 22; sx += 6) {
+        ctx.beginPath();
+        ctx.moveTo(sx, -10);
+        ctx.lineTo(sx + 3, -3);
+        ctx.stroke();
+      }
+      ctx.restore();
+    } else if (state.bait === 'crab') {
+      // Half Blue Crab Body + Legs
+      ctx.save();
+      ctx.translate(26, 15);
+
+      // Orange-red exposed crab roe / meat edge
+      ctx.fillStyle = '#ea580c';
+      ctx.beginPath();
+      ctx.ellipse(2, 4, 18, 10, 0.1, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Olive-blue carapace shell
+      const shellGrad = ctx.createLinearGradient(-15, -12, 20, 8);
+      shellGrad.addColorStop(0, '#365314');
+      shellGrad.addColorStop(0.6, '#4d7c0f');
+      shellGrad.addColorStop(1, '#1d4ed8');
+      ctx.fillStyle = shellGrad;
+      ctx.strokeStyle = '#1a2e05';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(-18, 2);
+      ctx.quadraticCurveTo(2, -16, 24, 0);
+      ctx.quadraticCurveTo(6, 8, -18, 2);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Blue-tipped swimming legs
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      ctx.moveTo(14, 3);
+      ctx.lineTo(30, 12);
+      ctx.lineTo(42, 8);
+      ctx.moveTo(6, 7);
+      ctx.lineTo(20, 20);
+      ctx.lineTo(32, 22);
+      ctx.stroke();
+      ctx.restore();
+    } else {
+      // Whole Peeled Shrimp
+      ctx.save();
+      ctx.translate(22, 14);
+      const shrimpGrad = ctx.createLinearGradient(-8, -6, 36, 16);
+      shrimpGrad.addColorStop(0, '#fed7aa');
+      shrimpGrad.addColorStop(0.5, '#fdba74');
+      shrimpGrad.addColorStop(1, '#fb923c');
+      ctx.fillStyle = shrimpGrad;
+      ctx.strokeStyle = '#c2410c';
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(-6, -4);
+      ctx.bezierCurveTo(10, -10, 28, -4, 36, 12);
+      ctx.lineTo(43, 16);
+      ctx.lineTo(34, 19);
+      ctx.bezierCurveTo(22, 10, 8, 8, -5, 6);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Segment lines
+      ctx.strokeStyle = 'rgba(154, 52, 18, 0.45)';
+      ctx.lineWidth = 1.1;
+      [6, 14, 22, 29].forEach(sx => {
+        ctx.beginPath();
+        ctx.moveTo(sx, -5);
+        ctx.lineTo(sx - 2, 7);
+        ctx.stroke();
+      });
+      ctx.restore();
+    }
+
+    ctx.restore();
+  }
+
+  function drawBullRedfishSilhouette(fx, fy, mouthOpen) {
+    ctx.save();
+    ctx.translate(fx, fy);
+
+    const bodyGrad = ctx.createLinearGradient(-40, -35, 110, 35);
+    bodyGrad.addColorStop(0, '#b45309');
+    bodyGrad.addColorStop(0.45, '#d97706');
+    bodyGrad.addColorStop(1, '#92400e');
+
+    ctx.fillStyle = bodyGrad;
+    ctx.strokeStyle = 'rgba(254, 243, 199, 0.35)';
+    ctx.lineWidth = 1.5;
+
+    // Redfish / Bull Drum head & body moving right
+    ctx.beginPath();
+    ctx.moveTo(-25, 4);
+    ctx.quadraticCurveTo(10, -34, 85, -30);
+    ctx.lineTo(135, -18);
+    ctx.lineTo(155, -32);
+    ctx.lineTo(148, 0);
+    ctx.lineTo(155, 32);
+    ctx.lineTo(135, 18);
+    ctx.lineTo(85, 28);
+    ctx.quadraticCurveTo(15, 30, -18, 14);
+    if (mouthOpen) {
+      ctx.lineTo(-4, 9);
+      ctx.lineTo(-25, 4);
+    } else {
+      ctx.closePath();
+    }
+    ctx.fill();
+    ctx.stroke();
+
+    // Characteristic Red Drum tail spot
+    ctx.fillStyle = '#0f172a';
+    ctx.beginPath();
+    ctx.arc(124, -8, 6.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#fde68a';
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
+
+    // Eye
+    ctx.fillStyle = '#fef08a';
+    ctx.beginPath();
+    ctx.arc(6, -10, 4.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#090d16';
+    ctx.beginPath();
+    ctx.arc(5, -10, 2.2, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.restore();
+  }
+
+  let lastTime = performance.now();
+  let clock = 0;
+
+  function render(now) {
+    const dt = Math.min((now - lastTime) / 1000, 0.05);
+    lastTime = now;
+    clock += dt;
+
+    // Ocean backdrop
+    const bgGrad = ctx.createLinearGradient(0, 0, 0, height);
+    bgGrad.addColorStop(0, '#07131f');
+    bgGrad.addColorStop(0.68, '#0c2236');
+    bgGrad.addColorStop(1, '#102a42');
+    ctx.fillStyle = bgGrad;
+    ctx.fillRect(0, 0, width, height);
+
+    // Subtle surface swell shimmer
+    ctx.strokeStyle = 'rgba(56, 189, 248, 0.14)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    for (let x = 0; x <= width; x += 24) {
+      const sy = 26 + Math.sin(x * 0.015 + clock * 1.8) * 4;
+      if (x === 0) ctx.moveTo(x, sy);
+      else ctx.lineTo(x, sy);
+    }
+    ctx.stroke();
+
+    // Current flow particles (left-to-right surf undertow)
+    const flowMult = state.mode === 'surge' ? 2.6 : 1.0;
+    particles.forEach(p => {
+      p.x += p.speed * flowMult * dt * 0.25;
+      if (p.x > 1.05) p.x = -0.05;
+      const px = p.x * width;
+      const py = p.y * height + Math.sin(clock * 2 + p.x * 10) * 4;
+      ctx.fillStyle = `rgba(186, 230, 253, ${p.alpha})`;
+      ctx.beginPath();
+      ctx.arc(px, py, p.r, 0, Math.PI * 2);
+      ctx.fill();
+    });
+
+    // Sandy seabed
+    const sandTop = height * 0.77;
+    const sandGrad = ctx.createLinearGradient(0, sandTop, 0, height);
+    sandGrad.addColorStop(0, '#785a32');
+    sandGrad.addColorStop(0.25, '#5c4323');
+    sandGrad.addColorStop(1, '#2b1e0f');
+    ctx.fillStyle = sandGrad;
+    ctx.beginPath();
+    ctx.moveTo(0, height);
+    ctx.lineTo(0, sandTop);
+    for (let x = 0; x <= width; x += 30) {
+      const wy = sandTop + Math.sin(x * 0.02 + 1.1) * 4;
+      ctx.lineTo(x, wy);
+    }
+    ctx.lineTo(width, height);
+    ctx.closePath();
+    ctx.fill();
+
+    // Sand ripple highlights
+    ctx.strokeStyle = 'rgba(253, 224, 71, 0.14)';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    for (let x = 0; x <= width; x += 30) {
+      const wy = sandTop + Math.sin(x * 0.02 + 1.1) * 4;
+      if (x === 0) ctx.moveTo(x, wy);
+      else ctx.lineTo(x, wy);
+    }
+    ctx.stroke();
+
+    // Rig Geometry Coordinates
+    const rodTipX = width * 0.06;
+    const rodTipY = height * 0.18;
+
+    // Sinker stays anchored in the sand!
+    const sinkerX = width * 0.36;
+    const sinkerY = sandTop - 6;
+
+    // Slider rests just above/around sinker on the mainline
+    const sliderX = sinkerX - 18;
+    const sliderY = sinkerY - 26;
+
+    // Calculate mode-specific motion
+    let bitePull = 0; // 0 to 1
+    let surgeWave = 0;
+    if (state.mode === 'bite') {
+      // Smooth cyclical run: fish grabs bait and pulls 160px right while sinker stays put
+      const cycle = (Math.sin(clock * 1.4 - Math.PI / 2) + 1) / 2;
+      bitePull = Math.pow(cycle, 1.3);
+    } else if (state.mode === 'surge') {
+      surgeWave = Math.sin(clock * 3.4);
+    } else {
+      surgeWave = Math.sin(clock * 1.5) * 0.35;
+    }
+
+    // Swivel position: sits right behind slider normally, slides right during a fish take
+    const baseSwivelX = sinkerX + 54;
+    const baseSwivelY = sandTop - 22 + surgeWave * 6;
+    const swivelX = baseSwivelX + bitePull * (width * 0.16);
+    const swivelY = baseSwivelY - bitePull * 18;
+
+    // Leader length & Hook/Bait position
+    const leaderLen = Math.min(width * 0.24, 210);
+    const baitX = swivelX + leaderLen;
+    const baitY = sandTop - 16 + surgeWave * (state.mode === 'surge' ? 16 : 5) - bitePull * 26;
+
+    // 1. Draw Mainline (from rod tip -> through slider -> to swivel)
+    ctx.save();
+    ctx.strokeStyle = '#38bdf8';
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.moveTo(rodTipX, rodTipY);
+    // Slight catenary sag from surf current
+    const midMainX = (rodTipX + sliderX) * 0.5;
+    const midMainY = (rodTipY + sliderY) * 0.5 + 18 + surgeWave * 5;
+    ctx.quadraticCurveTo(midMainX, midMainY, sliderX, sliderY);
+
+    // Line passing through slider to swivel (slack/angle changes cleanly on bite)
+    const midSlideX = (sliderX + swivelX) * 0.5;
+    const midSlideY = Math.max(sliderY, swivelY) + (1 - bitePull) * 8;
+    ctx.quadraticCurveTo(midSlideX, midSlideY, swivelX - 18, swivelY);
+    ctx.stroke();
+
+    // Animated line-slip arrows during Bite mode
+    if (state.mode === 'bite' && bitePull > 0.15 && bitePull < 0.92) {
+      ctx.fillStyle = '#fde047';
+      ctx.font = 'bold 11px sans-serif';
+      ctx.fillText('LINE SLIDING FREE ➔', sliderX + 26, sliderY - 14);
+    }
+    ctx.restore();
+
+    // 2. Draw Connection between Slider Snap and Surf Claw Sinker Eye
+    ctx.save();
+    ctx.strokeStyle = '#94a3b8';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(sliderX, sliderY + 14);
+    ctx.lineTo(sinkerX - 42, sinkerY - 14);
+    ctx.stroke();
+    ctx.restore();
+
+    // 3. Draw Surf Claw Sinker (buried nose-left into the sandbar)
+    drawSurfClawSinker(sinkerX, sinkerY, 0.28);
+
+    // 4. Draw Sinker Slide on Mainline
+    const mainAngle = Math.atan2(sliderY - midMainY, sliderX - midMainX);
+    drawSinkerSlide(sliderX, sliderY, mainAngle * 0.5);
+
+    // 5. Draw Shock Bead & Barrel Swivel
+    const swivelAngle = Math.atan2(baitY - swivelY, baitX - swivelX);
+    drawSwivelAndBead(swivelX, swivelY, swivelAngle);
+
+    // 6. Draw Heavy Fluorocarbon/Mono Leader (Swivel -> Hook)
+    ctx.save();
+    ctx.strokeStyle = '#e2e8f0';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(swivelX + 16, swivelY);
+    const ctrlLX = (swivelX + 16 + baitX) * 0.5;
+    const ctrlLY = (swivelY + baitY) * 0.5 - (state.mode === 'surge' ? surgeWave * 14 : -4);
+    ctx.quadraticCurveTo(ctrlLX, ctrlLY, baitX, baitY);
+    ctx.stroke();
+    ctx.restore();
+
+    // 7. Draw Circle Hook & Selected Surf Bait
+    const hookAngle = Math.atan2(baitY - ctrlLY, baitX - ctrlLX) * 0.5;
+    drawHookAndBait(baitX, baitY, hookAngle);
+
+    // 8. Draw Bull Redfish Taking Bait in Bite Mode
+    if (state.mode === 'bite') {
+      const fishApproach = Math.max(0, 1 - bitePull * 2.5) * 45;
+      drawBullRedfishSilhouette(baitX + 28 + fishApproach, baitY + 8, bitePull < 0.35);
+    }
+
+    // 9. Technical Component Callouts
+    drawCallout(
+      midMainX - 20, midMainY,
+      midMainX - 60, midMainY - 58,
+      '30–50 lb Braided Mainline',
+      'Passes freely through slider',
+      'right'
+    );
+
+    drawCallout(
+      sliderX, sliderY - 6,
+      sliderX + 18, sliderY - 76,
+      state.slider === 'clip' ? 'Sinker Slide Snap' : 'Metal Ring / Tube Slider',
+      'Allows fish to run with zero lead drag',
+      'left'
+    );
+
+    drawCallout(
+      sinkerX - 10, sinkerY + 12,
+      sinkerX - 45, sinkerY + 66,
+      '4–8 oz Surf Claw (Sputnik) Sinker',
+      'Wire legs dig forward into sand',
+      'right'
+    );
+
+    drawCallout(
+      swivelX - 14, swivelY - 6,
+      swivelX - 10, swivelY - 68,
+      'Shock Bead + Barrel Swivel',
+      'Protects knot & stops slider',
+      'left'
+    );
+
+    drawCallout(
+      (swivelX + baitX) * 0.5, ctrlLY,
+      (swivelX + baitX) * 0.5, ctrlLY - 56,
+      '18–24" Heavy Mono/Fluoro Leader',
+      '50–80 lb abrasion resistance',
+      'left'
+    );
+
+    const baitNames = {
+      mullet: ['7/0 Circle Hook + Cut Mullet', 'Fresh oily chunk for bull drum & reds'],
+      crab: ['7/0 Circle Hook + Blue Crab', 'Knuckle/shell hooked for bull drum'],
+      shrimp: ['5/0 Circle Hook + Peeled Shrimp', 'Natural scent trail in surf trough']
+    };
+    drawCallout(
+      baitX + 18, baitY + 18,
+      baitX - 10, baitY + 68,
+      baitNames[state.bait][0],
+      baitNames[state.bait][1],
+      'left'
+    );
+
+    requestAnimationFrame(render);
+  }
+
+  requestAnimationFrame(render);
+})();
+</script>
+</body>
+</html>
