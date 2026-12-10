@@ -1054,15 +1054,24 @@ const p=ctx.createLinearGradient(41,-6+tailKick,49,7+tailKick);p.addColorStop(0,
     // Bead & Swivel positions along line
     // During Fish Strike, swivel and leader pull down-current (to the right) while line slides through stationary sinker
     const swivelShiftX = strikePull;
-    const swivelX = state.mode === 'drag' ? w*(mobileRig?.23:.36)+leaderDrag+(mobileRig?65:57) : sinkerX + (mobileRig ? 65 : cosA * 31) + (mobileRig ? Math.min(swivelShiftX,w*.10) : swivelShiftX);
+    const swivelX = state.mode === 'drag' ? w*(mobileRig?.23:.36)+leaderDrag+(mobileRig?65:57) : sinkerX + (mobileRig ? 65 : Math.max(48, sinkerRadius+24)) + (mobileRig ? Math.min(swivelShiftX,w*.10) : swivelShiftX);
     const swivelY = Math.min(sandYAt(swivelX, w, h) - 6, sinkerY + sinA * 31 - strikePull * 0.05);
 
-    const downstreamBeadX = Math.max(sinkerX+sinkerRadius+5.5,swivelX - (state.mode === 'drag' ? (mobileRig?40:32) : mobileRig ? 27 : 16));
-    const downstreamBeadY = (mobileRig || state.mode === 'drag') ? sinkerY + (swivelY-sinkerY)*(downstreamBeadX-sinkerX)/(swivelX-sinkerX) : swivelY - sinA * 10;
-
-    const upstreamGap = sinkerRadius+8+(state.mode === 'drag' ? 15*(pulse(state.dragPhase,.20,.42)-pulse(state.dragPhase,.55,.85)) : 0);
-    const upstreamBeadX = sinkerX - cosA * upstreamGap;
-    const upstreamBeadY = sinkerY - sinA * upstreamGap;
+    // Place both beads on the exact rendered line geometry.
+    const boreAngle=Math.atan2(swivelY-sinkerY,swivelX-11-sinkerX);
+    const ux=Math.cos(boreAngle), uy=Math.sin(boreAngle);
+    const boreDX=ux*sinkerRadius,boreDY=uy*sinkerRadius;
+    const midX=(rodX+sinkerX)*.5+state.current*4;
+    const midY=(rodY+sinkerY)*.5+state.current*6;
+    const endX=sinkerX-boreDX,endY=sinkerY-boreDY;
+    const curvePoint=t=>({x:(1-t)**2*rodX+2*(1-t)*t*midX+t*t*endX,y:(1-t)**2*rodY+2*(1-t)*t*midY+t*t*endY});
+    const upstreamGap=5.5+(state.mode==='drag'?15*(pulse(state.dragPhase,.20,.42)-pulse(state.dragPhase,.55,.85)):0);
+    let lo=0,hi=1;
+    for(let i=0;i<20;i++){const t=(lo+hi)/2,p=curvePoint(t);if(Math.hypot(p.x-endX,p.y-endY)>upstreamGap)lo=t;else hi=t;}
+    const upstream=curvePoint((lo+hi)/2);
+    const upstreamBeadX=upstream.x,upstreamBeadY=upstream.y;
+    const downstreamDistance=Math.max(sinkerRadius+5.5,Math.hypot(swivelX-11-sinkerX,swivelY-sinkerY)-5.5);
+    const downstreamBeadX=sinkerX+ux*downstreamDistance,downstreamBeadY=sinkerY+uy*downstreamDistance;
 
     // 1. Braided Main Line (Rod -> Sinker -> Swivel)
     ctx.save();
@@ -1071,10 +1080,6 @@ const p=ctx.createLinearGradient(41,-6+tailKick,49,7+tailKick);p.addColorStop(0,
     ctx.beginPath();
     ctx.moveTo(rodX, rodY);
     // Subtle current bow on main line
-    const midX = (rodX + sinkerX) * 0.5 + state.current * 4;
-    const midY = (rodY + sinkerY) * 0.5 + state.current * 6;
-    const boreAngle=Math.atan2(swivelY-sinkerY,swivelX-11-sinkerX);
-    const boreDX=Math.cos(boreAngle)*sinkerRadius,boreDY=Math.sin(boreAngle)*sinkerRadius;
     ctx.quadraticCurveTo(midX,midY,sinkerX-boreDX,sinkerY-boreDY);
     ctx.lineTo(sinkerX+boreDX,sinkerY+boreDY);
     ctx.lineTo(swivelX-11,swivelY);
@@ -1100,7 +1105,7 @@ const p=ctx.createLinearGradient(41,-6+tailKick,49,7+tailKick);p.addColorStop(0,
 
     const baitLag = state.mode === 'drag' ? 9*(pulse(state.dragPhase,.04,.24)-pulse(state.dragPhase,.25,.52)) : 0;
     const hookX = swivelX + leaderSpan + baitLag;
-    const groundAtHook = sandYAt(hookX, w, h);
+    const groundAtHook = Math.min(sandYAt(hookX, w, h),sandYAt(hookX+45,w,h));
 
     // Realistic Carolina low hover (16-26px off sand) vs. Santee Cooper Peg Float lift (65-95px off sand)
     const bob = Math.sin(state.t * 2.4) * (3 + state.current * 1.4);
@@ -1108,7 +1113,7 @@ const p=ctx.createLinearGradient(41,-6+tailKick,49,7+tailKick);p.addColorStop(0,
     if (state.pegFloat === 'on') {
       hoverHeight = (62 + (state.leaderLen - 12) * 1.15) + bob;
     } else {
-      hoverHeight = (18 + (state.leaderLen - 12) * 0.28) + bob * 0.65;
+      hoverHeight = (29 + (state.leaderLen - 12) * 0.28) + bob * 0.65 + (state.mode === 'drag' ? 6*(pulse(state.dragPhase,.04,.24)-pulse(state.dragPhase,.42,.75)) : 0);
     }
 
     const hookY = groundAtHook - hoverHeight;
