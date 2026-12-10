@@ -210,6 +210,25 @@
   .rig-notes strong { color: var(--text-primary); }
 @media(max-width:640px){body{padding:8px;min-height:100dvh;align-items:flex-start}.app-shell{border-radius:12px}.header-bar{padding:10px 12px;flex-wrap:wrap}.title-group{min-width:0;flex:1 1 100%}.top-actions{flex-wrap:wrap}.canvas-stage{height:clamp(280px,62vw,420px);flex:none}.canvas-stage canvas{height:100%;width:100%}.hud-overlay{flex-wrap:wrap}.controls-grid{grid-template-columns:minmax(0,1fr);padding:10px;gap:9px}.btn-group{flex-wrap:wrap}.seg-btn{min-width:0;flex:1 1 105px;white-space:normal;line-height:1.25}}
 </style>
+<style id="cp060-mobile-key">
+.cp060-key{display:none}
+@media(max-width:760px){
+html,body{height:auto!important;min-height:0!important;overflow-y:auto!important}
+body.embed-mode{height:auto!important;min-height:0!important;overflow:visible!important}
+#app,.app-shell,.container{height:auto!important;min-height:0!important;max-height:none!important}
+.cp060-key:not([hidden]){display:block;flex:0 0 auto;width:100%;box-sizing:border-box;padding:10px 12px;background:#0b1926;color:#e2edf5;border-top:1px solid #25445a}
+.cp060-key h2{font:700 13px/1.3 system-ui,sans-serif;margin:0 0 8px;color:#e2edf5}
+.cp060-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px 10px}
+.cp060-item{display:flex;gap:6px;align-items:flex-start;min-width:0;font:12px/1.35 system-ui,sans-serif;overflow-wrap:anywhere}
+.cp060-item strong{display:block;font-size:12px;color:#f1f5f9}
+.cp060-item small{display:block;font-size:11px;color:#a9bfd0}
+.cp060-num{flex:0 0 17px;height:17px;border-radius:50%;background:#0284c7;color:white;text-align:center;font:bold 11px/17px system-ui,sans-serif}
+.controls,.bottom-panel,.hud-controls,footer,.controls-grid{flex-shrink:0!important;max-height:none!important;overflow:visible!important;position:relative!important;inset:auto!important;min-width:0}
+.control-group,.ctrl-row,.ctrl-cluster,.btn-group,.btn-row{flex-wrap:wrap;min-width:0}
+button{white-space:normal;max-width:100%;overflow-wrap:anywhere}
+.canvas-stage,body.embed-mode .canvas-stage{flex:none!important;height:clamp(300px,82vw,440px)!important;min-height:0!important} .canvas-stage canvas{width:100%;height:100%}
+}
+</style>
 </head>
 <body>
 <div class="app-shell">
@@ -964,6 +983,7 @@
       });
     }
 
+    if(cp060Media.matches){callouts.forEach(c=>cp060Mark(c.tx,c.ty,c.title,c.sub));return;}
     ctx.save();
     callouts.forEach(c => {
       // Leader line + anchor dot
@@ -1006,7 +1026,68 @@
 
   let prevHopAirborne = false;
 
+    // CP-060: mobile component key, synchronized with the original callout anchors.
+  const cp060Media = window.matchMedia('(max-width: 760px)');
+  let cp060Items = [], cp060Key = null, cp060Signature = '', cp060FrameStyle = null;
+  function cp060Start(){ cp060Items = []; }
+  function cp060Mark(x,y,title,sub){
+    if (!cp060Media.matches) return false;
+    const c = ctx.canvas, m = ctx.getTransform();
+    cp060Items.push({x:m.a*x+m.c*y+m.e,y:m.b*x+m.d*y+m.f,title:String(title),sub:String(sub||'')});
+    return true;
+  }
+  function cp060Finish(){
+    const c=ctx.canvas;
+    if(!cp060Media.matches){
+      if(cp060Key) cp060Key.hidden=true;
+      try {if(cp060FrameStyle && window.frameElement){window.frameElement.style.cssText=cp060FrameStyle;cp060FrameStyle=null;}}catch(e){}
+      return;
+    }
+    if(!cp060Key){
+      cp060Key=document.createElement('section');cp060Key.className='cp060-key';cp060Key.setAttribute('aria-label','Rig components');
+      const stage=document.querySelector(".canvas-stage");
+      stage.insertAdjacentElement('afterend',cp060Key);
+    }
+    cp060Key.hidden=!cp060Items.length;
+    const sig=JSON.stringify(cp060Items.map(i=>[i.title,i.sub]));
+    if(sig!==cp060Signature){
+      cp060Signature=sig;cp060Key.replaceChildren();
+      const heading=document.createElement('h2');heading.textContent='Rig components';cp060Key.append(heading);
+      const grid=document.createElement('div');grid.className='cp060-grid';cp060Key.append(grid);
+      cp060Items.forEach((item,i)=>{
+        const cell=document.createElement('div');cell.className='cp060-item';
+        const n=document.createElement('span');n.className='cp060-num';n.textContent=i+1;
+        const words=document.createElement('div');const title=document.createElement('strong');title.textContent=item.title;
+        const sub=document.createElement('small');sub.textContent=item.sub;words.append(title,sub);cell.append(n,words);grid.append(cell);
+      });
+    }
+    const sx=c.width/Math.max(1,c.clientWidth),sy=c.height/Math.max(1,c.clientHeight);
+    const used=[];ctx.save();ctx.setTransform(sx,0,0,sy,0,0);
+    cp060Items.forEach((item,i)=>{
+      const ax=item.x/sx,ay=item.y/sy;
+      if(!Number.isFinite(ax)||!Number.isFinite(ay))return;
+      const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
+      const candidates=[[0,0],[0,-20],[20,0],[-20,0],[0,20],[20,-20],[-20,-20],[20,20],[-20,20],[0,-40],[40,0],[-40,0]];
+      let x,y;
+      for(const [dx,dy] of candidates){x=clamp(ax+dx,10,c.clientWidth-10);y=clamp(ay+dy,10,c.clientHeight-10);if(used.every(p=>Math.hypot(p.x-x,p.y-y)>=19))break;}
+      used.push({x,y});
+      if(Math.hypot(x-ax,y-ay)>2){ctx.strokeStyle='#bae6fd';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(ax,ay);ctx.lineTo(x,y);ctx.stroke();}
+      ctx.fillStyle='#0284c7';ctx.strokeStyle='#e0f2fe';ctx.lineWidth=1.2;ctx.beginPath();ctx.arc(x,y,8.5,0,Math.PI*2);ctx.fill();ctx.stroke();
+      ctx.fillStyle='#fff';ctx.font='bold 10px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(String(i+1),x,y+.5);
+    });ctx.restore();
+    try{
+      const frame=window.frameElement;
+      if(frame){
+        if(cp060FrameStyle===null)cp060FrameStyle=frame.style.cssText;
+        const height=Math.ceil(document.body.getBoundingClientRect().height+Math.max(0,document.body.offsetTop));
+        if(height>0 && Math.abs(frame.clientHeight-height)>2){frame.style.setProperty('height',height+'px','important');frame.style.setProperty('min-height','0','important');frame.style.setProperty('max-height','none','important');}
+      }
+    }catch(e){}
+  }
+
+
   function render() {
+    cp060Start();
     const w = canvas.getBoundingClientRect().width;
     const h = canvas.getBoundingClientRect().height;
 
@@ -1126,6 +1207,7 @@
     const pts = drawNedRig(headX, headY, tailAngle, quiverPhase, pal, rodTipX, rodTipY);
     drawCallouts(w, h, pts, rodTipX, rodTipY);
 
+    cp060Finish();
     requestAnimationFrame(render);
   }
 
