@@ -186,6 +186,11 @@
   .slider-wrap{min-width:0;flex-wrap:wrap;width:100%;gap:8px}
   .slider-wrap input{min-width:80px;flex:1}
   .kt-readout{min-width:42px}
+
+  /* Embedded mobile view: let the drawing use remaining iframe height and keep every control row visible. */
+  body.embed-mode{height:100%;min-height:100%;overflow:hidden}
+  body.embed-mode .stage{flex:1 1 auto;height:auto;min-height:300px}
+  body.embed-mode .bottom-panel{flex:0 0 auto;max-height:none;overflow:visible}
 }
 </style>
 </head>
