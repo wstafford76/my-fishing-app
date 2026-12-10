@@ -282,122 +282,27 @@ button{white-space:normal;max-width:100%;overflow-wrap:anywhere}
     ctx.restore();
   }
 
+  const texasBaitArt = {};
+  for (const [key, data] of Object.entries({"stick":"UklGRtABAABXRUJQVlA4WAoAAAAQAAAAbwAAEQAAQUxQSNIAAAARP6CgbRs2VCbdvxERUP/sJOBo29soEuEACB76yTXDpJagWeokbx3lA7DI93/I9gUi+j8BcB/jZFkRnZj/VO4a5p6oqpIEEZ6Pl1s6sYh7rxVh7qmqkgTxanJU572YfgZfLtD5fyjWBauh7M6BfAxX/olwPQWA8lffZK0Ic091VVVJkiDC/fio9iQiqg9YEcNEVZpMERFev9AcBnidXO87xAH4udAcHj2Pwd9S8wfWO/C51HZwK9KxVxBdPmdX5aUAz6NfZ4j+XDvwDWDz55zJwFNWUDgg2AAAANAHAJ0BKnAAEgA/JXyzU64nJCKwFtpJwCSJZwDGQA0Z/eKheRsYc2C5tUv/W6hZRD7o8Vq4DRQST8r83lQ5qCaSj9RN/WcAAP6CFsuYghqzH4hTS+5bpF5QAF8+VWtFG89nUMys1A1xBePUQ9FYz8IcylMFgI/GYJUa0J+IzvdvWvt8xJJf4AK/mpd6xAkMhrTGQLXW3mPr3S+NPdkCdM7NXm8tgx+skTSLgJL40EaOR5PbNtfey0B8ZeOgYxHK9xirhLjivBBOGAl1su2UPK7g8SaDqIuAAA==","craw":"UklGRvAEAABXRUJQVlA4WAoAAAAQAAAAbwAAJAAAQUxQSGECAAARP6CgbRs2VSbt/omIAOsny0DZtm0pkbXvNbN/sHpdIHxE19purd0oCGlbwO1nyNn/P8Cr8gUR/Z8ANDhKlcWujcavlVU3aJQYfPL+vEm/raF6MGlCEBgAnwvc6N17VfSdk0ULobY+6O/sS+SbdMftxOI3kfIBvr/kTDdtA8DS2U8+bF8Q6sKgGt8SKT2yXZqTfH/Br7NAEIyvpP2kZw+QtdKZpw3ZQ3hlNRH14f8ARso/T/uXQW5ksVP3dqP/3ABD/e8pgQSR9nHmvoMPOlb38fhax70FPg8Pxev0pyiU3G80CxCVrJ0bAGutYWaBrUdgRun0Qn/NlbVz1I5SrTBr4b6stVA+3ZmKARBtciWZ3Yk3OV97HMSbPEFtMN5sdxW55mzkzNbdFXNiA48/uzYevbmyCbttB75BbAE2dmbqZJwq34FLM467VF0HQLQpSDqLFeJbAxYGiDY9yFVJ0rUgCpxeo5XMoioXVl0XOB8AKV/gBlKSZNYBIBfWdoGh9gGEl+c4HtZ0s1WFbtaOrqztAmHJFqrRlVlORxbMSt3n81T5919mRjmPNZ6uC4QlM9TLhbPYRG+IrQRGgJLvoSaQL86/1esQRBsl+3eAL+4NPIfZ2dkzu8DF2ZUXHUk644GVZh2P336oCyk5gJQLXLxqE3iHJWembkWLT3blwr0dsiXlI874Qb7ppm1A1poAcnMW4zwz5wOWj/Tw8Cgnix/lHACGmnUgEaRMcPab44kyTovi+IbaT3JmAAy1Kzefg3nGo9G3ugGA0RFheS+zaGK4mQGAAOG1bm/QdFnn5PENdwEAVlA4IGgCAAAQDgCdASpwACUAPyWEs1MuKSQirzZq6cAkiWwNvAVbdHo+QrYbTTSVBn3V8rCee773lvApPha0YW0fDJ7yiRyzMDUcKzczzTIipnDASRXP+qQy3DYrG8tzjZVYOQTBUstPDh7JRJuhHiUj1PAEo5kyGhSOuUOtXKHAAP7ywf/743/+8Bv/96aC73ZZSAze9gQCmBND4DRmUpoExh09FzUm6hgAUOXbG2Sd/sstR2u1kOmaerUmM2L63mpcnajgsinmKqinjbBavhdf30mxmr1ji15HJNDKVXkKBwyuW2mDdH/3lNj6nPKhfVfcmWU/Gg7QRfopF/BNZ94NQMJSQY87eLMoqDUbvvaXDwmzwCf4Y8gaqJuMNgO14tFe8CEDNIYQaKsuGz0TQ+BzwJqlnygxHnlkjiX3PpXEe1T+U3vocfj5J1Aj8QN1LRFxTThw7yrIPm2ScqKHYrYnRkAEN2Redbj7O7uSSKkixZeKv4yOcn6vffjWo8IaAah7akrE/oTX8s5r+WTdpxZ4RpdU0BMbWpliUfe/uq4LdjZONPbw+R4GZSdR6uOAlLy1cRHwTyO6uSxIDQRd7jxhD+ioYVgGOtODyy0Q1Dj1Th8xqhrRThZMdFcPmXGsu2sjorZGVtEljtF9yCPHEj3pvpDmxZk/5unPUz1L+nL/9+sCVDzGL1IuGXD/1/1TST1TpjGQ/C/KfiBbUBKcfosY+zkuQqNV+AOWZ7FcVC2Zx53EYYzz+ML4nYeksXoZs77QDsTsgGtYYK/xl8tj9GgySHUgcbBH8zv+mQLQQk3/cJJVSgjYaX2lTWU9QAAA","ribbon":"UklGRlgDAABXRUJQVlA4WAoAAAAQAAAAbwAAHQAAQUxQSFsBAAARP6CgbRsWl8rdiYiAvMsX5Nq2nbrVvpDUusqD1uyW7Tac1uw2KPWBs/9/CByfL4jo/wRA9/hdeOgVUL8Rho+Ftg2TT4Wua2YOVJmfHJaaXpk9VNSSPF/oeeGJtRojwWE62cX+nWQmd/ver6xI+h4A3ESWMWMa22m37daR5Hw2m826HZP1TforRL+CI9Ce3O9FPH/R7ae2iN2Q/IP4KPCtD+FZ3X5qYW6FXCL9Q5JfVOgcSVYZn4FoiC6R+RzorXNWJL2aI3KfSR7VXMRGAwAvJJdaloi3fAl8k7xUcigSkCd7S5KVimOvQPqT0SecSZzbz3sFckexC2wcSedFUt69H7e7+17X2qYxOP01WABA+52Lsmnbq+nttNe1DV7+45xmK35eBDBbPpbIND/VWYCmQXosvlek1k9Q3Hrn41VsJLUm4Fb4YAtgLAsob22Fbv/Bx0Ib0N4J/byAUgBWUDgg1gEAALALAJ0BKnAAHgA/JYi3Va4pJSMpKZnAJIlkAMw9k/e64su4hcaUVCW7wUJD+Xa883MrrkcD8kUsYNTw5AYz8Nb7GYMlo4Fhu8BqvkPqvM+VGpswP7vodu/F77yiPm3tXKhqNaAAAAD++lrXajTu5pI5NNb3w7fI5nizcG2wUBCMiwUQ/iGq/wXqN3w62KFq+1JN6JbMZrMQ28PS+2PLwhTkTvr1r0i6sr8CVei7l1mA5kZLevrZrTS9ooQU1zKkXXJl6Au+366qRE+K3hA0fjMnffOJgbSxFNfIurTK0Scj1rcwITs2iZHOGzXSziUCz00gTgMDNRN4cKnkfaNEur9bY6jZPc9nX8WYosA+dXrQtL1eWLHFnwQWzIPIlr52dubHYn0sR0j3ufAgli/pqxdaKe+6bgpd6qOd+kzeb+lGbt0B5Epe08nVcG9WVDuk3vEZUVqpjOcmpvygu1uYhW0RwDmEgSnv0DGURirV517WNrgen/zOlvbWw5+lQQtTenkN/r0eAhrFlE+g7n0TwiDEnmD7gu1yhwAFRZ6XIIW8kNuaKJ3tPpdi7mtkDiNgI/Jj67vTkBkk+SOlLaupiqEwyMLrfjsL3xB5tOqbVxAMZ5jd0AAA"})) {
+    const image = new Image(); image.src = 'data:image/webp;base64,' + data; texasBaitArt[key] = image;
+  }
   function drawEWGAndBait(hx, hy, angle, phase, strikeProgress) {
-    ctx.save();
-    ctx.translate(hx, hy);
-    ctx.rotate(angle);
-
-    const isCraw = state.bait === 'craw';
-    const isStick = state.bait === 'stick';
-    const bodyLen = isCraw ? 74 : (isStick ? 92 : 112);
-
-    // Soft plastic body
-    const bodyGrad = ctx.createLinearGradient(0, -14, 0, 14);
-    if (isCraw) {
-      bodyGrad.addColorStop(0, '#1e3a2f');
-      bodyGrad.addColorStop(0.5, '#2f5d46');
-      bodyGrad.addColorStop(1, '#7c3aed');
-    } else if (isStick) {
-      bodyGrad.addColorStop(0, '#1b3b2b');
-      bodyGrad.addColorStop(0.55, '#365e45');
-      bodyGrad.addColorStop(1, '#84cc16');
-    } else {
-      bodyGrad.addColorStop(0, '#2e1065');
-      bodyGrad.addColorStop(0.5, '#581c87');
-      bodyGrad.addColorStop(1, '#c026d3');
-    }
-
-    ctx.fillStyle = bodyGrad;
-    ctx.strokeStyle = 'rgba(255,255,255,0.22)';
-    ctx.lineWidth = 1;
-
-    if (isCraw) {
-      // Compact ribbed craw torso
-      ctx.beginPath();
-      ctx.moveTo(8, -7);
-      ctx.quadraticCurveTo(36, -11, 56, -7);
-      ctx.lineTo(56, 7);
-      ctx.quadraticCurveTo(36, 11, 8, 7);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-
-      // Flapping twin claws
-      const flap = Math.sin(phase * 3.2) * 7;
-      [-1, 1].forEach(dir => {
-        ctx.save();
-        ctx.translate(54, dir * 5);
-        ctx.rotate(dir * (0.18 + flap * 0.025));
-        ctx.fillStyle = bodyGrad;
-        ctx.beginPath();
-        ctx.moveTo(0, -3);
-        ctx.quadraticCurveTo(18, dir * 10, 32, dir * 4);
-        ctx.quadraticCurveTo(22, -dir * 4, 0, 3);
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
-        ctx.restore();
-      });
-    } else if (isStick) {
-      // Segmented Senko-style stick worm
-      ctx.beginPath();
-      ctx.moveTo(8, -6);
-      ctx.quadraticCurveTo(48, -7 + Math.sin(phase * 2.2) * 3, bodyLen, -4 + Math.sin(phase * 2.2 - 1.2) * 6);
-      ctx.lineTo(bodyLen, 4 + Math.sin(phase * 2.2 - 1.2) * 6);
-      ctx.quadraticCurveTo(48, 7 + Math.sin(phase * 2.2) * 3, 8, 6);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-
-      ctx.strokeStyle = 'rgba(15,23,42,0.35)';
-      for (let rx = 16; rx < bodyLen - 8; rx += 7) {
-        const ry = Math.sin(phase * 2.2 - rx * 0.02) * 2.5;
-        ctx.beginPath();
-        ctx.moveTo(rx, -5.5 + ry);
-        ctx.lineTo(rx, 5.5 + ry);
-        ctx.stroke();
+    ctx.save(); ctx.translate(hx,hy); ctx.rotate(angle);
+    const key = state.bait === 'craw' ? 'craw' : state.bait === 'stick' ? 'stick' : 'ribbon';
+    const img = texasBaitArt[key];
+    const w = key === 'craw' ? 86 : key === 'stick' ? 92 : 112;
+    if (img.complete && img.naturalWidth) {
+      const h = w * img.naturalHeight / img.naturalWidth;
+      const top = -h * (key === 'ribbon' ? .58 : key === 'stick' ? .30 : .54);
+      for(let x=0;x<img.naturalWidth;x++){
+        const f=x/img.naturalWidth, dx=f*w;
+        const flex=Math.max(0,(f-.48)/.52);
+        const dy=Math.sin(phase*(key==='stick'?2.2:3.2)-f*4)*flex*flex*(key==='stick'?5:8);
+        ctx.drawImage(img,x,0,1,img.naturalHeight,5+dx,top+dy,w/img.naturalWidth+.25,h);
       }
-    } else {
-      // Ribbon-tail worm
-      ctx.beginPath();
-      ctx.moveTo(8, -6.5);
-      ctx.quadraticCurveTo(38, -7.5, 64, -5);
-      ctx.quadraticCurveTo(88, -11 + Math.sin(phase * 3) * 8, bodyLen, -2 + Math.sin(phase * 3 - 1.4) * 11);
-      ctx.quadraticCurveTo(92, 6 + Math.sin(phase * 3 - 1.4) * 11, 64, 5);
-      ctx.quadraticCurveTo(38, 7.5, 8, 6.5);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
     }
-
-    // EWG Hook (Eye -> Z-bend -> Belly curve -> Point tucked in back or exposed on strike)
-    ctx.strokeStyle = '#cbd5e1';
-    ctx.lineWidth = 2.3;
-    ctx.lineCap = 'round';
-    ctx.lineJoin = 'round';
-
-    // Hook eye
-    ctx.beginPath();
-    ctx.arc(3, 0, 3.2, 0, Math.PI * 2);
-    ctx.stroke();
-
-    // Z-bend through nose + wide gap belly + point
-    const pointPop = strikeProgress > 0.45 ? -7 : -1.2;
-    ctx.beginPath();
-    ctx.moveTo(6, 0);
-    ctx.lineTo(13, 0);
-    ctx.lineTo(13, 12);
-    ctx.quadraticCurveTo(32, 16, 46, 8);
-    ctx.lineTo(44, -6 + pointPop);
-    ctx.stroke();
-
-    // Barb
-    ctx.lineWidth = 1.6;
-    ctx.beginPath();
-    ctx.moveTo(44, -6 + pointPop);
-    ctx.lineTo(41, -2 + pointPop);
-    ctx.stroke();
-
+    ctx.strokeStyle='#cbd5e1'; ctx.lineWidth=1.7; ctx.beginPath();ctx.arc(3,0,3,0,Math.PI*2);ctx.stroke();
+    if(strikeProgress>.45){ctx.beginPath();ctx.moveTo(44,-4);ctx.lineTo(44,-12);ctx.lineTo(41,-8);ctx.stroke();}
     ctx.restore();
   }
 
