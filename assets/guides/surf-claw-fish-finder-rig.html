@@ -608,6 +608,7 @@ if (new URLSearchParams(window.location.search).get('embed') === '1') document.b
   }
 
   // LOCKED REALISTIC BAIT ARTWORK — DO NOT MODIFY
+  const cp061Shrimp = new Image(); cp061Shrimp.src="data:image/webp;base64,UklGRpICAABXRUJQVlA4WAoAAAAQAAAAXwAALwAAQUxQSOEAAAARDzD/ERECirVty5R7FHd3J7uPRSJLgB24y/9FHJY0GacRNWpjBnuQ///xHtH/CeAfNj43CcuFkXwORlKO3ZUkRW3isrVJ2HkAI/sUIOFQAxgHC7hzkAdenFI+UXvjlAPcfXiUokDiw7NkATMJ6f6p6kUeqJY0vRC6kw92pdvxUMgoBdNoPV2MhnqMaohdNr8ct4ZaUBTqO8dPWnpGeLFgu7Bsb6Tn1GawMm1veMR4ngQj62k7Q6d4EgXQsp66ySnc+aB0OTUb4DQFUgdSMz/EXZkUyFy2IwX8Jhe37mpd/Y0AVlA4IIoBAABwCgCdASpgADAAPwF2tVQrJr+/pzQKS/AgCWQGcAz1XsWR5tlZoN8KdBlW98UJZwb5wkPFrayxWYifIrsoDpg7vqN3yuT0apYRQkrDXiZ4FVJ1+gRNz5YOa18t6AD+93mY/5XbRLnWQlqTvPDXvIo/pkixYPTvmUyLKmOCueCI8guPkPBBTAhg0/S/itoKSvi34fyfC4nCFY+TkJchxdbVD8AAOfOvsUpLjUcodm/tneJlrRUL7IC3HOW+1cNgjCrBCMaboGTEkFV+mFqcT1Pg16X5BkDGUP7OuW6iYsb538ets86RFQ0CbV7i+veR0sZIplK/WwzoGj68gb4Js6FaztSepyNPJ6IonnyjnzvmH4pvG2mwW4W/DhxpEiBVmPWodgT27lDjKPj/Iun/FTFavbZWKZtswTLmzZaxoAD/fikdZ6gsv/8qGCdydx+P5OLH+Dya9xsb//GS6H/7oJ/9m9//3lIvV1O5ECtZiB0obXuoEGXynmgvGuFN/mtEubbO38dSlD4WIAAA";
   function drawBait(x, y, type, sway) {
     ctx.save();
     ctx.translate(x, y);
@@ -719,6 +720,16 @@ if (new URLSearchParams(window.location.search).get('embed') === '1') document.b
       ctx.fill();
       ctx.strokeStyle = '#fed7aa';
       ctx.lineWidth = 0.8;
+      ctx.stroke();
+    } else if (cp061Shrimp.complete && cp061Shrimp.naturalWidth) {
+      ctx.drawImage(cp061Shrimp, 7, -13, 52, 26);
+      // Keep the circle hook visible in front of the bait.
+      ctx.strokeStyle = '#cbd5e1';
+      ctx.lineWidth = 2.1;
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(13, 0);
+      ctx.arc(17, 5, 6.5, -Math.PI / 2, Math.PI * 1.12);
       ctx.stroke();
     } else {
       // Realistic Whole Peeled Shrimp (translucent curved segmented body, rostrum, antennae, legs, red tail fan)
