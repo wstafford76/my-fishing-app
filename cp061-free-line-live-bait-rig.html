@@ -1,0 +1,1250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Free-Line Live Bait Rig — Interactive Animation</title>
+<style>
+  :root {
+    --bg-outer: #060f18;
+    --bg-panel: #0b1927;
+    --bg-ctrl: #102438;
+    --bg-btn: #152e47;
+    --bg-btn-hover: #1d3f61;
+    --border: #1e3b56;
+    --accent: #0ea5e9;
+    --accent-bright: #38bdf8;
+    --text-main: #f1f5f9;
+    --text-muted: #94a3b8;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg-outer);
+    color: var(--text-main);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    overflow: hidden;
+    user-select: none;
+  }
+  .top-bar {
+    background: var(--bg-panel);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .title-area h1 {
+    font-size: 16px;
+    font-weight: 700;
+    color: #ffffff;
+    letter-spacing: 0.2px;
+  }
+  .title-area p {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-top: 2px;
+  }
+  .top-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .mode-badge {
+    background: var(--bg-ctrl);
+    border: 1px solid var(--border);
+    color: var(--accent-bright);
+    font-size: 12px;
+    font-weight: 600;
+    padding: 6px 12px;
+    border-radius: 6px;
+  }
+  .btn-toggle {
+    background: var(--accent);
+    border: 1px solid var(--accent-bright);
+    color: #ffffff;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 6px 12px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .btn-toggle.off {
+    background: var(--bg-btn);
+    border-color: var(--border);
+    color: var(--text-muted);
+  }
+  .stage {
+    flex: 1;
+    position: relative;
+    width: 100%;
+    min-height: 0;
+  }
+  canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    cursor: pointer;
+  }
+  .bottom-panel {
+    background: var(--bg-panel);
+    border-top: 1px solid var(--border);
+    padding: 12px 20px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .ctrl-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .ctrl-cluster {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .ctrl-label {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.7px;
+    color: var(--text-muted);
+    min-width: 78px;
+  }
+  .btn-group {
+    display: inline-flex;
+    background: rgba(6, 15, 24, 0.65);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 3px;
+    gap: 3px;
+  }
+  .btn-opt {
+    background: transparent;
+    border: 1px solid transparent;
+    color: var(--text-main);
+    font-size: 12px;
+    font-weight: 600;
+    padding: 5px 11px;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .btn-opt:hover {
+    background: var(--bg-btn-hover);
+  }
+  .btn-opt.active {
+    background: var(--accent);
+    border-color: var(--accent-bright);
+    color: #ffffff;
+  }
+  .slider-wrap {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .slider-wrap span {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-muted);
+  }
+  input[type="range"] {
+    width: 110px;
+    accent-color: var(--accent-bright);
+    cursor: pointer;
+  }
+  .kt-readout {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--accent-bright);
+    min-width: 44px;
+  }
+@media(max-width:760px){body{height:auto;min-height:100dvh;overflow-y:auto}.top-bar{flex-wrap:wrap;padding:9px 12px}.title-area{min-width:0;flex:1 1 100%}.stage{flex:none;height:clamp(280px,62vw,420px)}.bottom-panel{max-height:none;overflow:visible;padding:9px 10px;align-items:stretch}.ctrl-row,.ctrl-cluster,.btn-group,.sliders-wrap{flex-wrap:wrap;min-width:0}.ctrl-row{align-items:flex-start}.ctrl-cluster{flex:1 1 100%}.btn-opt{min-width:0;white-space:normal;line-height:1.2}.slider-wrap{min-width:0;flex:1 1 100%}.slider-wrap input{min-width:80px;flex:1}}
+</style>
+<style id="cp060-mobile-key">
+.cp060-key{display:none}
+@media(max-width:760px){
+html,body{height:auto!important;min-height:0!important;overflow-y:auto!important}
+body.embed-mode{height:auto!important;min-height:0!important;overflow:visible!important}
+#app,.app-shell,.container{height:auto!important;min-height:0!important;max-height:none!important}
+.cp060-key:not([hidden]){display:block;flex:0 0 auto;width:100%;box-sizing:border-box;padding:10px 12px;background:#0b1926;color:#e2edf5;border-top:1px solid #25445a}
+.cp060-key h2{font:700 13px/1.3 system-ui,sans-serif;margin:0 0 8px;color:#e2edf5}
+.cp060-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px 10px}
+.cp060-item{display:flex;gap:6px;align-items:flex-start;min-width:0;font:12px/1.35 system-ui,sans-serif;overflow-wrap:anywhere}
+.cp060-item strong{display:block;font-size:12px;color:#f1f5f9}
+.cp060-item small{display:block;font-size:11px;color:#a9bfd0}
+.cp060-num{flex:0 0 17px;height:17px;border-radius:50%;background:#0284c7;color:white;text-align:center;font:bold 11px/17px system-ui,sans-serif}
+.controls,.bottom-panel,.hud-controls,footer,.controls-grid{flex-shrink:0!important;max-height:none!important;overflow:visible!important;position:relative!important;inset:auto!important;min-width:0}
+.control-group,.ctrl-row,.ctrl-cluster,.btn-group,.btn-row{flex-wrap:wrap;min-width:0}
+button{white-space:normal;max-width:100%;overflow-wrap:anywhere}
+.stage,body.embed-mode .stage{flex:none!important;height:clamp(300px,82vw,440px)!important;min-height:0!important} .stage canvas{width:100%;height:100%}
+}
+</style>
+</head>
+<body>
+
+<div class="top-bar">
+  <div class="title-area">
+    <h1>Free-Line Live Bait Rig</h1>
+    <p>Unweighted Natural Drift &bull; Fluorocarbon Leader &bull; Optional Split Shot &bull; Zero-Resistance Presentation</p>
+  </div>
+  <div class="top-actions">
+    <div class="mode-badge" id="modeBadge">Mode: Natural Drift</div>
+    <button class="btn-toggle" id="labelsBtn">Labels: ON</button>
+  </div>
+</div>
+
+<div class="stage">
+  <canvas id="rigCanvas"></canvas>
+</div>
+
+<div class="bottom-panel">
+  <div class="ctrl-row">
+    <div class="ctrl-cluster">
+      <span class="ctrl-label">Action:</span>
+      <div class="btn-group" id="actionGroup">
+        <button class="btn-opt active" data-action="drift">Natural Drift</button>
+        <button class="btn-opt" data-action="twitch">Twitch &amp; Swim</button>
+        <button class="btn-opt" data-action="strike">Strike &amp; Hookset</button>
+      </div>
+    </div>
+    <div class="slider-wrap">
+      <span>Current</span>
+      <input type="range" id="currentSlider" min="0.0" max="2.5" step="0.1" value="0.7">
+      <span class="kt-readout" id="currentReadout">0.7 kt</span>
+    </div>
+  </div>
+
+  <div class="ctrl-row">
+    <div class="ctrl-cluster">
+      <span class="ctrl-label">Live Bait:</span>
+      <div class="btn-group" id="baitGroup">
+        <button class="btn-opt active" data-bait="shrimp">Live Shrimp</button>
+        <button class="btn-opt" data-bait="mullet">Finger Mullet</button>
+        <button class="btn-opt" data-bait="croaker">Croaker / Pigfish</button>
+      </div>
+    </div>
+    <div class="ctrl-cluster">
+      <span class="ctrl-label">Connection:</span>
+      <div class="btn-group" id="connGroup">
+        <button class="btn-opt active" data-conn="fg">FG / Uni-to-Uni Knot</button>
+        <button class="btn-opt" data-conn="swivel">Small Barrel Swivel</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="ctrl-row">
+    <div class="ctrl-cluster">
+      <span class="ctrl-label">Weight:</span>
+      <div class="btn-group" id="weightGroup">
+        <button class="btn-opt active" data-weight="none">Weightless (Pure Free-Line)</button>
+        <button class="btn-opt" data-weight="split">1/8 oz Split Shot (18&quot; up)</button>
+      </div>
+    </div>
+    <div class="ctrl-cluster">
+      <span class="ctrl-label">Hook Style:</span>
+      <div class="btn-group" id="hookGroup">
+        <button class="btn-opt active" data-hook="circle">2/0 Circle Hook</button>
+        <button class="btn-opt" data-hook="jhook">1/0 Live-Bait J-Hook</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const canvas = document.getElementById('rigCanvas');
+  const ctx = canvas.getContext('2d');
+  const modeBadge = document.getElementById('modeBadge');
+  const labelsBtn = document.getElementById('labelsBtn');
+  const currentSlider = document.getElementById('currentSlider');
+  const currentReadout = document.getElementById('currentReadout');
+
+  const ACTIONS = ['drift', 'twitch', 'strike'];
+  const state = {
+    action: 'drift',
+    bait: 'shrimp',
+    conn: 'fg',
+    weight: 'none',
+    hook: 'circle',
+    current: 0.7,
+    labels: true
+  };
+
+  let W = 900;
+  let H = 480;
+  let dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+  function resize() {
+    const rect = canvas.parentElement.getBoundingClientRect();
+    W = Math.max(320, rect.width);
+    H = Math.max(240, rect.height);
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = W * dpr;
+    canvas.height = H * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  function updateUI() {
+    document.querySelectorAll('#actionGroup .btn-opt').forEach(b => {
+      b.classList.toggle('active', b.dataset.action === state.action);
+    });
+    document.querySelectorAll('#baitGroup .btn-opt').forEach(b => {
+      b.classList.toggle('active', b.dataset.bait === state.bait);
+    });
+    document.querySelectorAll('#connGroup .btn-opt').forEach(b => {
+      b.classList.toggle('active', b.dataset.conn === state.conn);
+    });
+    document.querySelectorAll('#weightGroup .btn-opt').forEach(b => {
+      b.classList.toggle('active', b.dataset.weight === state.weight);
+    });
+    document.querySelectorAll('#hookGroup .btn-opt').forEach(b => {
+      b.classList.toggle('active', b.dataset.hook === state.hook);
+    });
+
+    const modeNames = {
+      drift: 'Mode: Natural Drift',
+      twitch: 'Mode: Twitch & Swim',
+      strike: 'Mode: Strike & Hookset'
+    };
+    modeBadge.textContent = modeNames[state.action];
+    labelsBtn.textContent = 'Labels: ' + (state.labels ? 'ON' : 'OFF');
+    labelsBtn.classList.toggle('off', !state.labels);
+    currentReadout.textContent = state.current.toFixed(1) + ' kt';
+  }
+
+  document.querySelectorAll('#actionGroup .btn-opt').forEach(btn => {
+    btn.addEventListener('click', () => { state.action = btn.dataset.action; updateUI(); });
+  });
+  document.querySelectorAll('#baitGroup .btn-opt').forEach(btn => {
+    btn.addEventListener('click', () => { state.bait = btn.dataset.bait; updateUI(); });
+  });
+  document.querySelectorAll('#connGroup .btn-opt').forEach(btn => {
+    btn.addEventListener('click', () => { state.conn = btn.dataset.conn; updateUI(); });
+  });
+  document.querySelectorAll('#weightGroup .btn-opt').forEach(btn => {
+    btn.addEventListener('click', () => { state.weight = btn.dataset.weight; updateUI(); });
+  });
+  document.querySelectorAll('#hookGroup .btn-opt').forEach(btn => {
+    btn.addEventListener('click', () => { state.hook = btn.dataset.hook; updateUI(); });
+  });
+  labelsBtn.addEventListener('click', () => { state.labels = !state.labels; updateUI(); });
+  currentSlider.addEventListener('input', (e) => {
+    state.current = parseFloat(e.target.value);
+    updateUI();
+  });
+  canvas.addEventListener('click', () => {
+    const idx = ACTIONS.indexOf(state.action);
+    state.action = ACTIONS[(idx + 1) % ACTIONS.length];
+    updateUI();
+  });
+
+  function roundRect(x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.lineTo(x + w - r, y);
+    ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+    ctx.lineTo(x + w, y + h - r);
+    ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    ctx.lineTo(x + r, y + h);
+    ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+    ctx.lineTo(x, y + r);
+    ctx.quadraticCurveTo(x, y, x + r, y);
+    ctx.closePath();
+  }
+
+  const specks = Array.from({ length: 44 }, () => ({
+    x: Math.random(),
+    y: 0.08 + Math.random() * 0.78,
+    r: 0.8 + Math.random() * 1.5,
+    spd: 0.16 + Math.random() * 0.34,
+    a: 0.14 + Math.random() * 0.24
+  }));
+
+  let t = 0;
+  let strikeAmt = 0;
+
+  function drawConnection(x, y, angle, type) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(angle);
+
+    if (type === 'fg') {
+      const kg = ctx.createLinearGradient(-12, -3, 12, 3);
+      kg.addColorStop(0, '#38bdf8');
+      kg.addColorStop(0.5, '#e2e8f0');
+      kg.addColorStop(1, '#94a3b8');
+      ctx.fillStyle = kg;
+      roundRect(-12, -2.6, 24, 5.2, 2.5);
+      ctx.fill();
+
+      ctx.strokeStyle = '#0f172a';
+      ctx.lineWidth = 0.85;
+      for (let wx = -9; wx <= 9; wx += 3) {
+        ctx.beginPath();
+        ctx.moveTo(wx, -2.4);
+        ctx.lineTo(wx + 1.5, 2.4);
+        ctx.stroke();
+      }
+    } else {
+      ctx.strokeStyle = '#cbd5e1';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.arc(-10, 0, 3, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(10, 0, 3, 0, Math.PI * 2);
+      ctx.stroke();
+
+      const bg = ctx.createLinearGradient(-7, -3.5, 7, 3.5);
+      bg.addColorStop(0, '#475569');
+      bg.addColorStop(0.5, '#1e293b');
+      bg.addColorStop(1, '#0f172a');
+      ctx.fillStyle = bg;
+      roundRect(-7, -3.5, 14, 7, 2.5);
+      ctx.fill();
+      ctx.strokeStyle = '#94a3b8';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+    }
+
+    ctx.restore();
+  }
+
+  function drawSplitShot(x, y, angle) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(angle);
+
+    const sg = ctx.createRadialGradient(-2, -2, 0.5, 0, 0, 7.5);
+    sg.addColorStop(0, '#94a3b8');
+    sg.addColorStop(0.55, '#475569');
+    sg.addColorStop(1, '#1e293b');
+    ctx.fillStyle = sg;
+    ctx.beginPath();
+    ctx.arc(0, 0, 7, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#cbd5e1';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+
+    ctx.strokeStyle = '#0f172a';
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.moveTo(-6.5, 0);
+    ctx.lineTo(6.5, 0);
+    ctx.stroke();
+
+    ctx.restore();
+  }
+
+  function traceHookShankAndBend(hookType) {
+    ctx.beginPath();
+    if (hookType === 'circle') {
+      // Realistic 2/0 Circle Hook: slightly curved shank, wide rounded bend, inward-angled tip
+      ctx.moveTo(2.4, -0.4);
+      ctx.quadraticCurveTo(13.5, -2.2, 23.5, 1.5);
+      ctx.bezierCurveTo(30.5, 4.2, 30.5, 16.5, 21.0, 18.2);
+      ctx.bezierCurveTo(13.5, 19.5, 10.5, 13.5, 14.2, 7.8);
+    } else {
+      // Realistic 1/0 Live-Bait J-Hook: long straight shank, rounded U-bend, straight parallel spear
+      ctx.moveTo(2.6, 0);
+      ctx.lineTo(25.0, 0);
+      ctx.bezierCurveTo(32.5, 0, 32.5, 16.0, 24.5, 16.0);
+      ctx.lineTo(13.5, 16.0);
+    }
+  }
+
+  function traceHookPointAndBarb(hookType) {
+    ctx.beginPath();
+    if (hookType === 'circle') {
+      // Point angled ~90 degrees inward toward the shank with sharp inner barb
+      ctx.moveTo(14.2, 7.8);
+      ctx.lineTo(17.5, 4.0);
+      ctx.lineTo(16.6, 7.4);
+    } else {
+      // Straight spear running parallel to shank with inner barb
+      ctx.moveTo(18.5, 16.0);
+      ctx.lineTo(11.0, 16.0);
+      ctx.lineTo(14.6, 13.5);
+    }
+  }
+
+  function strokeMetallicWire(traceFn) {
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.strokeStyle = '#090d16';
+    ctx.lineWidth = 4.0;
+    traceFn();
+    ctx.stroke();
+
+    ctx.strokeStyle = '#94a3b8';
+    ctx.lineWidth = 2.6;
+    traceFn();
+    ctx.stroke();
+
+    ctx.strokeStyle = '#f8fafc';
+    ctx.lineWidth = 1.1;
+    traceFn();
+    ctx.stroke();
+  }
+
+  const cp061Shrimp=new Image();cp061Shrimp.src="data:image/webp;base64,UklGRpICAABXRUJQVlA4WAoAAAAQAAAAXwAALwAAQUxQSOEAAAARDzD/ERECirVty5R7FHd3J7uPRSJLgB24y/9FHJY0GacRNWpjBnuQ///xHtH/CeAfNj43CcuFkXwORlKO3ZUkRW3isrVJ2HkAI/sUIOFQAxgHC7hzkAdenFI+UXvjlAPcfXiUokDiw7NkATMJ6f6p6kUeqJY0vRC6kw92pdvxUMgoBdNoPV2MhnqMaohdNr8ct4ZaUBTqO8dPWnpGeLFgu7Bsb6Tn1GawMm1veMR4ngQj62k7Q6d4EgXQsp66ySnc+aB0OTUb4DQFUgdSMz/EXZkUyFy2IwX8Jhe37mpd/Y0AVlA4IIoBAABwCgCdASpgADAAPwF2tVQrJr+/pzQKS/AgCWQGcAz1XsWR5tlZoN8KdBlW98UJZwb5wkPFrayxWYifIrsoDpg7vqN3yuT0apYRQkrDXiZ4FVJ1+gRNz5YOa18t6AD+93mY/5XbRLnWQlqTvPDXvIo/pkixYPTvmUyLKmOCueCI8guPkPBBTAhg0/S/itoKSvi34fyfC4nCFY+TkJchxdbVD8AAOfOvsUpLjUcodm/tneJlrRUL7IC3HOW+1cNgjCrBCMaboGTEkFV+mFqcT1Pg16X5BkDGUP7OuW6iYsb538ets86RFQ0CbV7i+veR0sZIplK/WwzoGj68gb4Js6FaztSepyNPJ6IonnyjnzvmH4pvG2mwW4W/DhxpEiBVmPWodgT27lDjKPj/Iun/FTFavbZWKZtswTLmzZaxoAD/fikdZ6gsv/8qGCdydx+P5OLH+Dya9xsb//GS6H/7oJ/9m9//3lIvV1O5ECtZiB0obXuoEGXynmgvGuFN/mtEubbO38dSlD4WIAAA";
+function drawHookAndLiveBait(x, y, angle, baitType, hookType, timeVal, strikeVal) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(angle);
+
+    const kick = Math.sin(timeVal * 5.2);
+
+    // 1. Back pass: Hook shank & lower bend behind bait
+    strokeMetallicWire(() => traceHookShankAndBend(hookType));
+
+    // Hook Eye
+    ctx.save();
+    if (hookType === 'circle') {
+      ctx.rotate(-0.22);
+    }
+    ctx.strokeStyle = '#090d16';
+    ctx.lineWidth = 3.8;
+    ctx.beginPath();
+    ctx.arc(0, 0, 3.0, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.strokeStyle = '#e2e8f0';
+    ctx.lineWidth = 2.1;
+    ctx.beginPath();
+    ctx.arc(0, 0, 3.0, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+
+    // 2. Live Bait positioned so hook pierces horn / upper lip naturally
+    if (baitType === 'shrimp' && cp061Shrimp.complete && cp061Shrimp.naturalWidth) {
+ ctx.save();ctx.translate(15,7);
+ const sw=cp061Shrimp.naturalWidth,sh=cp061Shrimp.naturalHeight;
+ for(let i=0;i<sw;i++){const u=i/sw;ctx.drawImage(cp061Shrimp,i,0,1,sh,-7+u*78,-12+kick*Math.max(0,u-.48)*8,78/sw+.25,39);}
+ ctx.restore();
+ } else if (baitType === 'shrimp') {
+      ctx.save();
+      ctx.translate(15, 7);
+
+      ctx.strokeStyle = 'rgba(253, 186, 116, 0.65)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(-4, -3);
+      ctx.quadraticCurveTo(25, -18 + kick * 4, 64, -14 + kick * 7);
+      ctx.moveTo(-4, -1);
+      ctx.quadraticCurveTo(28, -11 + kick * 3, 60, -7 + kick * 6);
+      ctx.stroke();
+
+      const sg = ctx.createLinearGradient(-6, -8, 66, 10);
+      sg.addColorStop(0, 'rgba(251, 146, 60, 0.88)');
+      sg.addColorStop(0.55, 'rgba(253, 186, 116, 0.82)');
+      sg.addColorStop(1, 'rgba(244, 114, 182, 0.85)');
+      ctx.fillStyle = sg;
+
+      const tailCurl = kick * 4.5;
+      ctx.beginPath();
+      ctx.moveTo(-7, -2);
+      ctx.lineTo(2, -5.5);
+      ctx.quadraticCurveTo(20, -8, 36, -4 + tailCurl * 0.4);
+      ctx.quadraticCurveTo(50, -1 + tailCurl * 0.8, 60, 4 + tailCurl);
+      ctx.lineTo(71, 0 + tailCurl * 1.2);
+      ctx.lineTo(69, 9 + tailCurl * 1.2);
+      ctx.lineTo(58, 8 + tailCurl);
+      ctx.quadraticCurveTo(44, 6 + tailCurl * 0.6, 26, 5);
+      ctx.quadraticCurveTo(10, 6, -3, 1);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.strokeStyle = '#fdba74';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+
+      ctx.strokeStyle = 'rgba(154, 52, 18, 0.45)';
+      ctx.lineWidth = 1;
+      [16, 26, 36, 46].forEach((sx, idx) => {
+        ctx.beginPath();
+        ctx.moveTo(sx, -5 + idx * 0.6);
+        ctx.lineTo(sx - 2, 5 + idx * 0.5);
+        ctx.stroke();
+      });
+
+      ctx.strokeStyle = 'rgba(254, 215, 170, 0.75)';
+      ctx.lineWidth = 1.1;
+      for (let lx = 6; lx <= 34; lx += 6) {
+        const legSwing = Math.sin(timeVal * 11 + lx) * 3;
+        ctx.beginPath();
+        ctx.moveTo(lx, 5);
+        ctx.lineTo(lx + legSwing, 12);
+        ctx.stroke();
+      }
+
+      ctx.fillStyle = '#090d16';
+      ctx.beginPath();
+      ctx.arc(1, -2.5, 2.1, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(0.4, -3.1, 0.7, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.restore();
+    } else if (baitType === 'mullet') {
+      ctx.save();
+      ctx.translate(15, 11);
+      const tailWag = kick * 6.5;
+
+      const mg = ctx.createLinearGradient(0, -11, 0, 11);
+      mg.addColorStop(0, '#334155');
+      mg.addColorStop(0.42, '#cbd5e1');
+      mg.addColorStop(1, '#f8fafc');
+      ctx.fillStyle = mg;
+
+      ctx.beginPath();
+      ctx.moveTo(-2, 0);
+      ctx.quadraticCurveTo(18, -12, 48, -6 + tailWag * 0.5);
+      ctx.lineTo(66, -3 + tailWag);
+      ctx.lineTo(78, -11 + tailWag * 1.2);
+      ctx.lineTo(73, tailWag * 1.1);
+      ctx.lineTo(78, 11 + tailWag * 1.2);
+      ctx.lineTo(66, 3 + tailWag);
+      ctx.quadraticCurveTo(48, 7 + tailWag * 0.5, 18, 11);
+      ctx.quadraticCurveTo(4, 7, -2, 0);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.strokeStyle = '#94a3b8';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+
+      ctx.strokeStyle = 'rgba(71, 85, 105, 0.35)';
+      ctx.lineWidth = 0.9;
+      [-3, 0, 3].forEach(sy => {
+        ctx.beginPath();
+        ctx.moveTo(14, sy);
+        ctx.quadraticCurveTo(38, sy + tailWag * 0.3, 60, sy * 0.6 + tailWag * 0.8);
+        ctx.stroke();
+      });
+
+      ctx.strokeStyle = '#64748b';
+      ctx.beginPath();
+      ctx.arc(12, 0, 5.5, -0.7, 0.8);
+      ctx.stroke();
+
+      ctx.fillStyle = '#facc15';
+      ctx.beginPath();
+      ctx.arc(5, -2.5, 2.3, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#090d16';
+      ctx.beginPath();
+      ctx.arc(5, -2.5, 1.3, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.restore();
+    } else {
+      ctx.save();
+      ctx.translate(15, 11);
+      const tailWag = kick * 6.0;
+
+      const cg = ctx.createLinearGradient(0, -14, 0, 13);
+      cg.addColorStop(0, '#854d0e');
+      cg.addColorStop(0.45, '#eab308');
+      cg.addColorStop(0.75, '#fef08a');
+      cg.addColorStop(1, '#f8fafc');
+      ctx.fillStyle = cg;
+
+      ctx.beginPath();
+      ctx.moveTo(-2, 1);
+      ctx.quadraticCurveTo(18, -15, 46, -7 + tailWag * 0.5);
+      ctx.lineTo(62, -4 + tailWag);
+      ctx.lineTo(74, -10 + tailWag * 1.15);
+      ctx.lineTo(72, 10 + tailWag * 1.15);
+      ctx.lineTo(62, 4 + tailWag);
+      ctx.quadraticCurveTo(44, 10 + tailWag * 0.5, 18, 12);
+      ctx.quadraticCurveTo(4, 9, -2, 1);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.strokeStyle = '#ca8a04';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+
+      ctx.fillStyle = 'rgba(234, 179, 8, 0.55)';
+      ctx.beginPath();
+      ctx.moveTo(16, -10);
+      ctx.lineTo(24, -17);
+      ctx.lineTo(42, -9 + tailWag * 0.3);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.strokeStyle = 'rgba(113, 63, 18, 0.45)';
+      ctx.lineWidth = 1.4;
+      [20, 28, 36, 44].forEach(bx => {
+        ctx.beginPath();
+        ctx.moveTo(bx, -8);
+        ctx.lineTo(bx + 4, 3);
+        ctx.stroke();
+      });
+
+      ctx.fillStyle = '#fef08a';
+      ctx.beginPath();
+      ctx.arc(5, -2.5, 2.4, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#090d16';
+      ctx.beginPath();
+      ctx.arc(5, -2.5, 1.4, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.restore();
+    }
+
+    // 3. Front pass: Piercing point & barb emerging cleanly above the horn / upper lip
+    strokeMetallicWire(() => traceHookPointAndBarb(hookType));
+
+    ctx.restore();
+  }
+
+  function drawPredatorFish(baitX, baitY, strikeVal, timeVal) {
+    if (strikeVal <= 0.02) return;
+
+    const ease = Math.min(1, strikeVal * 1.15);
+    const inv = 1 - ease;
+    const biteClamp = Math.max(0, Math.min(1, (strikeVal - 0.55) / 0.4));
+    const thrash = biteClamp * Math.sin(timeVal * 26) * 0.14;
+
+    const fishX = baitX + 44 + inv * 240;
+    const fishY = baitY + 8 + inv * 34 + biteClamp * Math.sin(timeVal * 18) * 5;
+    const pitch = -0.14 * inv + thrash;
+    const jawOpen = (1 - biteClamp * 0.82) * 0.42;
+    const tailBeat = Math.sin(timeVal * (12 + biteClamp * 14)) * (14 + biteClamp * 8);
+
+    ctx.save();
+    ctx.translate(fishX, fishY);
+    ctx.rotate(pitch);
+    ctx.globalAlpha = Math.min(1, strikeVal * 2.5);
+
+    // Tail fin (caudal)
+    const tailGrad = ctx.createLinearGradient(110, 0, 178, 0);
+    tailGrad.addColorStop(0, '#334155');
+    tailGrad.addColorStop(1, '#0ea5e9');
+    ctx.fillStyle = tailGrad;
+    ctx.beginPath();
+    ctx.moveTo(112, 0);
+    ctx.lineTo(176, -34 + tailBeat);
+    ctx.quadraticCurveTo(162, tailBeat * 0.7, 174, 34 + tailBeat);
+    ctx.closePath();
+    ctx.fill();
+
+    // Anal & pelvic fins
+    ctx.fillStyle = 'rgba(148, 163, 184, 0.75)';
+    ctx.beginPath();
+    ctx.moveTo(54, 24);
+    ctx.lineTo(86, 42 + tailBeat * 0.3);
+    ctx.lineTo(94, 18);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.moveTo(-6, 26);
+    ctx.lineTo(18, 44);
+    ctx.lineTo(24, 25);
+    ctx.closePath();
+    ctx.fill();
+
+    // Spiny dorsal fin
+    ctx.fillStyle = 'rgba(71, 85, 105, 0.85)';
+    ctx.beginPath();
+    ctx.moveTo(4, -28);
+    ctx.lineTo(22, -52);
+    ctx.lineTo(44, -48);
+    ctx.lineTo(66, -24);
+    ctx.closePath();
+    ctx.fill();
+
+    // Soft second dorsal fin
+    ctx.beginPath();
+    ctx.moveTo(72, -22);
+    ctx.lineTo(96, -38 + tailBeat * 0.25);
+    ctx.lineTo(106, -15);
+    ctx.closePath();
+    ctx.fill();
+
+    // Main coastal gamefish body (Redfish / Snook profile)
+    const bodyGrad = ctx.createLinearGradient(0, -34, 0, 32);
+    bodyGrad.addColorStop(0, '#1e293b');
+    bodyGrad.addColorStop(0.28, '#92400e');
+    bodyGrad.addColorStop(0.55, '#cbd5e1');
+    bodyGrad.addColorStop(1, '#f8fafc');
+    ctx.fillStyle = bodyGrad;
+
+    ctx.beginPath();
+    ctx.moveTo(-58, -6);
+    ctx.quadraticCurveTo(-24, -36, 36, -30);
+    ctx.quadraticCurveTo(86, -22, 118, -9);
+    ctx.lineTo(118, 9);
+    ctx.quadraticCurveTo(86, 22, 36, 29);
+    ctx.quadraticCurveTo(-18, 32, -46, 14);
+    ctx.quadraticCurveTo(-34, 2, -58, -6);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.strokeStyle = '#475569';
+    ctx.lineWidth = 1.4;
+    ctx.stroke();
+
+    // Dark lateral line & redfish tail spot
+    ctx.strokeStyle = 'rgba(15, 23, 42, 0.55)';
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.moveTo(-18, -4);
+    ctx.quadraticCurveTo(45, -6, 112, 0);
+    ctx.stroke();
+
+    ctx.fillStyle = '#090d16';
+    ctx.beginPath();
+    ctx.arc(102, -6, 5.2, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#e2e8f0';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+
+    // Articulated lower jaw clamping onto the bait
+    ctx.save();
+    ctx.translate(-34, 8);
+    ctx.rotate(-jawOpen);
+    ctx.fillStyle = '#cbd5e1';
+    ctx.beginPath();
+    ctx.moveTo(0, -3);
+    ctx.lineTo(-34, 2);
+    ctx.quadraticCurveTo(-28, 12, 4, 10);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = '#475569';
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
+    ctx.restore();
+
+    // Upper snout & lip overhang
+    ctx.fillStyle = '#334155';
+    ctx.beginPath();
+    ctx.moveTo(-66, -3);
+    ctx.quadraticCurveTo(-48, -16, -26, -15);
+    ctx.lineTo(-28, -2);
+    ctx.closePath();
+    ctx.fill();
+
+    // Gill plate & pectoral fin
+    ctx.strokeStyle = '#334155';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(-14, 2, 18, -0.85, 0.95);
+    ctx.stroke();
+
+    ctx.fillStyle = 'rgba(203, 213, 225, 0.8)';
+    ctx.beginPath();
+    ctx.moveTo(-8, 10);
+    ctx.lineTo(18, 22);
+    ctx.lineTo(14, 6);
+    ctx.closePath();
+    ctx.fill();
+
+    // Predator eye
+    ctx.fillStyle = '#facc15';
+    ctx.beginPath();
+    ctx.arc(-36, -9, 5.2, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#090d16';
+    ctx.beginPath();
+    ctx.arc(-37, -9, 2.8, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.arc(-38.2, -10.2, 1.1, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Impact water burst ring when jaws clamp down
+    if (biteClamp > 0.15) {
+      ctx.strokeStyle = `rgba(253, 224, 71, ${biteClamp * 0.75})`;
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.arc(-52, 2, 14 + Math.sin(timeVal * 16) * 4, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+
+    ctx.restore();
+  }
+
+  function drawCallout(anchorX, anchorY, boxX, boxY, title, sub, accentColor) {
+    if(cp060Mark(anchorX,anchorY,title,sub))return;
+    const padX = 11;
+    ctx.font = '700 12px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+    const w1 = ctx.measureText(title).width;
+    ctx.font = '500 10.5px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+    const w2 = ctx.measureText(sub).width;
+    const bw = Math.max(w1, w2) + padX * 2;
+    const bh = 40;
+
+    const clampedX = Math.max(12, Math.min(W - bw - 12, boxX));
+    const clampedY = Math.max(12, Math.min(H - bh - 12, boxY));
+
+    const targetX = Math.max(clampedX + 10, Math.min(clampedX + bw - 10, anchorX));
+    const targetY = anchorY < clampedY ? clampedY : clampedY + bh;
+
+    ctx.save();
+    ctx.strokeStyle = accentColor;
+    ctx.lineWidth = 1.25;
+    ctx.setLineDash([3, 3]);
+    ctx.beginPath();
+    ctx.moveTo(anchorX, anchorY);
+    ctx.lineTo(targetX, targetY);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    ctx.fillStyle = accentColor;
+    ctx.beginPath();
+    ctx.arc(anchorX, anchorY, 3.2, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = 'rgba(11, 25, 39, 0.92)';
+    ctx.strokeStyle = accentColor;
+    ctx.lineWidth = 1.2;
+    roundRect(clampedX, clampedY, bw, bh, 6);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '700 12px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'top';
+    ctx.fillText(title, clampedX + padX, clampedY + 7);
+
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = '500 10.5px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+    ctx.fillText(sub, clampedX + padX, clampedY + 22);
+
+    ctx.restore();
+  }
+
+  
+  // CP-060: mobile component key, synchronized with the original callout anchors.
+  const cp060Media = window.matchMedia('(max-width: 760px)');
+  let cp060Items = [], cp060Key = null, cp060Signature = '', cp060FrameStyle = null;
+  function cp060Start(){ cp060Items = []; }
+  function cp060Mark(x,y,title,sub){
+    if (!cp060Media.matches) return false;
+    const c = ctx.canvas, m = ctx.getTransform();
+    cp060Items.push({x:m.a*x+m.c*y+m.e,y:m.b*x+m.d*y+m.f,title:String(title),sub:String(sub||'')});
+    return true;
+  }
+  function cp060Finish(){
+    const c=ctx.canvas;
+    if(!cp060Media.matches){
+      if(cp060Key) cp060Key.hidden=true;
+      try {if(cp060FrameStyle && window.frameElement){window.frameElement.style.cssText=cp060FrameStyle;cp060FrameStyle=null;}}catch(e){}
+      return;
+    }
+    if(!cp060Key){
+      cp060Key=document.createElement('section');cp060Key.className='cp060-key';cp060Key.setAttribute('aria-label','Rig components');
+      const stage=document.querySelector(".stage");
+      stage.insertAdjacentElement('afterend',cp060Key);
+    }
+    cp060Key.hidden=!cp060Items.length;
+    const sig=JSON.stringify(cp060Items.map(i=>[i.title,i.sub]));
+    if(sig!==cp060Signature){
+      cp060Signature=sig;cp060Key.replaceChildren();
+      const heading=document.createElement('h2');heading.textContent='Rig components';cp060Key.append(heading);
+      const grid=document.createElement('div');grid.className='cp060-grid';cp060Key.append(grid);
+      cp060Items.forEach((item,i)=>{
+        const cell=document.createElement('div');cell.className='cp060-item';
+        const n=document.createElement('span');n.className='cp060-num';n.textContent=i+1;
+        const words=document.createElement('div');const title=document.createElement('strong');title.textContent=item.title;
+        const sub=document.createElement('small');sub.textContent=item.sub;words.append(title,sub);cell.append(n,words);grid.append(cell);
+      });
+    }
+    const sx=c.width/Math.max(1,c.clientWidth),sy=c.height/Math.max(1,c.clientHeight);
+    const used=[];ctx.save();ctx.setTransform(sx,0,0,sy,0,0);
+    cp060Items.forEach((item,i)=>{
+      const ax=item.x/sx,ay=item.y/sy;
+      if(!Number.isFinite(ax)||!Number.isFinite(ay))return;
+      const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
+      const candidates=[[0,0],[0,-20],[20,0],[-20,0],[0,20],[20,-20],[-20,-20],[20,20],[-20,20],[0,-40],[40,0],[-40,0]];
+      let x,y;
+      for(const [dx,dy] of candidates){x=clamp(ax+dx,10,c.clientWidth-10);y=clamp(ay+dy,10,c.clientHeight-10);if(used.every(p=>Math.hypot(p.x-x,p.y-y)>=19))break;}
+      used.push({x,y});
+      if(Math.hypot(x-ax,y-ay)>2){ctx.strokeStyle='#bae6fd';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(ax,ay);ctx.lineTo(x,y);ctx.stroke();}
+      ctx.fillStyle='#0284c7';ctx.strokeStyle='#e0f2fe';ctx.lineWidth=1.2;ctx.beginPath();ctx.arc(x,y,8.5,0,Math.PI*2);ctx.fill();ctx.stroke();
+      ctx.fillStyle='#fff';ctx.font='bold 10px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(String(i+1),x,y+.5);
+    });ctx.restore();
+    try{
+      const frame=window.frameElement;
+      if(frame){
+        if(cp060FrameStyle===null)cp060FrameStyle=frame.style.cssText;
+        const height=Math.ceil(document.body.getBoundingClientRect().height+Math.max(0,document.body.offsetTop));
+        if(height>0 && Math.abs(frame.clientHeight-height)>2){frame.style.setProperty('height',height+'px','important');frame.style.setProperty('min-height','0','important');frame.style.setProperty('max-height','none','important');}
+      }
+    }catch(e){}
+  }
+
+  function render() {
+    cp060Start();
+    const dt = 0.016;
+    t += dt * (0.75 + state.current * 0.45);
+
+    const targetStrike = state.action === 'strike' ? 1 : 0;
+    strikeAmt += (targetStrike - strikeAmt) * 0.09;
+
+    ctx.clearRect(0, 0, W, H);
+
+    const bg = ctx.createLinearGradient(0, 0, 0, H);
+    bg.addColorStop(0, '#071b2e');
+    bg.addColorStop(0.55, '#09233b');
+    bg.addColorStop(1, '#061523');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, W, H);
+
+    const surfY = 26;
+    ctx.strokeStyle = 'rgba(56, 189, 248, 0.28)';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    for (let sx = 0; sx <= W; sx += 24) {
+      const sy = surfY + Math.sin(sx * 0.02 + t * 2.2) * 2.5;
+      if (sx === 0) ctx.moveTo(sx, sy);
+      else ctx.lineTo(sx, sy);
+    }
+    ctx.stroke();
+
+    ctx.save();
+    for (let i = 0; i < 4; i++) {
+      const rx = W * (0.18 + i * 0.22) + Math.sin(t * 0.4 + i) * 18;
+      const rg = ctx.createLinearGradient(rx, surfY, rx + 50, H * 0.85);
+      rg.addColorStop(0, 'rgba(56, 189, 248, 0.055)');
+      rg.addColorStop(1, 'rgba(56, 189, 248, 0)');
+      ctx.fillStyle = rg;
+      ctx.beginPath();
+      ctx.moveTo(rx - 22, surfY);
+      ctx.lineTo(rx + 28, surfY);
+      ctx.lineTo(rx + 95, H * 0.88);
+      ctx.lineTo(rx + 15, H * 0.88);
+      ctx.closePath();
+      ctx.fill();
+    }
+    ctx.restore();
+
+    const bottomY = H - 36;
+    const sandGrad = ctx.createLinearGradient(0, bottomY - 12, 0, H);
+    sandGrad.addColorStop(0, '#162836');
+    sandGrad.addColorStop(1, '#0b1620');
+    ctx.fillStyle = sandGrad;
+    ctx.beginPath();
+    ctx.moveTo(0, H);
+    for (let bx = 0; bx <= W; bx += 40) {
+      const by = bottomY + Math.sin(bx * 0.012) * 5;
+      ctx.lineTo(bx, by);
+    }
+    ctx.lineTo(W, H);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.strokeStyle = 'rgba(34, 197, 94, 0.22)';
+    ctx.lineWidth = 2;
+    for (let gx = 45; gx < W - 30; gx += 75) {
+      const sway = Math.sin(t * 1.8 + gx) * (4 + state.current * 3);
+      for (let b = -1; b <= 1; b++) {
+        ctx.beginPath();
+        ctx.moveTo(gx + b * 5, bottomY + 4);
+        ctx.quadraticCurveTo(gx + b * 6 + sway * 0.5, bottomY - 14, gx + b * 8 + sway, bottomY - 26);
+        ctx.stroke();
+      }
+    }
+
+    specks.forEach(p => {
+      p.x += dt * p.spd * (0.12 + state.current * 0.55);
+      if (p.x > 1.02) p.x = -0.02;
+      const px = p.x * W;
+      const py = p.y * H;
+      ctx.fillStyle = `rgba(186, 230, 253, ${p.a})`;
+      ctx.beginPath();
+      ctx.arc(px, py, p.r, 0, Math.PI * 2);
+      ctx.fill();
+    });
+
+    ctx.save();
+    ctx.fillStyle = 'rgba(148, 163, 184, 0.78)';
+    ctx.font = '600 11px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+    ctx.fillText(`CURRENT: ${state.current.toFixed(1)} KT →`, 18, 46);
+    ctx.restore();
+
+    let twitchLift = 0;
+    let twitchSurge = 0;
+    if (state.action === 'twitch') {
+      const cycle = (t * 1.35) % (Math.PI * 2);
+      const pulse = Math.max(0, Math.sin(cycle));
+      twitchLift = -Math.pow(pulse, 2) * 34;
+      twitchSurge = -Math.pow(pulse, 2) * 28;
+    }
+
+    const naturalBob = Math.sin(t * 2.1) * 11;
+    const currentSweep = state.current * 24;
+    const weightDrop = state.weight === 'split' ? 32 : 0;
+
+    const rodX = 36;
+    const rodY = 66 - strikeAmt * 26;
+
+    const connX = W * 0.34 + currentSweep * 0.45 + twitchSurge * 0.55 - strikeAmt * 38;
+    const connY = H * 0.44 + naturalBob * 0.55 + twitchLift * 0.65 + weightDrop * 0.45 - strikeAmt * 32;
+
+    const baitX = W * 0.64 + currentSweep + twitchSurge + Math.cos(t * 1.7) * 8 - strikeAmt * 48;
+    const baitY = H * 0.54 + naturalBob + twitchLift + weightDrop - strikeAmt * 38;
+
+    const splitX = connX + (baitX - connX) * 0.52;
+    const splitY = connY + (baitY - connY) * 0.52 + (state.weight === 'split' ? 14 * (1 - strikeAmt) : 0);
+
+    const mainSag = (1 - strikeAmt) * (24 - state.current * 4);
+    const mainCtrlX = (rodX + connX) * 0.5;
+    const mainCtrlY = (rodY + connY) * 0.5 + mainSag;
+
+    ctx.save();
+    ctx.strokeStyle = strikeAmt > 0.3 ? '#38bdf8' : '#22d3ee';
+    ctx.lineWidth = 2.3;
+    ctx.beginPath();
+    ctx.moveTo(rodX, rodY);
+    ctx.quadraticCurveTo(mainCtrlX, mainCtrlY, connX, connY);
+    ctx.stroke();
+    ctx.restore();
+
+    const leaderSag = (1 - strikeAmt) * (state.weight === 'split' ? 10 : 18 - state.current * 3);
+    ctx.save();
+    ctx.strokeStyle = 'rgba(226, 232, 240, 0.72)';
+    ctx.lineWidth = 1.7;
+    ctx.beginPath();
+    ctx.moveTo(connX, connY);
+    if (state.weight === 'split') {
+      ctx.quadraticCurveTo((connX + splitX) * 0.5, (connY + splitY) * 0.5 + leaderSag * 0.6, splitX, splitY);
+      ctx.quadraticCurveTo((splitX + baitX) * 0.5, (splitY + baitY) * 0.5 + leaderSag * 0.5, baitX, baitY);
+    } else {
+      ctx.quadraticCurveTo((connX + baitX) * 0.5, (connY + baitY) * 0.5 + leaderSag, baitX, baitY);
+    }
+    ctx.stroke();
+    ctx.restore();
+
+    const connAngle = Math.atan2(baitY - connY, baitX - connX) * 0.4;
+    drawConnection(connX, connY, connAngle, state.conn);
+
+    if (state.weight === 'split') {
+      const splitAngle = Math.atan2(baitY - splitY, baitX - splitX);
+      drawSplitShot(splitX, splitY, splitAngle);
+    }
+
+    const baitPitch = Math.sin(t * 2.1 - 0.5) * 0.14 + (twitchLift < -8 ? -0.22 : 0) - strikeAmt * 0.25;
+    drawHookAndLiveBait(baitX, baitY, baitPitch, state.bait, state.hook, t, strikeAmt);
+
+    // Predator fish swimming in & biting during Strike & Hookset
+    drawPredatorFish(baitX, baitY, strikeAmt, t);
+
+    if (strikeAmt > 0.25) {
+      ctx.save();
+      ctx.globalAlpha = Math.min(1, (strikeAmt - 0.25) * 1.4);
+      ctx.strokeStyle = '#fbbf24';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(baitX - 18, baitY - 22);
+      ctx.lineTo(baitX - 42, baitY - 38);
+      ctx.moveTo(baitX - 42, baitY - 38);
+      ctx.lineTo(baitX - 31, baitY - 39);
+      ctx.moveTo(baitX - 42, baitY - 38);
+      ctx.lineTo(baitX - 39, baitY - 28);
+      ctx.stroke();
+
+      ctx.fillStyle = '#fde047';
+      ctx.font = '700 11px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+      ctx.fillText('TIGHT LINE & HOOKSET', baitX - 135, baitY - 46);
+      ctx.restore();
+    }
+
+    if (state.labels) {
+      const row1Y = 74;
+      const row2Y = 126;
+
+      drawCallout(
+        (rodX + connX) * 0.46,
+        (rodY + connY) * 0.46 + mainSag * 0.45,
+        W * 0.13,
+        row1Y,
+        'Braided Mainline (15–30 lb)',
+        'High-visibility floating line for slack detection',
+        '#38bdf8'
+      );
+
+      drawCallout(
+        connX,
+        connY - 4,
+        W * 0.35,
+        row2Y,
+        state.conn === 'fg' ? 'FG / Uni-to-Uni Knot' : 'Small Barrel Swivel',
+        state.conn === 'fg' ? 'Zero-drag guide-friendly connection' : 'Prevents line twist in strong current',
+        '#a78bfa'
+      );
+
+      if (state.weight === 'split') {
+        drawCallout(
+          splitX,
+          splitY - 7,
+          W * 0.56,
+          row1Y,
+          '1/8 oz Split Shot (18" Up)',
+          'Keeps bait in mid-column against current',
+          '#fbbf24'
+        );
+      } else {
+        drawCallout(
+          (connX + baitX) * 0.5,
+          (connY + baitY) * 0.5 + leaderSag * 0.5,
+          W * 0.56,
+          row1Y,
+          'Fluorocarbon Leader (24–36")',
+          '20–30 lb invisible low-stretch leader',
+          '#34d399'
+        );
+      }
+
+      const baitTitles = {
+        shrimp: 'Live Shrimp (Horn-Hooked)',
+        mullet: 'Finger Mullet (Nose-Hooked)',
+        croaker: 'Croaker / Pigfish (Nose-Hooked)'
+      };
+      const hookSubs = {
+        circle: '2/0 Circle Hook • Reel tight on bite',
+        jhook: '1/0 Live-Bait Hook • Sweep hookset'
+      };
+      drawCallout(
+        baitX + 18,
+        baitY - 8,
+        W * 0.76,
+        row2Y,
+        baitTitles[state.bait],
+        hookSubs[state.hook],
+        '#fb923c'
+      );
+    }
+
+    cp060Finish();
+    requestAnimationFrame(render);
+  }
+
+  updateUI();
+  requestAnimationFrame(render);
+})();
+</script>
+</body>
+</html>
