@@ -1,0 +1,1327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Popping Cork Rig — Interactive Animation</title>
+  <style>
+    html, body { width:100%; max-width:100%; margin:0; overflow-x:hidden; scrollbar-width:none; }
+    body::-webkit-scrollbar { display:none; }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background-color: #09111e;
+      color: #e2e8f0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 20px;
+      background: rgba(15, 23, 42, 0.92);
+      border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+      z-index: 10;
+      flex-shrink: 0;
+    }
+
+    .title-group {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .title-group h1 {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      color: #f8fafc;
+    }
+
+    .title-group p {
+      font-size: 12px;
+      color: #94a3b8;
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: rgba(30, 41, 59, 0.9);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: #38bdf8;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #38bdf8;
+      box-shadow: 0 0 8px #38bdf8;
+    }
+
+    .status-badge.popping {
+      border-color: rgba(250, 204, 21, 0.45);
+      color: #facc15;
+    }
+    .status-badge.popping .status-dot {
+      background: #facc15;
+      box-shadow: 0 0 8px #facc15;
+    }
+
+    .status-badge.strike {
+      border-color: rgba(248, 113, 113, 0.5);
+      color: #f87171;
+    }
+    .status-badge.strike .status-dot {
+      background: #f87171;
+      box-shadow: 0 0 8px #f87171;
+    }
+
+    #canvas-container {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      overflow: hidden;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px 16px;
+      padding: 10px 18px;
+      background: rgba(15, 23, 42, 0.96);
+      border-top: 1px solid rgba(148, 163, 184, 0.14);
+      z-index: 10;
+      flex-shrink: 0;
+    }
+
+    .control-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .group-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #64748b;
+      margin-right: 2px;
+    }
+
+    button {
+      background: #1e293b;
+      color: #cbd5e1;
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      padding: 6px 11px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    button:hover {
+      background: #273549;
+      color: #f8fafc;
+    }
+
+    button.active {
+      background: rgba(14, 165, 233, 0.18);
+      border-color: #38bdf8;
+      color: #38bdf8;
+    }
+
+    button.pop-btn.active {
+      background: rgba(250, 204, 21, 0.16);
+      border-color: #facc15;
+      color: #facc15;
+    }
+
+    button.strike-btn.active {
+      background: rgba(248, 113, 113, 0.18);
+      border-color: #f87171;
+      color: #f87171;
+    }
+
+    button:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    select {
+      background: #1e293b;
+      color: #f8fafc;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      padding: 6px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      outline: none;
+    }
+
+    select:hover {
+      border-color: #38bdf8;
+    }
+
+    .slider-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: #94a3b8;
+    }
+
+    input[type="range"] {
+      width: 86px;
+      accent-color: #38bdf8;
+      cursor: pointer;
+    }
+
+    @media (max-width: 900px) {
+      header {
+        padding: 10px 14px;
+      }
+      .controls {
+        padding: 8px 12px;
+        gap: 8px 10px;
+      }
+      .title-group p {
+        display: none;
+      }
+    }
+  </style>
+<style id="cp060-mobile-key">
+.cp060-key{display:none}
+@media(max-width:760px){
+html,body{height:auto!important;min-height:0!important;overflow-y:auto!important}
+body.embed-mode{height:auto!important;min-height:0!important;overflow:visible!important}
+#app,.app-shell,.container{height:auto!important;min-height:0!important;max-height:none!important}
+.cp060-key:not([hidden]){display:block;flex:0 0 auto;width:100%;box-sizing:border-box;padding:10px 12px;background:#0b1926;color:#e2edf5;border-top:1px solid #25445a}
+.cp060-key h2{font:700 13px/1.3 system-ui,sans-serif;margin:0 0 8px;color:#e2edf5}
+.cp060-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px 10px}
+.cp060-item{display:flex;gap:6px;align-items:flex-start;min-width:0;font:12px/1.35 system-ui,sans-serif;overflow-wrap:anywhere}
+.cp060-item strong{display:block;font-size:12px;color:#f1f5f9}
+.cp060-item small{display:block;font-size:11px;color:#a9bfd0}
+.cp060-num{flex:0 0 17px;height:17px;border-radius:50%;background:#0284c7;color:white;text-align:center;font:bold 11px/17px system-ui,sans-serif}
+.controls,.bottom-panel,.hud-controls,footer,.controls-grid{flex-shrink:0!important;max-height:none!important;overflow:visible!important;position:relative!important;inset:auto!important;min-width:0}
+.control-group,.ctrl-row,.ctrl-cluster,.btn-group,.btn-row{flex-wrap:wrap;min-width:0}
+button{white-space:normal;max-width:100%;overflow-wrap:anywhere}
+#canvas-container,body.embed-mode #canvas-container{flex:none!important;height:clamp(300px,82vw,440px)!important;min-height:0!important} #canvas-container canvas{width:100%;height:100%}
+}
+</style>
+</head>
+<body>
+  <header>
+    <div class="title-group">
+      <h1>Saltwater Popping Cork Rig</h1>
+      <p>Surface acoustics &amp; suspended leader presentation</p>
+    </div>
+    <div id="statusBadge" class="status-badge">
+      <span class="status-dot"></span>
+      <span id="statusText">Drift &amp; Suspend</span>
+    </div>
+  </header>
+
+  <div id="canvas-container">
+    <canvas id="rigCanvas"></canvas>
+  </div>
+
+  <div class="controls">
+    <!-- Action Mode -->
+    <div class="control-group">
+      <span class="group-label">Action</span>
+      <button id="btnDrift" class="active" data-mode="drift">Drift &amp; Suspend</button>
+      <button id="btnPop" class="pop-btn" data-mode="pop">Pop &amp; Chug</button>
+      <button id="btnStrike" class="strike-btn" data-mode="strike">Fish Strike</button>
+    </div>
+
+    <!-- Cork Style -->
+    <div class="control-group">
+      <span class="group-label">Cork</span>
+      <select id="corkSelect">
+        <option value="cupped">Cupped Chugger</option>
+        <option value="oval">Oval Cork</option>
+        <option value="cigar">Cigar Cork</option>
+      </select>
+    </div>
+
+    <!-- Suspended Bait -->
+    <div class="control-group">
+      <span class="group-label">Bait</span>
+      <select id="baitSelect">
+        <option value="live_shrimp">Live Shrimp</option>
+        <option value="plastic_shrimp">Soft Plastic Shrimp</option>
+        <option value="paddletail">Paddle-Tail Swimbait</option>
+      </select>
+    </div>
+
+    <!-- Rigging Details -->
+    <div class="control-group">
+      <span class="group-label">Leader</span>
+      <button class="leader-btn" data-len="18">18"</button>
+      <button class="leader-btn active" data-len="24">24"</button>
+      <button class="leader-btn" data-len="36">36"</button>
+    </div>
+
+    <div class="control-group">
+      <span class="group-label">Rigging</span>
+      <button id="btnHookToggle" title="Toggle J-Hook / Treble Hook for Live Shrimp">Hook: J-Hook</button>
+      <button id="btnSplitShot" class="active" title="Toggle Split Shot Weight on Leader">Split Shot: ON</button>
+    </div>
+
+    <!-- Speed & Labels -->
+    <div class="control-group">
+      <div class="slider-wrap">
+        <span>Current</span>
+        <input id="currentSlider" type="range" min="0.2" max="2.0" step="0.1" value="1.0" />
+      </div>
+      <button id="btnLabels" class="active">Labels</button>
+    </div>
+  </div>
+
+  <script>
+    const canvas = document.getElementById("rigCanvas");
+    const ctx = canvas.getContext("2d");
+    const container = document.getElementById("canvas-container");
+
+    // UI Elements
+    const statusBadge = document.getElementById("statusBadge");
+    const statusText = document.getElementById("statusText");
+    const btnDrift = document.getElementById("btnDrift");
+    const btnPop = document.getElementById("btnPop");
+    const btnStrike = document.getElementById("btnStrike");
+    const corkSelect = document.getElementById("corkSelect");
+    const baitSelect = document.getElementById("baitSelect");
+    const leaderBtns = document.querySelectorAll(".leader-btn");
+    const btnHookToggle = document.getElementById("btnHookToggle");
+    const btnSplitShot = document.getElementById("btnSplitShot");
+    const currentSlider = document.getElementById("currentSlider");
+    const btnLabels = document.getElementById("btnLabels");
+
+    // State
+    const state = {
+      mode: "drift",          // "drift" | "pop" | "strike"
+      corkStyle: "cupped",    // "cupped" | "oval" | "cigar"
+      baitType: "live_shrimp",// "live_shrimp" | "plastic_shrimp" | "paddletail"
+      leaderInches: 24,       // 18 | 24 | 36
+      shrimpHook: "jhook",    // "jhook" | "treble"
+      splitShot: true,
+      currentSpeed: 1.0,
+      showLabels: true,
+      time: 0,
+      popTimer: 0,
+      popEnergy: 0,
+      beadClack: 0,
+      strikeTimer: 0,
+      strikePull: 0,
+      particles: [],
+      splashes: [],
+      soundRings: []
+    };
+
+    // Initialize ambient water particles
+    for (let i = 0; i < 65; i++) {
+      state.particles.push({
+        x: Math.random(),
+        y: Math.random(),
+        r: 0.8 + Math.random() * 1.8,
+        speed: 0.25 + Math.random() * 0.75,
+        alpha: 0.12 + Math.random() * 0.28
+      });
+    }
+
+    function resize() {
+      const dpr = window.devicePixelRatio || 1;
+      const rect = container.getBoundingClientRect();
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    window.addEventListener("resize", resize);
+    resize();
+
+    // Controls Wiring
+    function setMode(mode) {
+      state.mode = mode;
+      [btnDrift, btnPop, btnStrike].forEach(b => b.classList.remove("active"));
+      statusBadge.classList.remove("popping", "strike");
+
+      if (mode === "drift") {
+        btnDrift.classList.add("active");
+        statusText.textContent = "Drift & Suspend";
+      } else if (mode === "pop") {
+        btnPop.classList.add("active");
+        statusBadge.classList.add("popping");
+        statusText.textContent = "Pop & Chug";
+        state.popTimer = 0.05; // trigger immediate pop
+      } else if (mode === "strike") {
+        btnStrike.classList.add("active");
+        statusBadge.classList.add("strike");
+        statusText.textContent = "Fish Strike — Cork Submerged!";
+        state.strikeTimer = 0;
+      }
+    }
+
+    btnDrift.addEventListener("click", () => setMode("drift"));
+    btnPop.addEventListener("click", () => setMode("pop"));
+    btnStrike.addEventListener("click", () => setMode("strike"));
+
+    corkSelect.addEventListener("change", (e) => {
+      state.corkStyle = e.target.value;
+    });
+
+    baitSelect.addEventListener("change", (e) => {
+      state.baitType = e.target.value;
+      updateRiggingButtons();
+    });
+
+    leaderBtns.forEach(btn => {
+      btn.addEventListener("click", () => {
+        leaderBtns.forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        state.leaderInches = parseInt(btn.dataset.len, 10);
+      });
+    });
+
+    btnHookToggle.addEventListener("click", () => {
+      state.shrimpHook = state.shrimpHook === "jhook" ? "treble" : "jhook";
+      updateRiggingButtons();
+    });
+
+    btnSplitShot.addEventListener("click", () => {
+      state.splitShot = !state.splitShot;
+      updateRiggingButtons();
+    });
+
+    currentSlider.addEventListener("input", (e) => {
+      state.currentSpeed = parseFloat(e.target.value);
+    });
+
+    btnLabels.addEventListener("click", () => {
+      state.showLabels = !state.showLabels;
+      btnLabels.classList.toggle("active", state.showLabels);
+    });
+
+    function updateRiggingButtons() {
+      const isLive = state.baitType === "live_shrimp";
+      btnHookToggle.disabled = !isLive;
+      btnHookToggle.textContent = state.shrimpHook === "jhook" ? "Hook: J-Hook" : "Hook: Treble Hook";
+      btnHookToggle.classList.toggle("active", isLive);
+
+      btnSplitShot.disabled = !isLive;
+      btnSplitShot.textContent = state.splitShot ? "Split Shot: ON" : "Split Shot: OFF";
+      btnSplitShot.classList.toggle("active", isLive && state.splitShot);
+    }
+    updateRiggingButtons();
+
+    // Helper: Spawn splash droplets & acoustic rings on pop
+    function triggerPop(x, y) {
+      const intensity = state.corkStyle === "cupped" ? 1.0 : (state.corkStyle === "oval" ? 0.65 : 0.35);
+      state.popEnergy = intensity;
+      state.beadClack = 1.0;
+
+      // Sound / shockwave rings around bottom beads
+      state.soundRings.push({
+        x: x,
+        y: y + 48,
+        r: 6,
+        maxR: 45 + intensity * 45,
+        alpha: 0.75 * intensity
+      });
+
+      // Surface water droplets
+      const count = Math.floor(8 + intensity * 18);
+      for (let i = 0; i < count; i++) {
+        const angle = -Math.PI * 0.15 - Math.random() * Math.PI * 0.7;
+        const spd = (1.8 + Math.random() * 4.2) * intensity;
+        state.splashes.push({
+          x: x - 10 + (Math.random() - 0.5) * 14,
+          y: y - 4,
+          vx: Math.cos(angle) * spd - 1.2,
+          vy: Math.sin(angle) * spd - 1.5,
+          r: 1.5 + Math.random() * 2.5,
+          life: 1.0
+        });
+      }
+    }
+
+    // Wave elevation at X
+    function getWaveY(x, baseWaterY, t) {
+      const amp = 3.2 + state.currentSpeed * 1.4;
+      return baseWaterY +
+        Math.sin(x * 0.018 + t * 2.4 * state.currentSpeed) * amp +
+        Math.cos(x * 0.041 - t * 1.6) * (amp * 0.45);
+    }
+
+    // Drawing Helpers
+    function drawCallout(x1, y1, x2, y2, title, subtitle, align = "left") {
+      if (!state.showLabels) return;
+    if(cp060Mark(x1,y1,title,subtitle))return;
+      ctx.save();
+      ctx.strokeStyle = "rgba(148, 163, 184, 0.5)";
+      ctx.lineWidth = 1;
+      ctx.setLineDash([3, 3]);
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      const capX = align === "left" ? x2 + 12 : x2 - 12;
+      ctx.lineTo(capX, y2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      ctx.fillStyle = "#38bdf8";
+      ctx.beginPath();
+      ctx.arc(x1, y1, 2.8, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.textAlign = align;
+      ctx.font = "700 11px -apple-system, BlinkMacSystemFont, sans-serif";
+      ctx.fillStyle = "#f1f5f9";
+      const textX = align === "left" ? capX + 6 : capX - 6;
+      ctx.fillText(title, textX, y2 - 2);
+
+      if (subtitle) {
+        ctx.font = "500 10px -apple-system, BlinkMacSystemFont, sans-serif";
+        ctx.fillStyle = "#94a3b8";
+        ctx.fillText(subtitle, textX, y2 + 11);
+      }
+      ctx.restore();
+    }
+
+    function drawSwivel(x, y, angle) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(angle);
+      ctx.strokeStyle = "#94a3b8";
+      ctx.lineWidth = 1.6;
+      // Top ring
+      ctx.beginPath();
+      ctx.arc(0, -5, 2.5, 0, Math.PI * 2);
+      ctx.stroke();
+      // Barrel
+      ctx.fillStyle = "#475569";
+      ctx.strokeStyle = "#cbd5e1";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.roundRect(-2.5, -2.5, 5, 6, 1.5);
+      ctx.fill();
+      ctx.stroke();
+      // Bottom ring
+      ctx.strokeStyle = "#94a3b8";
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.arc(0, 6, 2.5, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawSplitShot(x, y) {
+      ctx.save();
+      ctx.translate(x, y);
+      const grad = ctx.createRadialGradient(-1.5, -1.5, 1, 0, 0, 5.5);
+      grad.addColorStop(0, "#cbd5e1");
+      grad.addColorStop(0.5, "#64748b");
+      grad.addColorStop(1, "#1e293b");
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(0, 0, 5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = "#0f172a";
+      ctx.lineWidth = 1;
+      ctx.stroke();
+      // Pinch seam
+      ctx.beginPath();
+      ctx.moveTo(0, -4.5);
+      ctx.lineTo(0, 4.5);
+      ctx.strokeStyle = "rgba(15, 23, 42, 0.85)";
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawPoppingCork(x, y, tilt) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(tilt);
+
+      // Titanium wire shaft
+      ctx.strokeStyle = "#cbd5e1";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(0, -44);
+      ctx.lineTo(0, 48);
+      ctx.stroke();
+
+      // Top wire loop (to rod/mainline)
+      ctx.beginPath();
+      ctx.arc(0, -47, 3.5, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // Bottom wire loop (to leader)
+      ctx.beginPath();
+      ctx.arc(0, 51, 3.5, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // Cork Body based on style
+      const corkGrad = ctx.createLinearGradient(-18, 0, 18, 0);
+      corkGrad.addColorStop(0, "#ca8a04");
+      corkGrad.addColorStop(0.35, "#facc15");
+      corkGrad.addColorStop(0.75, "#eab308");
+      corkGrad.addColorStop(1, "#a16207");
+
+      ctx.fillStyle = corkGrad;
+      ctx.strokeStyle = "#713f12";
+      ctx.lineWidth = 1.4;
+
+      if (state.corkStyle === "cupped") {
+        // Concave cupped chugger top + tapered body
+        ctx.beginPath();
+        ctx.moveTo(-16, -24);
+        ctx.quadraticCurveTo(0, -15, 16, -24); // concave cup
+        ctx.lineTo(14, -4);
+        ctx.quadraticCurveTo(12, 14, 7, 22);
+        ctx.lineTo(-7, 22);
+        ctx.quadraticCurveTo(-12, 14, -14, -4);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // High-vis orange top rim highlight
+        ctx.fillStyle = "#f97316";
+        ctx.beginPath();
+        ctx.moveTo(-16, -24);
+        ctx.quadraticCurveTo(0, -15, 16, -24);
+        ctx.lineTo(15.5, -18);
+        ctx.quadraticCurveTo(0, -10, -15.5, -18);
+        ctx.closePath();
+        ctx.fill();
+      } else if (state.corkStyle === "oval") {
+        // Rounded oval / egg cork
+        ctx.beginPath();
+        ctx.ellipse(0, -2, 14, 23, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // Orange top cap
+        ctx.save();
+        ctx.clip();
+        ctx.fillStyle = "#f97316";
+        ctx.fillRect(-16, -26, 32, 11);
+        ctx.restore();
+        ctx.stroke();
+      } else {
+        // Slim cigar / pencil cork
+        ctx.beginPath();
+        ctx.roundRect(-8.5, -28, 17, 52, 8.5);
+        ctx.fill();
+        ctx.stroke();
+
+        // Orange top cap
+        ctx.save();
+        ctx.clip();
+        ctx.fillStyle = "#f97316";
+        ctx.fillRect(-10, -29, 20, 12);
+        ctx.restore();
+        ctx.stroke();
+      }
+
+      // Clicking beads & bottom brass weight
+      const clackOffset = state.beadClack * 6;
+      // Upper glass bead
+      ctx.fillStyle = "#ef4444";
+      ctx.strokeStyle = "#7f1d1d";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.arc(0, 29 - clackOffset * 0.6, 4.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Lower acrylic bead
+      ctx.fillStyle = "#38bdf8";
+      ctx.strokeStyle = "#0369a1";
+      ctx.beginPath();
+      ctx.arc(0, 37 - clackOffset * 0.25, 4.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Bottom brass bullet weight
+      const brassGrad = ctx.createLinearGradient(-5, 40, 5, 48);
+      brassGrad.addColorStop(0, "#fde047");
+      brassGrad.addColorStop(0.5, "#d97706");
+      brassGrad.addColorStop(1, "#78350f");
+      ctx.fillStyle = brassGrad;
+      ctx.beginPath();
+      ctx.moveTo(-4.5, 41);
+      ctx.lineTo(4.5, 41);
+      ctx.lineTo(3, 48);
+      ctx.lineTo(-3, 48);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.restore();
+    }
+
+    const cp061Shrimp = new Image(); cp061Shrimp.src="data:image/webp;base64,UklGRpICAABXRUJQVlA4WAoAAAAQAAAAXwAALwAAQUxQSOEAAAARDzD/ERECirVty5R7FHd3J7uPRSJLgB24y/9FHJY0GacRNWpjBnuQ///xHtH/CeAfNj43CcuFkXwORlKO3ZUkRW3isrVJ2HkAI/sUIOFQAxgHC7hzkAdenFI+UXvjlAPcfXiUokDiw7NkATMJ6f6p6kUeqJY0vRC6kw92pdvxUMgoBdNoPV2MhnqMaohdNr8ct4ZaUBTqO8dPWnpGeLFgu7Bsb6Tn1GawMm1veMR4ngQj62k7Q6d4EgXQsp66ySnc+aB0OTUb4DQFUgdSMz/EXZkUyFy2IwX8Jhe37mpd/Y0AVlA4IIoBAABwCgCdASpgADAAPwF2tVQrJr+/pzQKS/AgCWQGcAz1XsWR5tlZoN8KdBlW98UJZwb5wkPFrayxWYifIrsoDpg7vqN3yuT0apYRQkrDXiZ4FVJ1+gRNz5YOa18t6AD+93mY/5XbRLnWQlqTvPDXvIo/pkixYPTvmUyLKmOCueCI8guPkPBBTAhg0/S/itoKSvi34fyfC4nCFY+TkJchxdbVD8AAOfOvsUpLjUcodm/tneJlrRUL7IC3HOW+1cNgjCrBCMaboGTEkFV+mFqcT1Pg16X5BkDGUP7OuW6iYsb538ets86RFQ0CbV7i+veR0sZIplK/WwzoGj68gb4Js6FaztSepyNPJ6IonnyjnzvmH4pvG2mwW4W/DhxpEiBVmPWodgT27lDjKPj/Iun/FTFavbZWKZtswTLmzZaxoAD/fikdZ6gsv/8qGCdydx+P5OLH+Dya9xsb//GS6H/7oJ/9m9//3lIvV1O5ECtZiB0obXuoEGXynmgvGuFN/mtEubbO38dSlD4WIAAA";
+function drawLiveShrimp(x, y, angle, t) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(angle);
+
+      const tailFlex = Math.sin(t * 7.5) * 0.18;
+      const legWave = Math.sin(t * 11);
+
+      if(cp061Shrimp.complete && cp061Shrimp.naturalWidth){ctx.save();const w=70,hh=35;for(let i=0;i<96;i++){const u=i/96;const bend=Math.sin(t*7.5-u*3)*Math.max(0,u-.48)*8;ctx.drawImage(cp061Shrimp,i,0,1,48, -2+u*w,-10+bend,w/96+.25,hh);}ctx.restore();}
+      // Hook (J-hook or Treble) threaded under the horn (rostrum)
+      ctx.strokeStyle = "#cbd5e1";
+      ctx.lineWidth = 1.6;
+      if (state.shrimpHook === "jhook") {
+        // Eye at (0, 0), shank runs along rostrum, bends down under horn with point exposed
+        ctx.beginPath();
+        ctx.arc(0, 0, 2.2, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(2, 0);
+        ctx.lineTo(14, 1);
+        ctx.arc(14, 7, 6, -Math.PI / 2, Math.PI * 0.72, false);
+        ctx.stroke();
+        // Barb
+        ctx.beginPath();
+        ctx.moveTo(9.5, 11);
+        ctx.lineTo(11.5, 9);
+        ctx.stroke();
+      } else {
+        // Treble hook under horn
+        ctx.beginPath();
+        ctx.arc(0, 0, 2.2, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(2, 0);
+        ctx.lineTo(11, 2);
+        // Tine 1 (up into horn)
+        ctx.moveTo(11, 2);
+        ctx.arc(13, 0, 3.5, Math.PI, 0, false);
+        // Tine 2 (down)
+        ctx.moveTo(11, 2);
+        ctx.arc(13, 5, 3.8, -Math.PI * 0.8, Math.PI * 0.7, false);
+        // Tine 3 (offset)
+        ctx.moveTo(10, 2);
+        ctx.arc(11.5, 6, 3.5, -Math.PI * 0.7, Math.PI * 0.6, false);
+        ctx.stroke();
+      }
+
+      if(cp061Shrimp.complete && cp061Shrimp.naturalWidth){ctx.restore();return;}
+      // Long antennae sweeping back in current
+      ctx.strokeStyle = "rgba(253, 186, 116, 0.55)";
+      ctx.lineWidth = 0.9;
+      ctx.beginPath();
+      ctx.moveTo(8, 2);
+      ctx.bezierCurveTo(22, -6 + Math.sin(t * 4) * 3, 45, -10 + Math.cos(t * 3) * 4, 72, -6);
+      ctx.moveTo(8, 3);
+      ctx.bezierCurveTo(24, -1 + Math.cos(t * 4) * 3, 48, -3 + Math.sin(t * 3) * 4, 75, 1);
+      ctx.stroke();
+
+      // Walking & swimming legs (pleopods)
+      ctx.strokeStyle = "rgba(251, 146, 60, 0.7)";
+      ctx.lineWidth = 1.1;
+      for (let i = 0; i < 5; i++) {
+        const lx = 18 + i * 6.5;
+        const ly = 7 + (i > 2 ? (i - 2) * 1.5 : 0);
+        const swing = Math.sin(t * 10 - i * 0.9) * 3.5;
+        ctx.beginPath();
+        ctx.moveTo(lx, ly);
+        ctx.lineTo(lx - 2 + swing, ly + 8);
+        ctx.lineTo(lx - 4 + swing * 1.3, ly + 13);
+        ctx.stroke();
+      }
+
+      // Segmented translucent shrimp body
+      const bodyGrad = ctx.createLinearGradient(8, -6, 62, 16);
+      bodyGrad.addColorStop(0, "rgba(254, 215, 170, 0.88)");
+      bodyGrad.addColorStop(0.5, "rgba(253, 186, 116, 0.82)");
+      bodyGrad.addColorStop(1, "rgba(251, 146, 60, 0.88)");
+
+      ctx.fillStyle = bodyGrad;
+      ctx.strokeStyle = "#c2410c";
+      ctx.lineWidth = 1.1;
+
+      // Carapace (head) + Rostrum horn
+      ctx.beginPath();
+      ctx.moveTo(6, 2);   // rostrum tip
+      ctx.lineTo(16, -3); // horn serrated top
+      ctx.quadraticCurveTo(24, -5, 31, -3);
+      ctx.lineTo(30, 8);
+      ctx.quadraticCurveTo(20, 9, 13, 5);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Dark vital spot (well behind hook!)
+      ctx.fillStyle = "rgba(67, 20, 7, 0.55)";
+      ctx.beginPath();
+      ctx.ellipse(23, 1.5, 4, 2.3, 0.1, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Black shrimp eye
+      ctx.fillStyle = "#090d16";
+      ctx.beginPath();
+      ctx.arc(13, 0.5, 2.1, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Abdomen segments curving down
+      const segs = [
+        { x: 30, y: -3, w: 9, h: 11, rot: 0.08 },
+        { x: 38, y: -2, w: 8.5, h: 10, rot: 0.22 },
+        { x: 45, y: 0.5, w: 8, h: 8.5, rot: 0.38 + tailFlex * 0.4 },
+        { x: 51, y: 4, w: 7.5, h: 7, rot: 0.55 + tailFlex * 0.8 }
+      ];
+
+      segs.forEach(s => {
+        ctx.save();
+        ctx.translate(s.x, s.y);
+        ctx.rotate(s.rot);
+        ctx.fillStyle = bodyGrad;
+        ctx.beginPath();
+        ctx.roundRect(0, 0, s.w, s.h, 3);
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+      });
+
+      // Tail fan (uropods)
+      ctx.save();
+      ctx.translate(56, 9 + tailFlex * 4);
+      ctx.rotate(0.75 + tailFlex * 1.2);
+      ctx.fillStyle = "rgba(249, 115, 22, 0.85)";
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(11, -4);
+      ctx.lineTo(12, 0);
+      ctx.lineTo(11, 4);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+
+      ctx.restore();
+    }
+
+    function drawSoftPlasticShrimp(x, y, angle, t) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(angle);
+
+      const wiggle = Math.sin(t * 7) * 0.14;
+
+      // Jighead at nose
+      ctx.strokeStyle = "#cbd5e1";
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.arc(0, 0, 2.3, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // Painted chartreuse jighead
+      ctx.fillStyle = "#a3e635";
+      ctx.strokeStyle = "#3f6212";
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.ellipse(5, 3, 6.5, 5, 0.15, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Jig eye
+      ctx.fillStyle = "#0f172a";
+      ctx.beginPath();
+      ctx.arc(6.5, 2, 1.6, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Exposed J-hook coming out the back
+      ctx.strokeStyle = "#e2e8f0";
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.moveTo(10, 2);
+      ctx.lineTo(24, 1);
+      ctx.arc(24, -4, 5, Math.PI / 2, -Math.PI * 0.65, true);
+      ctx.stroke();
+
+      // Soft plastic shrimp body (new penny / pearl-chartreuse style)
+      const grad = ctx.createLinearGradient(10, -4, 58, 12);
+      grad.addColorStop(0, "#fb923c");
+      grad.addColorStop(0.65, "#fdba74");
+      grad.addColorStop(1, "#a3e635"); // chartreuse tail tip
+
+      ctx.fillStyle = grad;
+      ctx.strokeStyle = "#9a3412";
+      ctx.lineWidth = 1.1;
+
+      ctx.beginPath();
+      ctx.moveTo(10, -2);
+      ctx.quadraticCurveTo(28, -5, 44, 1);
+      ctx.quadraticCurveTo(54, 5 + wiggle * 10, 62, 11 + wiggle * 16);
+      ctx.lineTo(56, 14 + wiggle * 16);
+      ctx.quadraticCurveTo(44, 8 + wiggle * 8, 28, 7);
+      ctx.quadraticCurveTo(16, 8, 10, 6);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Molded ribs & legs
+      ctx.strokeStyle = "rgba(154, 52, 18, 0.45)";
+      for (let i = 0; i < 4; i++) {
+        const rx = 20 + i * 6;
+        ctx.beginPath();
+        ctx.moveTo(rx, 6);
+        ctx.lineTo(rx - 2, 11);
+        ctx.stroke();
+      }
+
+      ctx.restore();
+    }
+
+    function drawPaddleTail(x, y, angle, t) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(angle);
+
+      const kick = Math.sin(t * 9) * 5.5;
+
+      // Top line-tie eyelet
+      ctx.strokeStyle = "#cbd5e1";
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.arc(0, 0, 2.3, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // Red round lead jighead
+      ctx.fillStyle = "#ef4444";
+      ctx.strokeStyle = "#7f1d1d";
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.arc(4, 5, 6, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Eye
+      ctx.fillStyle = "#f8fafc";
+      ctx.beginPath();
+      ctx.arc(5.5, 4, 2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#090d16";
+      ctx.beginPath();
+      ctx.arc(6, 4, 1.1, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Exposed J-Hook out the back
+      ctx.strokeStyle = "#e2e8f0";
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.moveTo(9, 4);
+      ctx.lineTo(24, 3);
+      ctx.arc(24, -2.5, 5.5, Math.PI / 2, -Math.PI * 0.65, true);
+      ctx.stroke();
+
+      // Pearl white body + chartreuse paddle tail
+      const bodyGrad = ctx.createLinearGradient(10, 0, 62, 0);
+      bodyGrad.addColorStop(0, "#f8fafc");
+      bodyGrad.addColorStop(0.68, "#e2e8f0");
+      bodyGrad.addColorStop(0.76, "#a3e635");
+      bodyGrad.addColorStop(1, "#84cc16");
+
+      ctx.fillStyle = bodyGrad;
+      ctx.strokeStyle = "#64748b";
+      ctx.lineWidth = 1.1;
+
+      ctx.beginPath();
+      ctx.moveTo(10, -1);
+      ctx.quadraticCurveTo(24, -3, 38, 1);
+      ctx.quadraticCurveTo(48, 3 + kick * 0.4, 55, 3 + kick * 0.85);
+      // Boot paddle
+      ctx.lineTo(61, -2 + kick);
+      ctx.quadraticCurveTo(64, 4 + kick, 60, 11 + kick);
+      ctx.lineTo(54, 7 + kick * 0.85);
+      ctx.quadraticCurveTo(44, 7 + kick * 0.35, 32, 9);
+      ctx.quadraticCurveTo(18, 11, 10, 9);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.restore();
+    }
+
+    // Main Animation Loop
+    let lastTime = performance.now();
+
+      // CP-060: mobile component key, synchronized with the original callout anchors.
+  const cp060Media = window.matchMedia('(max-width: 760px)');
+  let cp060Items = [], cp060Key = null, cp060Signature = '', cp060FrameStyle = null;
+  function cp060Start(){ cp060Items = []; }
+  function cp060Mark(x,y,title,sub){
+    if (!cp060Media.matches) return false;
+    const c = ctx.canvas, m = ctx.getTransform();
+    cp060Items.push({x:m.a*x+m.c*y+m.e,y:m.b*x+m.d*y+m.f,title:String(title),sub:String(sub||'')});
+    return true;
+  }
+  function cp060Finish(){
+    const c=ctx.canvas;
+    if(!cp060Media.matches){
+      if(cp060Key) cp060Key.hidden=true;
+      try {if(cp060FrameStyle && window.frameElement){window.frameElement.style.cssText=cp060FrameStyle;cp060FrameStyle=null;}}catch(e){}
+      return;
+    }
+    if(!cp060Key){
+      cp060Key=document.createElement('section');cp060Key.className='cp060-key';cp060Key.setAttribute('aria-label','Rig components');
+      const stage=document.querySelector("#canvas-container");
+      stage.insertAdjacentElement('afterend',cp060Key);
+    }
+    cp060Key.hidden=!cp060Items.length;
+    const sig=JSON.stringify(cp060Items.map(i=>[i.title,i.sub]));
+    if(sig!==cp060Signature){
+      cp060Signature=sig;cp060Key.replaceChildren();
+      const heading=document.createElement('h2');heading.textContent='Rig components';cp060Key.append(heading);
+      const grid=document.createElement('div');grid.className='cp060-grid';cp060Key.append(grid);
+      cp060Items.forEach((item,i)=>{
+        const cell=document.createElement('div');cell.className='cp060-item';
+        const n=document.createElement('span');n.className='cp060-num';n.textContent=i+1;
+        const words=document.createElement('div');const title=document.createElement('strong');title.textContent=item.title;
+        const sub=document.createElement('small');sub.textContent=item.sub;words.append(title,sub);cell.append(n,words);grid.append(cell);
+      });
+    }
+    const sx=c.width/Math.max(1,c.clientWidth),sy=c.height/Math.max(1,c.clientHeight);
+    const used=[];ctx.save();ctx.setTransform(sx,0,0,sy,0,0);
+    cp060Items.forEach((item,i)=>{
+      const ax=item.x/sx,ay=item.y/sy;
+      if(!Number.isFinite(ax)||!Number.isFinite(ay))return;
+      const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
+      const candidates=[[0,0],[0,-20],[20,0],[-20,0],[0,20],[20,-20],[-20,-20],[20,20],[-20,20],[0,-40],[40,0],[-40,0]];
+      let x,y;
+      for(const [dx,dy] of candidates){x=clamp(ax+dx,10,c.clientWidth-10);y=clamp(ay+dy,10,c.clientHeight-10);if(used.every(p=>Math.hypot(p.x-x,p.y-y)>=19))break;}
+      used.push({x,y});
+      if(Math.hypot(x-ax,y-ay)>2){ctx.strokeStyle='#bae6fd';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(ax,ay);ctx.lineTo(x,y);ctx.stroke();}
+      ctx.fillStyle='#0284c7';ctx.strokeStyle='#e0f2fe';ctx.lineWidth=1.2;ctx.beginPath();ctx.arc(x,y,8.5,0,Math.PI*2);ctx.fill();ctx.stroke();
+      ctx.fillStyle='#fff';ctx.font='bold 10px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(String(i+1),x,y+.5);
+    });ctx.restore();
+    try{
+      const frame=window.frameElement;
+      if(frame){
+        if(cp060FrameStyle===null)cp060FrameStyle=frame.style.cssText;
+        const height=Math.ceil(document.body.getBoundingClientRect().height+Math.max(0,document.body.offsetTop));
+        if(height>0 && Math.abs(frame.clientHeight-height)>2){frame.style.setProperty('height',height+'px','important');frame.style.setProperty('min-height','0','important');frame.style.setProperty('max-height','none','important');}
+      }
+    }catch(e){}
+  }
+
+
+  function drawStrikeTrout(x,y,scale,t,open) {
+      ctx.save();ctx.translate(x,y);ctx.scale(scale,scale);
+      const wag=Math.sin(t*13)*5;
+      ctx.fillStyle='#728c91';ctx.strokeStyle='#a9bec0';ctx.lineWidth=1;
+      ctx.beginPath();ctx.moveTo(91,0);ctx.lineTo(116,-17+wag);ctx.quadraticCurveTo(109,0,116,17+wag);ctx.lineTo(91,4);ctx.closePath();ctx.fill();ctx.stroke();
+      ctx.fillStyle='#627e85';ctx.beginPath();ctx.moveTo(28,-10);ctx.lineTo(40,-25);ctx.lineTo(55,-11);ctx.lineTo(70,-19);ctx.lineTo(80,-7);ctx.closePath();ctx.fill();
+      const g=ctx.createLinearGradient(0,-17,0,17);g.addColorStop(0,'#526f76');g.addColorStop(.42,'#a6b9b8');g.addColorStop(1,'#e3e5d9');
+      ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(0,-open);ctx.quadraticCurveTo(12,-17,35,-16);ctx.bezierCurveTo(60,-15,79,-8,94,-3);ctx.lineTo(94,4);ctx.bezierCurveTo(65,13,33,19,12,10);ctx.lineTo(0,open);ctx.lineTo(13,1);ctx.closePath();ctx.fill();ctx.stroke();
+      ctx.fillStyle='#42595d';for(let i=0;i<19;i++){const px=27+(i%7)*9,py=-9+Math.floor(i/7)*5;ctx.beginPath();ctx.ellipse(px,py,1.6,1.2,0,0,Math.PI*2);ctx.fill();}
+      ctx.strokeStyle='#647b80';ctx.beginPath();ctx.moveTo(22,-10);ctx.quadraticCurveTo(32,0,22,11);ctx.stroke();
+      ctx.fillStyle='#8b9d9c';ctx.beginPath();ctx.moveTo(29,4);ctx.lineTo(48,13);ctx.lineTo(34,16);ctx.closePath();ctx.fill();
+      ctx.fillStyle='#e8d6a0';ctx.beginPath();ctx.arc(13,-6,3.6,0,Math.PI*2);ctx.fill();ctx.fillStyle='#101820';ctx.beginPath();ctx.arc(12.5,-6,2,0,Math.PI*2);ctx.fill();ctx.restore();
+    }
+
+    function render(now) {
+    cp060Start();
+      const dt = Math.min((now - lastTime) / 1000, 0.05);
+      lastTime = now;
+      state.time += dt;
+
+      const width = container.clientWidth;
+      const height = container.clientHeight;
+      const waterLevel = height * 0.25;
+
+      // Update Mode Physics
+      if (state.mode === "pop") {
+        state.popTimer -= dt * (0.75 + state.currentSpeed * 0.35);
+        if (state.popTimer <= 0) {
+          const corkX = width * 0.38;
+          const wy = getWaveY(corkX, waterLevel, state.time);
+          triggerPop(corkX, wy);
+          state.popTimer = 1.85;
+        }
+      }
+
+      if (state.mode === "strike") {
+        state.strikeTimer += dt;
+        // Fish grabs bait and pulls cork underwater in surges
+        const targetPull = state.strikeTimer < 0.85 ? 0 : 55 + Math.sin(state.strikeTimer * 5.5) * 16;
+        state.strikePull += (targetPull - state.strikePull) * Math.min(1, dt * 6);
+      } else {
+        state.strikePull += (0 - state.strikePull) * Math.min(1, dt * 5);
+      }
+
+      state.popEnergy = Math.max(0, state.popEnergy - dt * 1.9);
+      state.beadClack = Math.max(0, state.beadClack - dt * 3.2);
+
+      // Clear Background (Above Water Sky/Night Slate)
+      const skyGrad = ctx.createLinearGradient(0, 0, 0, waterLevel);
+      skyGrad.addColorStop(0, "#070d17");
+      skyGrad.addColorStop(1, "#0f1c2e");
+      ctx.fillStyle = skyGrad;
+      ctx.fillRect(0, 0, width, waterLevel + 10);
+
+      // Underwater Gradient
+      const waterGrad = ctx.createLinearGradient(0, waterLevel, 0, height);
+      waterGrad.addColorStop(0, "#0c2238");
+      waterGrad.addColorStop(0.55, "#09192b");
+      waterGrad.addColorStop(1, "#06101d");
+
+      ctx.beginPath();
+      ctx.moveTo(0, height);
+      ctx.lineTo(0, getWaveY(0, waterLevel, state.time));
+      for (let x = 0; x < width; x += 12) {
+        ctx.lineTo(x, getWaveY(x, waterLevel, state.time));
+      }
+      // Close the water polygon at the exact right edge to prevent a narrow unpainted wedge.
+      ctx.lineTo(width, getWaveY(width, waterLevel, state.time));
+      ctx.lineTo(width, height);
+      ctx.closePath();
+      ctx.fillStyle = waterGrad;
+      ctx.fill();
+
+      // Subtle seabed floor near bottom
+      const seabedY = height - 24;
+      const sandGrad = ctx.createLinearGradient(0, seabedY - 8, 0, height);
+      sandGrad.addColorStop(0, "rgba(180, 148, 102, 0.0)");
+      sandGrad.addColorStop(0.4, "rgba(148, 118, 78, 0.16)");
+      sandGrad.addColorStop(1, "rgba(120, 94, 60, 0.32)");
+      ctx.fillStyle = sandGrad;
+      ctx.fillRect(0, seabedY - 8, width, 32);
+
+      // Current particles underwater
+      ctx.save();
+      state.particles.forEach(p => {
+        p.x += (p.speed * state.currentSpeed * dt * 0.06);
+        if (p.x > 1.02) p.x = -0.02;
+        const px = p.x * width;
+        const py = waterLevel + 16 + p.y * (height - waterLevel - 28);
+        ctx.fillStyle = `rgba(148, 197, 233, ${p.alpha})`;
+        ctx.beginPath();
+        ctx.arc(px, py, p.r, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      ctx.restore();
+
+      // Water surface highlight line
+      ctx.save();
+      ctx.strokeStyle = "rgba(56, 189, 248, 0.55)";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      for (let x = 0; x < width; x += 10) {
+        const wy = getWaveY(x, waterLevel, state.time);
+        if (x === 0) ctx.moveTo(x, wy);
+        else ctx.lineTo(x, wy);
+      }
+      ctx.lineTo(width, getWaveY(width, waterLevel, state.time));
+      ctx.stroke();
+      ctx.restore();
+
+      // Acoustic rings from clicking beads
+      for (let i = state.soundRings.length - 1; i >= 0; i--) {
+        const ring = state.soundRings[i];
+        ring.r += dt * 110;
+        ring.alpha -= dt * 0.95;
+        if (ring.alpha <= 0 || ring.r >= ring.maxR) {
+          state.soundRings.splice(i, 1);
+          continue;
+        }
+        ctx.save();
+        ctx.strokeStyle = `rgba(250, 204, 21, ${ring.alpha})`;
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.arc(ring.x, ring.y, ring.r, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Compute Rig Coordinates
+      const corkBaseX = width * 0.38;
+      const waveAtCork = getWaveY(corkBaseX, waterLevel, state.time);
+      const bobOffset = Math.sin(state.time * 3.1) * 2.5;
+      const popForward = state.popEnergy * -28; // jerks left toward rod tip
+      const popDip = Math.sin(state.popEnergy * Math.PI) * 9;
+
+      const corkX = corkBaseX + popForward + Math.sin(state.time * 1.4) * 3;
+      const corkY = waveAtCork + bobOffset + popDip + state.strikePull;
+      const corkTilt = -0.06 - state.popEnergy * 0.42 + (state.strikePull > 10 ? 0.38 : 0) + Math.cos(state.time * 2.5) * 0.04;
+
+      // Main line from rod tip (top-left) to top wire loop of cork
+      const rodTipX = Math.max(24, width * 0.06);
+      const rodTipY = Math.max(22, waterLevel * 0.28);
+      const topLoopX = corkX - Math.sin(corkTilt) * -47;
+      const topLoopY = corkY + Math.cos(corkTilt) * -47;
+
+      ctx.save();
+      ctx.strokeStyle = "rgba(226, 232, 240, 0.72)";
+      ctx.lineWidth = 1.3;
+      ctx.beginPath();
+      ctx.moveTo(rodTipX, rodTipY);
+      const sag = Math.max(0, (1 - state.popEnergy) * (state.strikePull > 10 ? 2 : 18));
+      ctx.quadraticCurveTo((rodTipX + topLoopX) * 0.5, (rodTipY + topLoopY) * 0.5 + sag, topLoopX, topLoopY);
+      ctx.stroke();
+      ctx.restore();
+
+      // Draw Popping Cork
+      drawPoppingCork(corkX, corkY, corkTilt);
+
+      // Surface splashes
+      for (let i = state.splashes.length - 1; i >= 0; i--) {
+        const s = state.splashes[i];
+        s.x += s.vx;
+        s.y += s.vy;
+        s.vy += 12 * dt; // gravity
+        s.life -= dt * 1.6;
+        if (s.life <= 0) {
+          state.splashes.splice(i, 1);
+          continue;
+        }
+        ctx.save();
+        ctx.fillStyle = `rgba(186, 230, 253, ${s.life})`;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // Bottom wire loop & Swivel
+      const botLoopX = corkX - Math.sin(corkTilt) * 51;
+      const botLoopY = corkY + Math.cos(corkTilt) * 51;
+      drawSwivel(botLoopX, botLoopY + 6, corkTilt * 0.5);
+
+      // Fluorocarbon leader drop calculation
+      const maxAvailDrop = Math.max(110, height - waterLevel - 95);
+      const scaleFactor = state.leaderInches === 18 ? 0.54 : (state.leaderInches === 24 ? 0.72 : 0.94);
+      const leaderDrop = maxAvailDrop * scaleFactor;
+
+      // Current sweeps the bait down-current (to the right)
+      const currentSweep = (38 + state.currentSpeed * 46) * (1 - state.popEnergy * 0.45) + (state.strikePull > 10 ? 55 : 0);
+      const popLift = state.popEnergy * 34;
+
+      const fishLength = Math.min(260, width * 0.55);
+      const baitScale = fishLength / (64 * 5);
+      const baitX = Math.min(width - fishLength - 32 * baitScale - 8, botLoopX + currentSweep + Math.sin(state.time * 2.1) * 6);
+      const baitY = Math.min(height - 46, botLoopY + 12 + leaderDrop - popLift + Math.cos(state.time * 2.6) * 4);
+
+      // Leader curve control point
+      const ctrlX = botLoopX + currentSweep * 0.35;
+      const ctrlY = botLoopY + 12 + (baitY - botLoopY - 12) * 0.58;
+
+      // Draw Fluorocarbon Leader
+      ctx.save();
+      ctx.strokeStyle = "rgba(125, 211, 252, 0.48)";
+      ctx.lineWidth = 1.25;
+      ctx.beginPath();
+      ctx.moveTo(botLoopX, botLoopY + 12);
+      ctx.quadraticCurveTo(ctrlX, ctrlY, baitX, baitY);
+      ctx.stroke();
+      ctx.restore();
+
+      // Split shot on leader (approx 72% down the leader for Live Shrimp)
+      let splitX = 0, splitY = 0;
+      const showSplit = state.baitType === "live_shrimp" && state.splitShot;
+      if (showSplit) {
+        const u = 0.72;
+        splitX = (1 - u) * (1 - u) * botLoopX + 2 * (1 - u) * u * ctrlX + u * u * baitX;
+        splitY = (1 - u) * (1 - u) * (botLoopY + 12) + 2 * (1 - u) * u * ctrlY + u * u * baitY;
+        drawSplitShot(splitX, splitY);
+      }
+
+      // Draw Suspended Bait
+      const baitPitch = -state.popEnergy * 0.38 + (state.strikePull > 10 ? 0.22 : 0.05) + Math.sin(state.time * 3) * 0.05;
+      if (state.baitType === "live_shrimp") {
+        ctx.save(); ctx.translate(baitX,baitY); ctx.scale(baitScale,baitScale); drawLiveShrimp(0, 0, baitPitch, state.time); ctx.restore();
+      } else if (state.baitType === "plastic_shrimp") {
+        ctx.save(); ctx.translate(baitX,baitY); ctx.scale(baitScale,baitScale); drawSoftPlasticShrimp(0, 0, baitPitch, state.time); ctx.restore();
+      } else {
+        ctx.save(); ctx.translate(baitX,baitY); ctx.scale(baitScale,baitScale); drawPaddleTail(0, 0, baitPitch, state.time); ctx.restore();
+      }
+
+      // Visible predator approaches and contacts the suspended bait.
+      if(state.mode === "strike"){
+        const progress=Math.min(1,state.strikeTimer/0.85);
+        const ease=progress*progress*(3-2*progress);
+        const mouthX=baitX+30*baitScale;
+        const startX=width+12;
+        const fx=startX+(mouthX-startX)*ease;
+        const fy=baitY+4*baitScale+(1-ease)*22;
+        const scale=fishLength/116;
+        drawStrikeTrout(fx,fy,scale,state.time,progress<.8?2:5);
+      }
+
+      // Strike indicator ripple if fish is biting
+      if (state.mode === "strike" && state.strikeTimer >= 0.85) {
+        ctx.save();
+        const pulse = (Math.sin(state.time * 12) + 1) * 0.5;
+        ctx.strokeStyle = `rgba(248, 113, 113, ${0.35 + pulse * 0.45})`;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(baitX + 28*baitScale, baitY + 4*baitScale, 16 + pulse * 10, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Component Callout Labels
+      const corkTitle = state.corkStyle === "cupped" ? "Cupped Popping Cork" :
+                        (state.corkStyle === "oval" ? "Oval Popping Cork" : "Cigar Popping Cork");
+      drawCallout(corkX + 14, corkY - 12, corkX + 68, corkY - 28, corkTitle, "High-vis foam & titanium wire", "left");
+      drawCallout(corkX + 6, corkY + 34, corkX + 68, corkY + 26, "Clacking Beads & Brass", "Attracts predator fish", "left");
+      drawCallout(botLoopX - 5, botLoopY + 6, botLoopX - 64, botLoopY + 14, "Barrel Swivel", "Prevents line twist", "right");
+
+      const midLeaderX = 0.25 * botLoopX + 0.5 * ctrlX + 0.25 * baitX;
+      const midLeaderY = 0.25 * (botLoopY + 12) + 0.5 * ctrlY + 0.25 * baitY;
+      drawCallout(midLeaderX - 4, midLeaderY, midLeaderX - 68, midLeaderY, `${state.leaderInches}" Fluorocarbon Leader`, "20–30 lb abrasion resistant", "right");
+
+      if (showSplit) {
+        drawCallout(splitX - 5, splitY, splitX - 68, splitY + 12, "Pinched Split Shot", "Keeps live bait down in current", "right");
+      }
+
+      if (state.baitType === "live_shrimp") {
+        const hookName = state.shrimpHook === "jhook" ? "Live Shrimp (J-Hook)" : "Live Shrimp (Treble Hook)";
+        drawCallout(baitX + 36*baitScale, baitY + 4*baitScale, baitX + 86, baitY - 10, hookName, "Hooked cleanly under horn", "left");
+      } else if (state.baitType === "plastic_shrimp") {
+        drawCallout(baitX + 34*baitScale, baitY + 4*baitScale, baitX + 86, baitY - 10, "Soft Plastic Shrimp", "Weighted jighead presentation", "left");
+      } else {
+        drawCallout(baitX + 34*baitScale, baitY + 4*baitScale, baitX + 86, baitY - 10, "Paddle-Tail Swimbait", "Round jighead & boot tail", "left");
+      }
+
+      cp060Finish();
+    requestAnimationFrame(render);
+    }
+
+    requestAnimationFrame(render);
+  </script>
+</body>
+</html>
