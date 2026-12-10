@@ -629,48 +629,29 @@ button{white-space:normal;max-width:100%;overflow-wrap:anywhere}
   }
 
   // Realistic species-specific baitfish renderer (facing left toward the Sabiki fly)
+  const baitfishArt = {};
+  for (const [species, data] of Object.entries({"pogy":"UklGRtoDAABXRUJQVlA4WAoAAAAQAAAAYwAAKgAAQUxQSGEBAAARP6CgbRs2VCb7fxERUIt6I8Cxrb1RM8H0mTpD6+yWTJuhn8QGRvr3b34+Sd8KIvrPwG0jRenuMQ7+IQpRK2Kred7TZyF7/pQ7mVxEHlyO8iRm8iFKCcluw8+vzdVqGgyG51Kg5l5fdkkhg4sVIN8TKysxYmnFrb6Tk8hfBDiLjx4d18Q2beYifmOCf14ZCIWWt3aJw1pz1/Q+qHlX5k1BLIZpGz8daERQiGcSqvskHhrstKUQVFltmUQxsMLTTK9r4rzHLwnFAZ83TN70eeEvDlQeMY/Hdm31ivbUXfIMNbTKCPzpcAarpgmnpyMSxfOCYmdghFSndBA4FWv0EXkgKahYFv3oOSyII6AFrC8r6+fNduYslkf4GcPCzW2s/7/hqGL4Vz9K1xWvP5NGWGfHd3xeKpXn2JW1u02sXF/ebI1GrVYNPTMwnMaywL4cxLzGmLCbryGjE+Qf+jApEYKhIwBWUDggUgIAAHAQAJ0BKmQAKwA+3WytUiilpCKjChkQG4llAuAD6AEshCE/7H+EFuiWUCha0yztZfWdzu5//4iA3OLJP0oiPcnsswC0NZtCzTWKLzzm0rhOXtIKeaNhfqJ13akwoQ1HGPYWsu1z7at+AF1GyGIdVKrqQZpYDjfcl6AjC+cmVoZOrcUX2K+GzHhNIjKAAPt51DsGOLlJM/nEGNwZKdBQM7oM1Bkfr2FWKla/auqjj5JMeXmHbkKIlewz2mSdTn8/aqqgkmTeRH0fkBwWnNlg5eHzJeLmZAwbYal5murInyHM9hTVQmW47WbI55CiVowRKrpPnMO4RZV0pwIH18fR345JOCpSHixI5sluImv4fr9kLaYXNXclbc1UUKhfMvxx85FRgcwIi6I351AfGSwNJfjQq+iIFX3SdZYaBDLEyzMUEy9iFx2LN36Zo1GJNt2Jyr6a9NJhlQ7FPPoAaYh43VMtuaNGbJze0NOZx66Bt2mXicy+lK3HpBDPg2v1zBXma/FmBZZfMLJCCVbsp/mazRW/q9KnGm3V91epCEaeEtpMmw0ztzrOXN20Usthgww4qPo0JYMH1s49VqwNNSgb/GUWtRFvDmXZ1XncxigMYMbKU4promjlIcfq5/QOF3w3IJNpRRpDVt6qBng3KYUooivWuC7vKtoGQ1Vvl5wDnvniGEpG5s7zHXJVIGk0yMKouw4QfsQ7kGI/fInZqAwo09PBgpNiYdc/lLPQg//icQe93JsuSe3QThVRlhCkBVn+cDbkb9NHqt5iTIgZQzfpJC4AAA==","threadfin":"UklGRrQCAABXRUJQVlA4WAoAAAAQAAAAYwAAIAAAQUxQSBsBAAARP6AgbQMWTstfRAR4qQ7cCACbKC02O7PD6rvD6rCf7kjz/0oSwgci+s/AbSNF6cwxDj1CsdVT4oqf4lxAnAlALs3HomU5g1VBlKpxlEQ9BseYSfdWRKn1trd7lnnb7BMbg0Wpuk0NEHos6jRXgGe4dQ2OMA7QYWojP8nXY6Bxz3UQ4t+UL7Sjk0C4rn7gZ+XLem1jwFv7LiVkHYn601sbUVpeIL9iIE9ZgahK6g+Hg4IX4FDrbv0wl6VsiMX5qYNpIuFKVRN/5WuacnPiOBINcMQ6dJPSR/b9WuT9DWEFoq0zRll93acR1qbmRHc23+0W85kJp96JnH5X/vx8IYH6kF82vRWZrJCB1HkIjtZKGCExVhZxRX9AFfgoAFZQOCByAQAAMAoAnQEqZAAhAD7ZWKRMqCUjoi82b0EAGwlnAM+gLfYQbhw4LBGh7RpRELFhjpChE05fQMvemC0S+AgKKYfo/dLzIC3YoCufHsDaVIjl8OW6k3HnCjfoTGOgAP75vJL257CCNTTPgVk6zDPfbxRp3HOjeWCJxg2ruVhaFDTHZp0r0iu7oGR8Ul/VHhwij1iEmmKLC+h030iQBdXe4TBnddCHnmccBHq/LWo2+/p57Vk9CGyXT0AwcF7lKDgo3sHJPSs4c0ZNkcdHLvfTXiik4Qh/SfBZeg3obiXmFAwDgzx69QAasloBKmOhDj9YNQW3o/TbJ5+DnvyY9SI77PfvPoCFUGS2GDm4fmuFH/H8Au9L3dlrDlZnZ61C+ZQ4ysCZeN9nNH+ImddnoJSCB8Iy2hIMkPIVy4dL87Q/x6czYCAimsedOAo2Pg8s1f/9A4Xf//ukamKxymOaE6vcDTKUj//+ZfL4/rIf/+eL/4q+8gAAAA==","pinfish":"UklGRooFAABXRUJQVlA4WAoAAAAQAAAAYwAAMQAAQUxQSLMBAAARP6CgbSM3dkT2vvuPiADtSvwOuda2t4n0yQbXmuRpybSTpyXTZmhZkupdbH33fxSwdPYCIvo/AfgvPiDBY1wyHYhBKkVMi1rR1mINGY1M/imSV9XsRvP2pGnPmiIOeVB0qpmM4+1GT/UtWyKCA71VyV0S7q+fuRehZHEfe4HeS1aoknven33kmtX27hgy85AnVqwSryGZepxYee7zpqmE68jqlXDJkpzDOWTIuutE8tXR0EHmjiVJ1hwFwyaWN01SCdsfBq4ZsiTJOawNHSo1TjRz241hvx4B4Ehrahkw8M5Y0apgLUNRTT/PtPctC8ZcsxQxKWEMGPMvzFtUfaPBqOfGIS4KAI1LXPVY1Pfjx8X2azD87hGAPFmUALAMNhMwZWEwBYBTqOsuMSBLIzdwCkRmFjQ0yb0FIx2obsOQJBMLmpcwiQMrkpkNcqQDzOF5IvsOoLHWleU+sqDyAJrjq0VdzV3pSn0gz0x9ANksjc7DwwMwcOzhL0d3AAuSVLButSW/o8qCJBNLc0lFMgn2ZtQswC17v3QR/kiy7pBdRClLMnNAxoGGZu6KtnF5jQ4QgQAAVlA4ILADAADwFACdASpkADIAPt1cpk4opKMiLtTsQRAbiWYRQAQgEhfSNF+3155zTOd5sfcxlldkHAK+e6p8d6HLekGh3GifS5LjdG5f6pGTMo0jn9Fxk+UMhleMlxjPtnYLE8fvve2qUQXvvmb+Ka7tuqGSwgJl+n5Vi/HX4QWZhoHsT3dPzsPCP/l7Nsg3V7oC632E3bL1YqT74WLKb8VLWV146cXVi40sfOj/VgenfdUrStvWgAD++5zXl0gys7eWCUEyeGVsdNnRSP/i4B8Zigw0X+wHWPqbj7dN4ZeyJL74xdQI4aRMM95Yzg/obAiKNnPftGgl9YnNsIIwoSHHr1MP6WGvTJ6VzYydqP2OuLIHCgNBJAjVuWOj4JGeSBCigj0drP/O1YwLZtvRH4xJwspVnlERL/VbSMf4CCRtyNAawU89VmdcKXDq60Ar5xwgeoUmpiv3b8svEdXxhSlwgWmj5catf7teAy9XRQD13I79z9nu4s/rNCeMf+44zVrlZNE3EIcevxwGwLu3K98KRBbT1lP//fjCh+vmqdi9Yt7mJjT8ec8Bw5VmnYF/1w/iRiPftong9uqr9tXFq+/ERFVfz8+LnY54H6xWjfnsAVjyinbwJRxPYNu6XbQZs/b7reWI2Iz/bGuJHPG1F1wkG5yvFGHMfIS44tgJTxfTDO7Dd4DFQysPluCr22MaSxiL+4HSxgUqENnP8y5zlibENh/39XhrMjghDd1MVvc0nrRB6g8+jY+FSVQPTKzpGcOzWzgoBvMhhblbPhtmBV5+cMfORrYs40XWzQOjUmipRHfa7YV/o2Sm5ukVlZBMJ1tK9d50AcxxAofWmZBqV8DIZG7A5LKLTEl234NuHXVg5/JM/oIxNJTTk8kOVGqoD6D+gUwlo8wc/kP5oDlPRhMaxzFi2i/Q/9tPyeHxo3KrDixOkY073bI3CnvYGlPTrESnySC5rhYpb/brLh8JYc+0xf5xirCK+YhQG7sa5f4wrvG/ZpSWM+p3kpjxahbYkV1pmYpWAIPDVYavxC4eK+MTx4MTaj/ZQguzcpfHqIK3tzpWSrCyGCsW4hmFPx5JA7kAbywGaxC0EEpPCZAm4sLnIotvUKuDUmeAnVMccvtsgktfAx9GUK+7ymKW9fE3qvb12+Hv9jdbwZI08yV6v3ItHtf1fh99VTzNYC+JL536h7K/GCxEzsFpIdzSefPK2PriIQcjWz2cjgfmfl1fxO/QobHfBl/id+hQ3/TaR3o/CrAQTgAAAA=="})) {
+    const img = new Image();
+    img.src = 'data:image/webp;base64,' + data;
+    baitfishArt[species] = img;
+  }
   function drawBaitfish(x, y, scale, angle, species, timeVal, phase, alphaVal, isForeground) {
-    if (alphaVal <= 0.02) return;
+    const img = baitfishArt[species] || baitfishArt.threadfin;
+    if (alphaVal <= 0.02 || !img.complete || !img.naturalWidth) return;
     ctx.save();
     ctx.globalAlpha = alphaVal;
     ctx.translate(x, y);
     ctx.rotate(angle);
     ctx.scale(scale, scale);
-
+    const L = species === 'pinfish' ? 66 : species === 'pogy' ? 71 : 76;
+    const H = L * img.naturalHeight / img.naturalWidth;
     const wag = Math.sin(timeVal * (isForeground ? 14 : 9) + phase) * (isForeground ? 6.5 : 4.2);
-
-    // CP-061: species-specific anatomical profiles with continuous body flex.
-    const pin=species==='pinfish', pogy=species==='pogy';
-    const L=pin?66:pogy?71:76, B=pin?17:pogy?15:10;
-    const bend=x=>wag*Math.pow(Math.max(0,x)/L,2);
-    const Y=(x,y)=>y+bend(x);
-    const poly=(pts,fill,stroke)=>{ctx.beginPath();pts.forEach(([x,y],i)=>i?ctx.lineTo(x,Y(x,y)):ctx.moveTo(x,Y(x,y)));ctx.closePath();ctx.fillStyle=fill;ctx.fill();ctx.strokeStyle=stroke;ctx.lineWidth=.55;ctx.stroke();};
-    const root=L-13;
-    const fin=ctx.createLinearGradient(0,-25,0,22);
-    fin.addColorStop(0,pin?'#9b9471':'#778b91');fin.addColorStop(1,'#b8c4c3');
-    poly([[root,-3],[L,-B*.85-3],[L-6,0],[L,B*.85+3],[root,3]],fin,'#687d82');
-    const dorsal=pin?[[14,-B*.65],[18,-B-5],[21,-B-2],[24,-B-6],[27,-B-2],[30,-B-4],[35,-B],[44,-B*.65]]:[[22,-B*.7],[29,-B-7],[35,-B-3],[42,-B*.6]];
-    poly(dorsal,fin,'#788783');
-    poly([[L*.49,B*.68],[L*.57,B+5],[L*.71,B*.45]],fin,'#84928d');
-    const g=ctx.createLinearGradient(0,-B,0,B);
-    g.addColorStop(0,pin?'#626e59':pogy?'#43575e':'#496b68');
-    g.addColorStop(.28,pin?'#a4ac8c':'#94a9ad');g.addColorStop(.52,'#cbd3d1');g.addColorStop(.82,'#e6e8df');g.addColorStop(1,'#f5f3e9');
-    ctx.beginPath();ctx.moveTo(0,0);ctx.quadraticCurveTo(5,-B*.65,15,-B*.85);ctx.quadraticCurveTo(L*.37,-B*1.2,L*.63,Y(L*.63,-B*.65));ctx.quadraticCurveTo(L*.78,Y(L*.78,-B*.35),root,Y(root,-3));ctx.lineTo(root,Y(root,3));ctx.quadraticCurveTo(L*.58,Y(L*.58,B*.85),L*.28,B);ctx.quadraticCurveTo(5,B*.65,0,0);ctx.closePath();ctx.fillStyle=g;ctx.fill();ctx.strokeStyle='#63777a';ctx.lineWidth=.75;ctx.stroke();
-    ctx.save();ctx.clip();
-    if(pin){
-      for(let x=18;x<51;x+=8){ctx.strokeStyle='rgba(54,65,51,.43)';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x,Y(x,-B));ctx.quadraticCurveTo(x+2,Y(x,0),x-1,Y(x,B));ctx.stroke();}
-      for(let y=-6;y<=9;y+=4){ctx.strokeStyle='rgba(184,148,55,.65)';ctx.lineWidth=.85;ctx.beginPath();ctx.moveTo(12,y);ctx.quadraticCurveTo(36,Y(36,y),root,Y(root,y*.25));ctx.stroke();}
+    // Bend the approved raster artwork in one-pixel strips, keeping the mouth anchored.
+    for (let sx = 0; sx < img.naturalWidth; sx++) {
+      const dx = sx * L / img.naturalWidth;
+      const dy = wag * Math.pow(dx / L, 2);
+      ctx.drawImage(img, sx, 0, 1, img.naturalHeight, dx, -H * 0.55 + dy, L / img.naturalWidth + 0.35, H);
     }
-    if(isForeground){for(let row=0;row<6;row++){for(let x=15+(row%2)*2;x<root;x+=4){const y=-B+row*B*.36;ctx.strokeStyle='rgba(255,255,245,.28)';ctx.lineWidth=.5;ctx.beginPath();ctx.arc(x,Y(x,y),2,-.9,.9);ctx.stroke();}}}
-    ctx.restore();
-    ctx.strokeStyle='#788b89';ctx.lineWidth=.9;ctx.beginPath();ctx.moveTo(11,-B*.65);ctx.quadraticCurveTo(19,0,12,B*.72);ctx.stroke();
-    poly([[15,2],[28,Y(28,0)+B*.6],[20,B*.75],[14,4]],'rgba(145,159,153,.65)','#879590');
-    ctx.fillStyle='#303c3e';ctx.beginPath();ctx.arc(pin?14:18,-B*.26,pin?2.7:2.3,0,Math.PI*2);ctx.fill();
-    if(pogy){for(let x=24;x<43;x+=5){ctx.beginPath();ctx.arc(x,Y(x,-4),1,0,Math.PI*2);ctx.fill();}}
-    if(!pin&&!pogy){ctx.strokeStyle='#a9b9ad';ctx.lineWidth=.9;ctx.beginPath();ctx.moveTo(35,Y(35,-B-3));ctx.quadraticCurveTo(47,Y(47,-B-4),59,Y(59,-B*.7));ctx.stroke();}
-    ctx.strokeStyle='#687b7c';ctx.lineWidth=.7;ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(5,1);ctx.stroke();
-    ctx.fillStyle=pin?'#c9ad62':'#c7c5a6';ctx.beginPath();ctx.arc(6.5,-B*.23,2.7,0,Math.PI*2);ctx.fill();ctx.fillStyle='#111a20';ctx.beginPath();ctx.arc(6.3,-B*.23,1.65,0,Math.PI*2);ctx.fill();ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(5.8,-B*.23-.65,.6,0,Math.PI*2);ctx.fill();
-
     ctx.restore();
   }
 
