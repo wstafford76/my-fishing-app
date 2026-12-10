@@ -1175,8 +1175,8 @@ const p=ctx.createLinearGradient(41,-6+tailKick,49,7+tailKick);p.addColorStop(0,
     );
 
     drawCallout(
-      ctrlX,
-      ctrlY,
+      cp060Media.matches ? (.44*.44*(swivelX+12)+2*.44*.56*ctrlX+.56*.56*hookX) : ctrlX,
+      cp060Media.matches ? (()=>{const u=.56,v=1-u;return v*v*swivelY+2*v*u*ctrlY+u*u*hookY;})() : ctrlY,
       ctrlX - 8,
       ctrlY - (state.pegFloat === 'on' ? 68 : 48),
       `${state.leaderLen}" Fluorocarbon Leader`,
