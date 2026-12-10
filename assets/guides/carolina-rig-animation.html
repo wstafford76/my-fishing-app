@@ -1083,7 +1083,7 @@ const p=ctx.createLinearGradient(41,-6+tailKick,49,7+tailKick);p.addColorStop(0,
     // During Fish Strike, swivel and leader pull down-current (to the right) while line slides through stationary sinker
     const swivelShiftX = strikePull;
     const swivelX = state.mode === 'drag' ? w*(mobileRig?.23:.36)+leaderDrag+(mobileRig?65:57) : sinkerX + (mobileRig ? 65 : Math.max(48, sinkerRadius+24)) + (mobileRig ? Math.min(swivelShiftX,w*.10) : swivelShiftX);
-    const swivelY = Math.min(sandYAt(swivelX, w, h) - 6, sinkerY + sinA * 31 - strikePull * 0.05);
+    const swivelY = Math.min(sandYAt(swivelX, w, h) - 19, sinkerY - 9 - strikePull * 0.05);
 
     // Place both beads on the exact rendered line geometry.
     const boreAngle=Math.atan2(swivelY-sinkerY,swivelX-11-sinkerX);
