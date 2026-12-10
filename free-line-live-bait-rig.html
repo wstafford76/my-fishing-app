@@ -230,7 +230,7 @@ button{white-space:normal;max-width:100%;overflow-wrap:anywhere}
       <div class="btn-group" id="baitGroup">
         <button class="btn-opt active" data-bait="shrimp">Live Shrimp</button>
         <button class="btn-opt" data-bait="mullet">Finger Mullet</button>
-        <button class="btn-opt" data-bait="croaker">Croaker / Pigfish</button>
+        <button class="btn-opt" data-bait="croaker">Live Croaker</button>
       </div>
     </div>
     <div class="ctrl-cluster">
@@ -658,56 +658,29 @@ ctx.save();ctx.translate(15,11);const sw=cp061Mullet.naturalWidth,sh=cp061Mullet
     } else {
       ctx.save();
       ctx.translate(15, 11);
-      const tailWag = kick * 6.0;
-
-      const cg = ctx.createLinearGradient(0, -14, 0, 13);
-      cg.addColorStop(0, '#854d0e');
-      cg.addColorStop(0.45, '#eab308');
-      cg.addColorStop(0.75, '#fef08a');
-      cg.addColorStop(1, '#f8fafc');
-      ctx.fillStyle = cg;
-
-      ctx.beginPath();
-      ctx.moveTo(-2, 1);
-      ctx.quadraticCurveTo(18, -15, 46, -7 + tailWag * 0.5);
-      ctx.lineTo(62, -4 + tailWag);
-      ctx.lineTo(74, -10 + tailWag * 1.15);
-      ctx.lineTo(72, 10 + tailWag * 1.15);
-      ctx.lineTo(62, 4 + tailWag);
-      ctx.quadraticCurveTo(44, 10 + tailWag * 0.5, 18, 12);
-      ctx.quadraticCurveTo(4, 9, -2, 1);
-      ctx.closePath();
-      ctx.fill();
-
-      ctx.strokeStyle = '#ca8a04';
-      ctx.lineWidth = 1;
-      ctx.stroke();
-
-      ctx.fillStyle = 'rgba(234, 179, 8, 0.55)';
-      ctx.beginPath();
-      ctx.moveTo(16, -10);
-      ctx.lineTo(24, -17);
-      ctx.lineTo(42, -9 + tailWag * 0.3);
-      ctx.closePath();
-      ctx.fill();
-
-      ctx.strokeStyle = 'rgba(113, 63, 18, 0.45)';
-      ctx.lineWidth = 1.4;
-      [20, 28, 36, 44].forEach(bx => {
-        ctx.beginPath();
-        ctx.moveTo(bx, -8);
-        ctx.lineTo(bx + 4, 3);
-        ctx.stroke();
-      });
-
-      ctx.fillStyle = '#fef08a';
-      ctx.beginPath();
-      ctx.arc(5, -2.5, 2.4, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = '#090d16';
-      ctx.beginPath();
-      ctx.arc(5, -2.5, 1.4, 0, Math.PI * 2);
-      ctx.fill();
+      const wag = kick * 6;
+      const bend = x => wag * Math.pow(Math.max(0,x)/76,2);
+      const shape = (points, fill, stroke) => {
+        ctx.beginPath(); points.forEach(([x,y],i)=>{if(i)ctx.lineTo(x,y+bend(x));else ctx.moveTo(x,y+bend(x));});
+        ctx.closePath();ctx.fillStyle=fill;ctx.fill();ctx.strokeStyle=stroke;ctx.lineWidth=.65;ctx.stroke();
+      };
+      const fin=ctx.createLinearGradient(0,-24,0,18);
+      fin.addColorStop(0,'#887e64');fin.addColorStop(1,'#b9b5a3');
+      shape([[14,-11],[18,-19],[22,-21],[25,-18],[29,-19],[33,-13],[40,-10]],fin,'#777665');
+      shape([[39,-10],[44,-15],[51,-14],[59,-6]],fin,'#777665');
+      shape([[38,9],[43,15],[54,13],[59,5]],fin,'#777665');
+      shape([[62,-3],[76,-10],[73,0],[76,10],[62,3]],fin,'#777665');
+      const cg=ctx.createLinearGradient(0,-14,0,13);
+      cg.addColorStop(0,'#615c49');cg.addColorStop(.28,'#a59b7b');cg.addColorStop(.53,'#c8c7b8');cg.addColorStop(.82,'#e5e5dc');cg.addColorStop(1,'#f5f2e5');
+      ctx.beginPath();ctx.moveTo(-2,1);ctx.quadraticCurveTo(0,-6,8,-9);ctx.quadraticCurveTo(22,-16,39,-10+bend(39));ctx.quadraticCurveTo(53,-7+bend(53),64,-3+bend(64));ctx.lineTo(64,3+bend(64));ctx.quadraticCurveTo(43,12+bend(43),20,12);ctx.quadraticCurveTo(3,10,-2,1);ctx.closePath();ctx.fillStyle=cg;ctx.fill();ctx.strokeStyle='#77796e';ctx.lineWidth=.8;ctx.stroke();
+      ctx.save();ctx.clip();
+      for(let x=17;x<61;x+=6){ctx.strokeStyle='rgba(79,75,59,.38)';ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(x,-12+bend(x));ctx.quadraticCurveTo(x+3,-5+bend(x),x+7,1+bend(x));ctx.stroke();}
+      for(let row=0;row<5;row++){for(let x=17+(row%2)*2;x<62;x+=4){let y=-7+row*4+bend(x);ctx.strokeStyle='rgba(255,255,245,.24)';ctx.lineWidth=.5;ctx.beginPath();ctx.arc(x,y,2,-.9,.9);ctx.stroke();}}
+      ctx.restore();
+      ctx.strokeStyle='#777b70';ctx.lineWidth=.9;ctx.beginPath();ctx.moveTo(12,-8);ctx.quadraticCurveTo(19,1,12,9);ctx.stroke();
+      shape([[17,2],[30,9],[22,11],[16,5]],'rgba(153,146,118,.7)','#92907d');
+      ctx.strokeStyle='#6f6959';ctx.beginPath();ctx.moveTo(-2,1);ctx.lineTo(5,2);ctx.stroke();
+      ctx.fillStyle='#c7aa65';ctx.beginPath();ctx.arc(5,-3,2.7,0,Math.PI*2);ctx.fill();ctx.fillStyle='#151b20';ctx.beginPath();ctx.arc(5,-3,1.7,0,Math.PI*2);ctx.fill();ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(4.4,-3.7,.65,0,Math.PI*2);ctx.fill();
 
       ctx.restore();
     }
@@ -1224,7 +1197,7 @@ ctx.save();ctx.translate(15,11);const sw=cp061Mullet.naturalWidth,sh=cp061Mullet
       const baitTitles = {
         shrimp: 'Live Shrimp (Horn-Hooked)',
         mullet: 'Finger Mullet (Nose-Hooked)',
-        croaker: 'Croaker / Pigfish (Nose-Hooked)'
+        croaker: 'Live Croaker (Nose-Hooked)'
       };
       const hookSubs = {
         circle: '2/0 Circle Hook • Reel tight on bite',
