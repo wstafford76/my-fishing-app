@@ -668,7 +668,13 @@ else if(baitType==='cut'){ctx.save();ctx.translate(-12,0);ctx.scale(.85,.85);if(
       ctx.strokeStyle='#a35d58';ctx.lineWidth=.6;for(const y of [-6,-3,3,6]){ctx.beginPath();ctx.moveTo(39,y);ctx.quadraticCurveTo(42,y*.6,45,y);ctx.stroke();}
       ctx.fillStyle='#f4e7d9';ctx.beginPath();ctx.arc(42,0,1.5,0,Math.PI*2);ctx.fill();
       }else{ctx.fillStyle='#aeb8b7';ctx.fillRect(12,-10,30,20);ctx.fillStyle='#c68a80';ctx.beginPath();ctx.ellipse(42,0,4,10,0,0,Math.PI*2);ctx.fill();}ctx.restore();}
-else {ctx.fillStyle='#d9b87b';ctx.beginPath();ctx.ellipse(4,4,8,7,0,0,Math.PI*2);ctx.fill();}
+else {
+ctx.save();ctx.translate(4,4);
+const shape=()=>{ctx.beginPath();ctx.moveTo(-8,-2);ctx.bezierCurveTo(-9,-7,-3,-10,1,-8);ctx.bezierCurveTo(6,-10,10,-5,9,-1);ctx.bezierCurveTo(12,4,6,9,1,8);ctx.bezierCurveTo(-5,10,-10,5,-8,-2);ctx.closePath();};
+const g=ctx.createRadialGradient(-3,-4,1,1,2,12);g.addColorStop(0,'#ead5a5');g.addColorStop(.55,'#c5a16c');g.addColorStop(1,'#795634');shape();ctx.fillStyle=g;ctx.fill();ctx.strokeStyle='#8c6944';ctx.lineWidth=.65;ctx.stroke();ctx.save();shape();ctx.clip();
+for(let i=0;i<100;i++){const x=Math.sin(i*127.1)*9,y=Math.sin(i*311.7+2)*9;ctx.fillStyle=i%3===0?'rgba(255,238,196,.55)':'rgba(91,59,30,.25)';ctx.beginPath();ctx.ellipse(x,y,.25+(i%4)*.13,.25+(i%3)*.12,i,0,Math.PI*2);ctx.fill();}
+ctx.strokeStyle='rgba(103,70,40,.55)';ctx.lineWidth=.55;ctx.beginPath();ctx.moveTo(-6,-5);ctx.lineTo(-3,-3);ctx.lineTo(-4,0);ctx.moveTo(6,3);ctx.lineTo(3,4);ctx.lineTo(2,7);ctx.stroke();ctx.restore();ctx.restore();
+}
 ctx.restore();
 } else if (baitType === 'nightcrawler') {
       // Flexible segmented live worm, anchored at the hook bend.
