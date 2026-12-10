@@ -714,6 +714,7 @@ button:focus-visible,a:focus-visible{outline:3px solid #d7b56e;outline-offset:3p
 .rig-guide-content h2{font-size:1.55rem;color:#fff;margin:10px 0 6px}
 .rig-guide-content .tag{display:inline-block;background:#f8e7b6;color:#5b410e;border-radius:99px;padding:5px 11px;font-size:.75rem;font-weight:900}
 .rig-guide-intro{color:#d9e5ed;line-height:1.55;margin:0 0 14px}
+.rig-quick-overview{margin:16px 0 20px;padding:16px;border:1px solid #c7d5df;border-left:4px solid #c8a45b;border-radius:13px;background:#edf3f6;color:#172b3c}.rig-quick-kicker{font-size:.7rem;letter-spacing:.12em;font-weight:850;color:#85651f}.rig-quick-overview h3{margin:4px 0 8px;color:#10243a;font-size:1.08rem}.rig-quick-overview>p{margin:0 0 12px;color:#344b5e;font-size:.92rem;line-height:1.5}.rig-quick-row{display:grid;grid-template-columns:minmax(95px,.32fr) 1fr;gap:10px;padding:8px 0;border-top:1px solid #d4dfe6;font-size:.86rem;line-height:1.45}.rig-quick-row strong{color:#10243a}.rig-quick-row span{color:#40566a}.rig-quick-skip{display:inline-block;margin-top:10px;color:#77560b;font-size:.83rem;font-weight:800;text-decoration:underline;text-underline-offset:3px}@media(max-width:480px){.rig-quick-overview{padding:13px}.rig-quick-row{grid-template-columns:1fr;gap:3px}}
 .rig-guide-section{background:#fff;color:#172b3a;border:1px solid #d6e0e7;border-radius:15px;padding:15px;margin:13px 0;box-shadow:0 3px 12px #0002}
 .rig-guide-section h3{font-size:1.08rem;color:#0b2236;margin:0 0 10px}
 .rig-guide-section p,.rig-guide-section li{color:#263b4b;line-height:1.55}
@@ -2209,8 +2210,11 @@ function initSoftPlasticAnimation(root){
     const anatomy=g.components.map((item,i)=>'<button type="button" class="rig-anatomy-item" data-rig-component="'+i+'" aria-pressed="'+(i===0?'true':'false')+'"><span class="rig-anatomy-num">'+(i+1)+'</span><span><strong>'+item[0]+'</strong><small>Tap to inspect component</small></span></button>').join('');
     const steps=x.steps.map((step,i)=>'<details class="rig-accordion" '+(i===0?'open':'')+'><summary>Step '+(i+1)+': '+step[0]+'</summary><div class="rig-step-body"><p>'+step[1]+'</p><div class="rig-mini-illustration">'+step[2].split(' → ').map(v=>'<span>'+v+'</span>').join('<b>→</b>')+'</div></div></details>').join('');
     const tags=x.tags.map(t=>'<span>'+t+'</span>').join('');
+    const quickParts=g.components.slice(0,5).map(item=>item[0]).join(' · ');
+    const quickUse=(g.when&&g.when.length)?g.when[0]:'When this presentation suits the target fish and conditions.';
     rigGuideContent.innerHTML='<span class="tag">'+g.category+'</span><h2>'+g.title+'</h2><p class="rig-guide-intro">'+g.intro+'</p><div class="rig-context-tags">'+tags+'</div>'+
-      '<section class="rig-guide-section"><h3>What this rig does</h3><p>'+g.purpose+'</p></section>'+
+      '<section class="rig-quick-overview" aria-label="Quick overview"><div class="rig-quick-kicker">QUICK OVERVIEW</div><h3>Start with the basics</h3><p>'+g.intro+'</p><div class="rig-quick-row"><strong>When it helps</strong><span>'+quickUse+'</span></div><div class="rig-quick-row"><strong>Basic parts</strong><span>'+quickParts+'</span></div><a class="rig-quick-skip" href="#rig-detail-sections">Skip overview · Go to detailed instructions ↓</a></section>'+
+      '<section class="rig-guide-section" id="rig-detail-sections"><h3>What this rig does</h3><p>'+g.purpose+'</p></section>'+
       '<section class="rig-guide-section"><h3>Rig anatomy</h3><p>Tap a numbered component to see what it does and what to consider when selecting it.</p><div class="rig-anatomy">'+anatomy+'</div><div class="rig-inspect" id="rigInspect" aria-live="polite"><strong>1. '+g.components[0][0]+'</strong><p>'+x.details[0]+'</p></div></section>'+
       '<section class="rig-guide-section"><h3>Rigging steps</h3><p>Open each step as you build the setup.</p>'+steps+'</section>'+
       '<section class="rig-guide-section"><h3>When this presentation helps</h3><ul>'+g.when.map(v=>'<li>'+v+'</li>').join('')+'</ul></section>'+
