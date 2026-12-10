@@ -1115,7 +1115,7 @@ data-search="castpoint lure selection field guide lures artificial bait lure cho
   </section>
   <div class="conditions-location fishing-mode-buttons" role="group" aria-label="Fishing mode" style="margin:12px 0">
     <button class="action" id="freshwaterMode" type="button" aria-pressed="true">Freshwater</button>
-    <button class="action secondary" id="surfMode" type="button" aria-pressed="false">Surf · Gulf Coast</button>
+    <button class="action secondary" id="surfMode" type="button" aria-pressed="false">Saltwater</button>
   </div>
   <p id="fishingModeNote" class="small-note">Freshwater mode: weather, pressure, daylight, and nearby water monitoring.</p>
   <section id="locationDashboard" class="location-dashboard" aria-label="Fishing weather dashboard" hidden>
@@ -1329,7 +1329,7 @@ data-search="castpoint lure selection field guide lures artificial bait lure cho
       <p class="small-note"><strong>Purpose:</strong> Locations combines the fishing map, saved spots, weather, water conditions, forecasts, and fishing-window tools.</p>
       <ol class="small-note">
         <li>Enter a place in the location search and choose <strong>Find location</strong>, or select <strong>Use my GPS</strong> to use your device location.</li>
-        <li>Choose <strong>Freshwater</strong> or <strong>Surf · Gulf Coast</strong>. This changes which condition information and tools are relevant to the selected fishing style.</li>
+        <li>Choose <strong>Freshwater</strong> or <strong>Saltwater</strong>. This changes which condition information and tools are relevant to the selected fishing style.</li>
         <li>On the map, tap a pond, shoreline, beach, or other point to load conditions there. Use Satellite or Street map to change the map view. Use <strong>Center on my GPS</strong> to recenter the map.</li>
         <li>Review the field-condition cards, hourly outlook, pressure trend, and sunrise/sunset when available.</li>
         <li>Select <strong>＋ Save current spot</strong> to keep a useful location for later. Choose a saved location to load it again.</li>
@@ -1354,7 +1354,7 @@ data-search="castpoint lure selection field guide lures artificial bait lure cho
     <details><summary><strong>Log — Record catches and trip conditions</strong></summary>
       <p class="small-note"><strong>Purpose:</strong> Log keeps your catch history, personal catch statistics, photos, and condition snapshots from fishing trips.</p>
       <ol class="small-note">
-        <li>In the catch form, enter the date and optional time, then choose Freshwater or Surf · Gulf Coast.</li>
+        <li>In the catch form, enter the date and optional time, then choose Freshwater or Saltwater.</li>
         <li>Enter the location and select a species. The species list changes with the fishing style. Choose an Other option to enter a species not listed.</li>
         <li>Add length, weight, bait or lure, rig or presentation, notes, and any catch photos you want to keep.</li>
         <li>Select <strong>Save catch</strong>. The catch appears under Your catches, and the latest loaded conditions are attached when available.</li>
@@ -1430,7 +1430,7 @@ data-search="castpoint lure selection field guide lures artificial bait lure cho
     <div class="form-grid">
       <label>Date<input id="catchDate" name="date" type="date" required></label>
       <label>Time<input id="catchTime" name="time" type="time"></label>
-      <label>Fishing style<select id="catchMode" name="mode"><option>Freshwater</option><option>Surf · Gulf Coast</option></select></label>
+      <label>Fishing style<select id="catchMode" name="mode"><option>Freshwater</option><option>Saltwater</option></select></label>
       <label class="wide">Location<input name="location" id="catchLocation" placeholder="e.g. San Luis Pass, Galveston"></label>
       <label>Species<select name="species" id="catchSpecies" required>
         <option value="">Select species…</option>
@@ -3032,7 +3032,7 @@ function initSoftPlasticAnimation(root){
     document.getElementById('freshwaterMode').setAttribute('aria-pressed',String(fresh));
     document.getElementById('surfMode').setAttribute('aria-pressed',String(!fresh));
     document.getElementById('forecastMarineFields').hidden=fresh;
-    document.getElementById('fishingModeNote').textContent=fresh?'Freshwater mode: weather, pressure, daylight, radar, and nearby water monitoring.':'Surf mode: marine conditions, Gulf satellite imagery, and NOAA tide predictions.';
+    document.getElementById('fishingModeNote').textContent=fresh?'Freshwater mode: weather, pressure, daylight, radar, and nearby water monitoring.':'Saltwater mode: marine conditions, coastal imagery, and NOAA tide predictions.';
     renderBaitHelp();
   }
   document.getElementById('freshwaterMode').addEventListener('click',()=>setFishingMode('freshwater'));
@@ -3946,7 +3946,7 @@ function initSoftPlasticAnimation(root){
     const status=document.getElementById('tripLogStatus');
     if(!lastConditionSnapshot){status.textContent='No current conditions loaded. Open Fishing Conditions and load a location first.';return;}
     const snapshot={...lastConditionSnapshot};
-    const entry={id:'conditions-'+Date.now(),capturedAt:new Date().toISOString(),location:document.getElementById('catchLocation').value.trim()||snapshot.location||'',mode:snapshot.mode==='surf'?'Surf · Gulf Coast':'Freshwater',conditions:snapshot};
+    const entry={id:'conditions-'+Date.now(),capturedAt:new Date().toISOString(),location:document.getElementById('catchLocation').value.trim()||snapshot.location||'',mode:snapshot.mode==='surf'?'Saltwater':'Freshwater',conditions:snapshot};
     tripConditionEntries.push(entry);
     if(saveTripLog()){status.textContent='Conditions recorded at '+new Date(entry.capturedAt).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})+'.';renderTripLog();}
     else tripConditionEntries=tripConditionEntries.filter(x=>x.id!==entry.id);
@@ -3984,7 +3984,7 @@ function initSoftPlasticAnimation(root){
   const otherSpeciesField=document.getElementById('otherSpeciesField');
   const otherSpeciesInput=document.getElementById('otherSpecies');
   function syncSpeciesOptions(resetInvalid=true){
-    const saltwater=catchMode.value==='Surf · Gulf Coast';
+    const saltwater=catchMode.value==='Saltwater';
     const activeMode=saltwater?'saltwater':'freshwater';
     catchSpecies.querySelectorAll('optgroup[data-species-mode]').forEach(group=>{
       group.hidden=group.dataset.speciesMode!==activeMode;
@@ -4004,7 +4004,7 @@ function initSoftPlasticAnimation(root){
   const catchTimeInput=document.getElementById('catchTime');
   function localTimeValue(date=new Date()){return String(date.getHours()).padStart(2,'0')+':'+String(date.getMinutes()).padStart(2,'0');}
   catchTimeInput.value=localTimeValue();
-  document.getElementById('catchMode').value=fishingMode==='surf'?'Surf · Gulf Coast':'Freshwater';
+  document.getElementById('catchMode').value=fishingMode==='surf'?'Saltwater':'Freshwater';
   document.getElementById('catchLocation').value=conditionCoords?.label||document.getElementById('conditionPlace').value||'';
   function openPhotoDB(){return new Promise((resolve,reject)=>{const req=indexedDB.open(DB_NAME,1);req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains('photos'))req.result.createObjectStore('photos');};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);});}
   async function photoPut(id,blob){const db=await openPhotoDB();return new Promise((resolve,reject)=>{const tx=db.transaction('photos','readwrite');tx.objectStore('photos').put(blob,id);tx.oncomplete=()=>{db.close();resolve();};tx.onerror=()=>{db.close();reject(tx.error);};});}
