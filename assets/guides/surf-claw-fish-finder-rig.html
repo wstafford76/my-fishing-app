@@ -907,11 +907,11 @@ if (new URLSearchParams(window.location.search).get('embed') === '1') document.b
     ctx.font = 'bold 11px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
     ctx.textAlign = 'left';
     ctx.textBaseline = 'top';
-    ctx.fillText(title, bx + 9, by + 7);
+    ctx.fillText(title, bx + 9, by + 7, Math.max(20, bw - 18));
 
     ctx.fillStyle = '#94a3b8';
     ctx.font = '10px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
-    ctx.fillText(subtitle, bx + 9, by + 22);
+    ctx.fillText(subtitle, bx + 9, by + 22, Math.max(20, bw - 18));
     ctx.restore();
   }
 
