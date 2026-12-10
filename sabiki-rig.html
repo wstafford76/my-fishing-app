@@ -921,7 +921,7 @@ button{white-space:normal;max-width:100%;overflow-wrap:anywhere}
       ctx.fill();
 
       // Dropper branch angle & tip position
-      const isHookedSlot = (i === 0 || i === 2 || i === count - 1);
+      const isHookedSlot = i < count;
       const pullDown = isHookedSlot ? Math.max(strikeAmt * 0.35, liftAmt * 0.68) : 0;
       const branchWave = Math.sin(t * 3.1 - i * 0.55) * 6 * (1 - liftAmt * 0.7);
 
