@@ -986,8 +986,11 @@ button{white-space:normal;max-width:100%;overflow-wrap:anywhere}
       ctx.globalAlpha = Math.min(1, (strikeAmt - 0.35) * 1.6) * (1 - liftAmt);
       ctx.fillStyle = '#fde047';
       ctx.font = '700 11px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
-      ctx.textAlign = 'left';
-      ctx.fillText('SCHOOL ENGAGED — PAUSE JIGGING SO MULTIPLE BAITS HOOK UP!', topSwivelX + 24, surfY - 12);
+      ctx.textAlign = 'center';
+      const banner = 'SCHOOL ENGAGED — PAUSE JIGGING';
+      const fullBanner = banner + ' SO MULTIPLE BAITS HOOK UP!';
+      const bannerText = ctx.measureText(fullBanner).width <= W - 24 ? fullBanner : banner;
+      ctx.fillText(bannerText, W / 2, surfY - 12, Math.max(1, W - 24));
       ctx.restore();
     }
 
