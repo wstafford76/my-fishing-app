@@ -969,9 +969,9 @@ const p=ctx.createLinearGradient(41,-6+tailKick,49,7+tailKick);p.addColorStop(0,
       const ax=item.x/sx,ay=item.y/sy;
       if(!Number.isFinite(ax)||!Number.isFinite(ay))return;
       const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
-      const candidates=[[0,0],[0,-20],[20,0],[-20,0],[0,20],[20,-20],[-20,-20],[20,20],[-20,20],[0,-40],[40,0],[-40,0]];
+      const candidates=[[0,-24],[0,-48],[24,-24],[-24,-24],[24,-48],[-24,-48],[0,-72],[48,-24],[-48,-24],[0,24],[24,24],[-24,24]]; for(let dy=-96;dy<=96;dy+=24)for(let dx=-96;dx<=96;dx+=24)candidates.push([dx,dy]);
       let x,y;
-      for(const [dx,dy] of candidates){x=clamp(ax+dx,10,c.clientWidth-10);y=clamp(ay+dy,10,c.clientHeight-10);if(used.every(p=>Math.hypot(p.x-x,p.y-y)>=19))break;}
+      for(const [dx,dy] of candidates){x=clamp(ax+dx,10,c.clientWidth-10);y=clamp(ay+dy,10,c.clientHeight-10);if(used.every(p=>Math.hypot(p.x-x,p.y-y)>=24))break;}
       used.push({x,y});
       if(Math.hypot(x-ax,y-ay)>2){ctx.strokeStyle='#bae6fd';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(ax,ay);ctx.lineTo(x,y);ctx.stroke();}
       ctx.fillStyle='#0284c7';ctx.strokeStyle='#e0f2fe';ctx.lineWidth=1.2;ctx.beginPath();ctx.arc(x,y,8.5,0,Math.PI*2);ctx.fill();ctx.stroke();
@@ -1029,7 +1029,8 @@ const p=ctx.createLinearGradient(41,-6+tailKick,49,7+tailKick);p.addColorStop(0,
     const rodY = h * 0.14;
 
     // Sinker sits stationary on sand (except small hop during Slow Drag)
-    const baseSinkerX = w * 0.36 + dragOffset;
+    const mobileRig = cp060Media.matches;
+    const baseSinkerX = w * (mobileRig ? 0.23 : 0.36) + dragOffset;
     const sinkerLift = state.mode === 'drag' && state.dragPhase < 0.32
       ? Math.sin((state.dragPhase / 0.32) * Math.PI) * 6
       : 0;
@@ -1044,11 +1045,11 @@ const p=ctx.createLinearGradient(41,-6+tailKick,49,7+tailKick);p.addColorStop(0,
     // Bead & Swivel positions along line
     // During Fish Strike, swivel and leader pull down-current (to the right) while line slides through stationary sinker
     const swivelShiftX = strikePull;
-    const swivelX = sinkerX + cosA * 31 + swivelShiftX;
+    const swivelX = sinkerX + (mobileRig ? 65 : cosA * 31) + (mobileRig ? Math.min(swivelShiftX,w*.10) : swivelShiftX);
     const swivelY = Math.min(sandYAt(swivelX, w, h) - 6, sinkerY + sinA * 31 - strikePull * 0.05);
 
-    const downstreamBeadX = swivelX - 16;
-    const downstreamBeadY = swivelY - sinA * 10;
+    const downstreamBeadX = swivelX - (mobileRig ? 27 : 16);
+    const downstreamBeadY = mobileRig ? sinkerY + (swivelY-sinkerY)*(downstreamBeadX-sinkerX)/(swivelX-sinkerX) : swivelY - sinA * 10;
 
     const upstreamBeadX = sinkerX - cosA * 25;
     const upstreamBeadY = sinkerY - sinA * 25;
@@ -1082,7 +1083,7 @@ const p=ctx.createLinearGradient(41,-6+tailKick,49,7+tailKick);p.addColorStop(0,
     // 4. Fluorocarbon Leader & Bait Height Logic
     // Scale leader pixel length by 12" / 24" / 36"
     const lenScale = state.leaderLen === 12 ? 0.72 : (state.leaderLen === 36 ? 1.32 : 1.0);
-    const leaderSpan = Math.min(w * 0.34, 185 * lenScale);
+    const leaderSpan = mobileRig ? Math.max(45,Math.min(w*.34*lenScale,w-swivelX-76)) : Math.min(w * 0.34, 185 * lenScale);
 
     const hookX = swivelX + leaderSpan;
     const groundAtHook = sandYAt(hookX, w, h);
