@@ -915,6 +915,52 @@ if (new URLSearchParams(window.location.search).get('embed') === '1') document.b
     ctx.restore();
   }
 
+  function drawMobileCard(x,y,w,h,n,title,subtitle) {
+    ctx.save();
+    roundRect(x,y,w,h,5);
+    ctx.fillStyle='rgba(10, 21, 33, 0.94)';
+    ctx.fill();
+    ctx.strokeStyle='rgba(71, 85, 105, 0.85)';
+    ctx.lineWidth=1;
+    ctx.stroke();
+    ctx.fillStyle='#0ea5e9';
+    ctx.beginPath();
+    ctx.arc(x+13,y+h/2,8,0,Math.PI*2);
+    ctx.fill();
+    ctx.fillStyle='#ffffff';
+    ctx.font='bold 9px sans-serif';
+    ctx.textAlign='center';
+    ctx.textBaseline='middle';
+    ctx.fillText(String(n),x+13,y+h/2+0.5);
+    ctx.textAlign='left';
+    ctx.textBaseline='top';
+    ctx.fillStyle='#f8fafc';
+    ctx.font='bold 9.5px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+    ctx.fillText(title,x+26,y+5,Math.max(20,w-32));
+    ctx.fillStyle='#94a3b8';
+    ctx.font='8.5px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+    ctx.fillText(subtitle,x+26,y+19,Math.max(20,w-32));
+    ctx.restore();
+  }
+
+  function drawTargetMarker(x,y,n) {
+    ctx.save();
+    ctx.fillStyle='#0ea5e9';
+    ctx.strokeStyle='#e0f2fe';
+    ctx.lineWidth=1.5;
+    ctx.beginPath();
+    ctx.arc(x,y,8,0,Math.PI*2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle='#ffffff';
+    ctx.font='bold 9px sans-serif';
+    ctx.textAlign='center';
+    ctx.textBaseline='middle';
+    ctx.fillText(String(n),x,y+0.5);
+    ctx.restore();
+  }
+
+
   function draw() {
     t += 0.016;
     const targetFlip = state.action === 'retrieve' ? 1 : 0;
@@ -1075,7 +1121,8 @@ if (new URLSearchParams(window.location.search).get('embed') === '1') document.b
       drawCoastalFish(baitX + hookOffset, baitY - 2, t, isFighting);
     }
 
-    // Responsive callout layout: two columns on phones, original five-column layout on wider screens.
+    // Mobile: compact numbered legend with matching markers on the rig.
+    // Desktop: preserve the original callout cards and leader lines.
     if (state.labels) {
       const baitNames = {
         mullet: 'Cut Mullet (Circle)',
@@ -1083,20 +1130,20 @@ if (new URLSearchParams(window.location.search).get('embed') === '1') document.b
         shrimp: 'Whole Peeled Shrimp'
       };
       if (W < 620) {
-        const margin = 12;
-        const gap = 8;
-        const cw = (W - margin * 2 - gap) / 2;
-        const ch = 42;
-        const mobileCards = [
-          {x:margin,y:12,tx:lineCtrlX,ty:lineCtrlY,title:'Braided Main Line',sub:'30–50 lb surf braid'},
-          {x:margin+cw+gap,y:12,tx:attachPt.x-45,ty:attachPt.y+16,title:`${state.weight} oz Sputnik Sinker`,sub:state.action==='retrieve'?'Claws flipped away from pull':'Attached to slider ring'},
-          {x:margin,y:60,tx:sliderX,ty:sliderY-5,title:state.slider==='clip'?'Sinker Slide Clip':'Tube / 3-Way Slider',sub:'Free-sliding braid bore'},
-          {x:margin+cw+gap,y:60,tx:swivelX,ty:swivelY-5,title:'Shock Bead & Swivel',sub:'Protects knot & stops slide'},
-          {x:margin,y:108,tx:baitX+20,ty:baitY-10,title:baitNames[state.bait],sub:`${state.leader}" fluorocarbon leader`}
+        const margin=10, gap=7, cardW=(W-margin*2-gap)/2, cardH=34, rowGap=5;
+        const items=[
+          {title:'Braided Main Line',sub:'30–50 lb surf braid',tx:lineCtrlX,ty:lineCtrlY},
+          {title:`${state.weight} oz Sputnik Sinker`,sub:state.action==='retrieve'?'Claws flipped away from pull':'Attached to slider ring',tx:attachPt.x-45,ty:attachPt.y+16},
+          {title:state.slider==='clip'?'Sinker Slide Clip':'Tube / 3-Way Slider',sub:'Free-sliding braid bore',tx:sliderX,ty:sliderY-5},
+          {title:'Shock Bead & Swivel',sub:'Protects knot & stops slide',tx:swivelX,ty:swivelY-5},
+          {title:baitNames[state.bait],sub:`${state.leader}" fluorocarbon leader`,tx:baitX+20,ty:baitY-10}
         ];
-        mobileCards.forEach(card => {
-          drawCard(card.x,card.y,cw,ch,card.tx,card.ty,card.title,card.sub);
+        items.forEach((item,index)=>{
+          const col=index%2, row=Math.floor(index/2);
+          const x=margin+col*(cardW+gap), y=10+row*(cardH+rowGap);
+          drawMobileCard(x,y,cardW,cardH,index+1,item.title,item.sub);
         });
+        items.forEach((item,index)=>drawTargetMarker(item.tx,item.ty,index+1));
       } else {
         // Original desktop layout retained.
         const cw = Math.min(176, Math.max(138, (W - 72) / 5));
@@ -1116,7 +1163,7 @@ if (new URLSearchParams(window.location.search).get('embed') === '1') document.b
       }
     }
 
-    requestAnimationFrame(draw);
+        requestAnimationFrame(draw);
   }
 
   updateUI();
