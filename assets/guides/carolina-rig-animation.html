@@ -1062,7 +1062,7 @@ const p=ctx.createLinearGradient(41,-6+tailKick,49,7+tailKick);p.addColorStop(0,
 
     // Anchor coordinates
     const rodX = w * 0.04;
-    const rodY = h * 0.14;
+    const rodY = Math.max(h * 0.14, sandYAt(w * .23, w, h) - Math.max(45, w * .19));
 
     // Sinker sits stationary on sand (except small hop during Slow Drag)
     const mobileRig = cp060Media.matches;
