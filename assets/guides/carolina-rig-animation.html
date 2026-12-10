@@ -658,6 +658,7 @@ const cp061Shrimp = new Image(); cp061Shrimp.src="data:image/webp;base64,UklGRpI
     ctx.translate(x, y);
     ctx.rotate(angle);
 
+    if (state.bait !== 'paddletail') {
     // Circle / Kahle hook
     ctx.strokeStyle = '#d3e0ea';
     ctx.lineWidth = 2.1;
@@ -671,6 +672,8 @@ const cp061Shrimp = new Image(); cp061Shrimp.src="data:image/webp;base64,UklGRpI
     ctx.bezierCurveTo(23, 0, 24, 13, 14, 13);
     ctx.bezierCurveTo(8, 13, 7, 7, 11, 5);
     ctx.stroke();
+
+    }
 
     const wiggle = Math.sin(t * (3.2 + state.current * 1.6)) * 0.14;
 
@@ -788,6 +791,14 @@ for(let i=0;i<75;i++){const x=(Math.sin(i*127.1)+1)*20,y=(Math.sin(i*311.7)+1)*7
 ctx.strokeStyle='rgba(255,255,255,.45)';ctx.lineWidth=.6;for(let x=12;x<32;x+=4){for(let y=-3;y<5;y+=3){ctx.beginPath();ctx.arc(x+(y%2),y,2,-.8,.8);ctx.stroke();}}
 ctx.restore();ctx.strokeStyle='rgba(80,100,80,.55)';ctx.beginPath();ctx.moveTo(9,-4);ctx.quadraticCurveTo(14,0,9,5);ctx.stroke();
 const p=ctx.createLinearGradient(41,-6+tailKick,49,7+tailKick);p.addColorStop(0,'#c8f53b');p.addColorStop(1,'#8ba63c');ctx.fillStyle=p;ctx.beginPath();ctx.moveTo(39,-1+tailKick*.6);ctx.quadraticCurveTo(43,-3+tailKick,44,-6+tailKick);ctx.bezierCurveTo(49,-8+tailKick,51,1+tailKick,47,6+tailKick);ctx.quadraticCurveTo(43,7+tailKick,41,2+tailKick*.6);ctx.closePath();ctx.fill();ctx.strokeStyle='rgba(90,120,50,.65)';ctx.stroke();ctx.fillStyle='#e63946';ctx.beginPath();ctx.arc(5,-1,1.8,0,Math.PI*2);ctx.fill();ctx.fillStyle='#202820';ctx.beginPath();ctx.arc(5,-1,1,0,Math.PI*2);ctx.fill();ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(4.6,-1.5,.45,0,Math.PI*2);ctx.fill();ctx.restore();
+      // Unweighted EWG: eye at leader endpoint, offset nose, wide belly gap and upward point.
+      ctx.restore();
+      ctx.save();
+      ctx.strokeStyle='#d3e0ea';ctx.lineWidth=1.8;ctx.lineCap='round';ctx.lineJoin='round';
+      ctx.beginPath();ctx.arc(0,0,2.5,0,Math.PI*2);ctx.stroke();
+      ctx.beginPath();ctx.moveTo(2.5,0);ctx.lineTo(14,0);ctx.lineTo(16,5);ctx.lineTo(20,5);ctx.lineTo(20,12);
+      ctx.bezierCurveTo(24,21,39,22,44,12);ctx.quadraticCurveTo(47,5,42,0);ctx.lineTo(38,-3);ctx.stroke();
+      ctx.beginPath();ctx.moveTo(38,-3);ctx.lineTo(42,-1);ctx.lineTo(41,1);ctx.stroke();
       ctx.restore();
     }
 
@@ -1183,7 +1194,7 @@ const p=ctx.createLinearGradient(41,-6+tailKick,49,7+tailKick);p.addColorStop(0,
     const baitNames = {
       shrimp: 'Live Shrimp',
       mullet: 'Finger Mullet',
-      paddletail: 'Soft Plastic Paddle-Tail'
+      paddletail: 'Soft Plastic Paddle-Tail · Unweighted EWG Hook'
     };
     drawCallout(
       hookX + 24,
