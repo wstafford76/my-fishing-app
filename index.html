@@ -798,6 +798,19 @@ button:focus-visible,a:focus-visible{outline:3px solid #d7b56e;outline-offset:3p
 
 
 /* Accurate, hand-authored Palomar knot step illustrations */
+
+/* CP-060 mobile embeds: give each responsive animation enough room for its drawing and controls. */
+@media(max-width:640px){
+  #wackyRigAnimation iframe,#sabikiRigAnimation iframe,#slipBobberAnimation iframe,#freeLineLiveBaitAnimation iframe{height:1050px!important;min-height:1050px!important;max-height:none!important}
+  #freeRigAnimation iframe{height:1120px!important;min-height:1120px!important;max-height:none!important}
+  #shakyHeadRigAnimation iframe{height:1080px!important;min-height:1080px!important;max-height:none!important}
+  #nedRigAnimation iframe,#texasRigAnimation iframe,#dropShotRigAnimation iframe,#castRetrieveLureAnimation iframe{height:1000px!important;min-height:1000px!important;max-height:none!important}
+  #carolinaRigAnimation iframe,#surfFishFinderAnimation iframe{height:1000px!important;min-height:1000px!important;max-height:none!important}
+  #pompanoRigAnimation iframe,#knockerRigAnimation iframe{height:1000px!important;max-height:none!important}
+  #poppingCorkAnimation iframe{height:900px!important;max-height:none!important}
+  .rig-guide-content,.rig-guide-section,.rig-sim,.rig-sim-dual{min-width:0;max-width:100%}
+  .rig-guide-section{overflow:hidden}
+}
 </style>
 </head>
 
