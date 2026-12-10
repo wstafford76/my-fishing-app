@@ -245,6 +245,7 @@ button{white-space:normal;max-width:100%;overflow-wrap:anywhere}
         <button class="btn-opt" data-bait="minnow">Mud Minnow</button>
         <button class="btn-opt" data-bait="shad">Shad</button>
         <button class="btn-opt" data-bait="mullet">Finger Mullet</button>
+        <button class="btn-opt" data-bait="nightcrawler">Nightcrawler</button>
       </div>
     </div>
     <div class="ctrl-cluster">
@@ -647,7 +648,14 @@ function drawHookAndLiveBait(x, y, angle, baitType, hookType, timeVal) {
     ctx.stroke();
     ctx.restore();
 
-    if (baitType === 'shrimp' && cp061Shrimp.complete && cp061Shrimp.naturalWidth) {
+    if (baitType === 'nightcrawler') {
+      // Flexible segmented live worm, anchored at the hook bend.
+      const pts=[];
+      for(let i=0;i<=64;i++){const u=i/64;pts.push({x:15+u*54,y:7+Math.sin(u*8-timeVal*3)*u*9+u*9,r:Math.max(.6,3.5*Math.pow(Math.sin(Math.PI*(.16+.84*u)),.45))});}
+      ctx.lineCap='round';
+      for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i],u=i/64;const band=u>.23&&u<.36;const g=ctx.createLinearGradient(b.x,b.y-b.r,b.x,b.y+b.r);g.addColorStop(0,band?'#e3a17b':'#b87869');g.addColorStop(.35,band?'#bf7651':'#89443c');g.addColorStop(1,'#502923');ctx.strokeStyle=g;ctx.lineWidth=2*b.r;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();}
+      for(let i=2;i<pts.length-2;i+=2){const p=pts[i],q=pts[i+1],a=Math.atan2(q.y-p.y,q.x-p.x)+Math.PI/2;ctx.strokeStyle='rgba(64,26,22,.35)';ctx.lineWidth=.55;ctx.beginPath();ctx.moveTo(p.x+Math.cos(a)*p.r*.8,p.y+Math.sin(a)*p.r*.8);ctx.lineTo(p.x-Math.cos(a)*p.r*.8,p.y-Math.sin(a)*p.r*.8);ctx.stroke();}
+    } else if (baitType === 'shrimp' && cp061Shrimp.complete && cp061Shrimp.naturalWidth) {
  ctx.save();ctx.translate(15,7);
  const sw=cp061Shrimp.naturalWidth,sh=cp061Shrimp.naturalHeight;
  for(let i=0;i<sw;i++){const u=i/sw;ctx.drawImage(cp061Shrimp,i,0,1,sh,-7+u*78,-12+kick*Math.max(0,u-.48)*8,78/sw+.25,39);}
@@ -1382,7 +1390,8 @@ ctx.save();ctx.translate(15,7);const sw=cp061Mullet.naturalWidth,sh=cp061Mullet.
         shrimp: 'Live Shrimp (Horn-Hooked)',
         minnow: 'Mud Minnow (Nose-Hooked)',
         shad: 'Shad (Nose-Hooked)',
-        mullet: 'Finger Mullet (Nose-Hooked)'
+        mullet: 'Finger Mullet (Nose-Hooked)',
+        nightcrawler: 'Live Nightcrawler (Hooked Through Body)'
       };
       const hookSubs = {
         circle: '2/0 Circle Hook • Reel tight when float dives',
