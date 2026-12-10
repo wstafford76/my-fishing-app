@@ -240,12 +240,13 @@ button{white-space:normal;max-width:100%;overflow-wrap:anywhere}
       </div>
 
       <div class="btn-group">
-        <span class="group-label">Leader:</span>
+        <span class="group-label">Leader length (24″ common):</span>
         <button class="leader-btn" data-leader="12">12&quot;</button>
         <button class="leader-btn active" data-leader="24">24&quot;</button>
         <button class="leader-btn" data-leader="36">36&quot;</button>
       </div>
     </div>
+    <div class="control-row"><div class="btn-group"><span class="group-label">Egg sinker weight:</span><button class="weight-btn" data-weight="0.125">1/8 oz</button><button class="weight-btn" data-weight="0.25">1/4 oz</button><button class="weight-btn" data-weight="0.375">3/8 oz</button><button class="weight-btn active" data-weight="0.5">1/2 oz</button><button class="weight-btn" data-weight="0.75">3/4 oz</button><button class="weight-btn" data-weight="1">1 oz</button><button class="weight-btn" data-weight="1.5">1½ oz</button><button class="weight-btn" data-weight="2">2 oz</button><button class="weight-btn" data-weight="3">3 oz</button></div><div class="btn-group"><span class="group-label">Leader strength (20 lb common):</span><button class="strength-btn" data-strength="10">10 lb</button><button class="strength-btn" data-strength="15">15 lb</button><button class="strength-btn active" data-strength="20">20 lb</button><button class="strength-btn" data-strength="25">25 lb</button><button class="strength-btn" data-strength="30">30 lb</button><button class="strength-btn" data-strength="40">40 lb</button><button class="strength-btn" data-strength="50">50 lb</button></div></div>
   </footer>
 </div>
 
@@ -259,6 +260,8 @@ button{white-space:normal;max-width:100%;overflow-wrap:anywhere}
     pegFloat: 'off',     // 'off' | 'on'
     bait: 'shrimp',      // 'shrimp' | 'mullet' | 'paddletail'
     beads: 'single',     // 'single' | 'double'
+    sinkerWeight: 0.5,
+    leaderStrength: 20,
     leaderLen: 24,       // 12 | 24 | 36
     current: 1.0,
     labels: true,
@@ -361,6 +364,9 @@ button{white-space:normal;max-width:100%;overflow-wrap:anywhere}
     });
   });
 
+  for(const [cls,key,attr] of [['weight-btn','sinkerWeight','weight'],['strength-btn','leaderStrength','strength']]){
+    document.querySelectorAll('.'+cls).forEach(btn=>btn.addEventListener('click',()=>{state[key]=Number(btn.dataset[attr]);document.querySelectorAll('.'+cls).forEach(b=>b.classList.toggle('active',b===btn));}));
+  }
   const currentSlider = document.getElementById('current-slider');
   const currentVal = document.getElementById('current-val');
   currentSlider.addEventListener('input', () => {
@@ -378,7 +384,7 @@ button{white-space:normal;max-width:100%;overflow-wrap:anywhere}
 
   // ModusCast parent-app messaging bridge (same protocol as Texas Rig).
   const RIG_ID = 'carolina-rig';
-  const OPTIONS_SCHEMA = {"mode":["drift","drag","strike"],"pegFloat":["off","on"],"bait":["shrimp","mullet","paddletail"],"beads":["single","double"],"leaderLen":[12,24,36],"current":{"min":0.2,"max":2.5},"labels":[true,false]};
+  const OPTIONS_SCHEMA = {"mode":["drift","drag","strike"],"pegFloat":["off","on"],"bait":["shrimp","mullet","paddletail"],"beads":["single","double"],"sinkerWeight":[0.125,0.25,0.375,0.5,0.75,1,1.5,2,3],"leaderStrength":[10,15,20,25,30,40,50],"leaderLen":[12,24,36],"current":{"min":0.2,"max":2.5},"labels":[true,false]};
   function postEvent(type, extra = {}) {
     const payload = {};
     Object.keys(OPTIONS_SCHEMA).forEach(key => { payload[key] = state[key]; });
@@ -391,6 +397,8 @@ button{white-space:normal;max-width:100%;overflow-wrap:anywhere}
     document.querySelectorAll('.float-btn').forEach(btn => btn.classList.toggle('active', String(btn.getAttribute('data-float')) === String(state.pegFloat)));
     document.querySelectorAll('.bait-btn').forEach(btn => btn.classList.toggle('active', String(btn.getAttribute('data-bait')) === String(state.bait)));
     document.querySelectorAll('.bead-btn').forEach(btn => btn.classList.toggle('active', String(btn.getAttribute('data-bead')) === String(state.beads)));
+    document.querySelectorAll('.weight-btn').forEach(btn=>btn.classList.toggle('active',Number(btn.dataset.weight)===state.sinkerWeight));
+    document.querySelectorAll('.strength-btn').forEach(btn=>btn.classList.toggle('active',Number(btn.dataset.strength)===state.leaderStrength));
     document.querySelectorAll('.leader-btn').forEach(btn => btn.classList.toggle('active', String(btn.getAttribute('data-leader')) === String(state.leaderLen)));
     const slider = document.getElementById('current-slider');
     const sliderReadout = document.getElementById('current-val');
@@ -565,7 +573,7 @@ button{white-space:normal;max-width:100%;overflow-wrap:anywhere}
 
   function drawSinker(x, y, angle) {
     ctx.save(); ctx.translate(x,y); ctx.rotate(angle);
-    const rx=20, ry=12, grad=ctx.createLinearGradient(0,-ry,0,ry);
+    const rx=13*Math.cbrt(state.sinkerWeight/.5), ry=rx*.60, grad=ctx.createLinearGradient(0,-ry,0,ry);
     grad.addColorStop(0,'#9aa8b5'); grad.addColorStop(.45,'#647280'); grad.addColorStop(1,'#343d47');
     ctx.fillStyle=grad; ctx.beginPath(); ctx.ellipse(0,0,rx,ry,0,0,Math.PI*2); ctx.fill();
     ctx.strokeStyle='#b9c6d2'; ctx.lineWidth=1.1; ctx.stroke();
@@ -1035,7 +1043,8 @@ const p=ctx.createLinearGradient(41,-6+tailKick,49,7+tailKick);p.addColorStop(0,
       ? Math.sin(((state.dragPhase-.20)/.22)*Math.PI)*4
       : 0;
     const sinkerX = baseSinkerX;
-    const sinkerY = sandYAt(sinkerX, w, h) - 10 - sinkerLift;
+    const sinkerRadius=13*Math.cbrt(state.sinkerWeight/.5);
+    const sinkerY = sandYAt(sinkerX, w, h) - sinkerRadius*.6 - sinkerLift;
 
     // Angle from rod tip to sinker
     const lineAngle = Math.atan2(sinkerY - rodY, sinkerX - rodX);
@@ -1048,10 +1057,10 @@ const p=ctx.createLinearGradient(41,-6+tailKick,49,7+tailKick);p.addColorStop(0,
     const swivelX = state.mode === 'drag' ? w*(mobileRig?.23:.36)+leaderDrag+(mobileRig?65:57) : sinkerX + (mobileRig ? 65 : cosA * 31) + (mobileRig ? Math.min(swivelShiftX,w*.10) : swivelShiftX);
     const swivelY = Math.min(sandYAt(swivelX, w, h) - 6, sinkerY + sinA * 31 - strikePull * 0.05);
 
-    const downstreamBeadX = swivelX - (state.mode === 'drag' ? (mobileRig?40:32) : mobileRig ? 27 : 16);
+    const downstreamBeadX = Math.max(sinkerX+sinkerRadius+5.5,swivelX - (state.mode === 'drag' ? (mobileRig?40:32) : mobileRig ? 27 : 16));
     const downstreamBeadY = (mobileRig || state.mode === 'drag') ? sinkerY + (swivelY-sinkerY)*(downstreamBeadX-sinkerX)/(swivelX-sinkerX) : swivelY - sinA * 10;
 
-    const upstreamGap = state.mode === 'drag' ? 25 + 15*(pulse(state.dragPhase,.20,.42)-pulse(state.dragPhase,.55,.85)) : 25;
+    const upstreamGap = sinkerRadius+8+(state.mode === 'drag' ? 15*(pulse(state.dragPhase,.20,.42)-pulse(state.dragPhase,.55,.85)) : 0);
     const upstreamBeadX = sinkerX - cosA * upstreamGap;
     const upstreamBeadY = sinkerY - sinA * upstreamGap;
 
@@ -1064,8 +1073,11 @@ const p=ctx.createLinearGradient(41,-6+tailKick,49,7+tailKick);p.addColorStop(0,
     // Subtle current bow on main line
     const midX = (rodX + sinkerX) * 0.5 + state.current * 4;
     const midY = (rodY + sinkerY) * 0.5 + state.current * 6;
-    ctx.quadraticCurveTo(midX, midY, sinkerX, sinkerY);
-    ctx.lineTo(swivelX - 11, swivelY);
+    const boreAngle=Math.atan2(swivelY-sinkerY,swivelX-11-sinkerX);
+    const boreDX=Math.cos(boreAngle)*sinkerRadius,boreDY=Math.sin(boreAngle)*sinkerRadius;
+    ctx.quadraticCurveTo(midX,midY,sinkerX-boreDX,sinkerY-boreDY);
+    ctx.lineTo(sinkerX+boreDX,sinkerY+boreDY);
+    ctx.lineTo(swivelX-11,swivelY);
     ctx.stroke();
     ctx.restore();
 
@@ -1073,7 +1085,7 @@ const p=ctx.createLinearGradient(41,-6+tailKick,49,7+tailKick);p.addColorStop(0,
     if (state.beads === 'double') {
       drawGlassBead(upstreamBeadX, upstreamBeadY, 5.5, 'red');
     }
-    drawSinker(sinkerX, sinkerY, lineAngle * 0.35);
+    drawSinker(sinkerX, sinkerY, Math.atan2(swivelY-sinkerY,swivelX-11-sinkerX));
     drawGlassBead(downstreamBeadX, downstreamBeadY, 5.5, 'red');
     drawClackRings(downstreamBeadX, downstreamBeadY, state.clackTimer);
 
@@ -1152,7 +1164,7 @@ const p=ctx.createLinearGradient(41,-6+tailKick,49,7+tailKick);p.addColorStop(0,
       sinkerY - 11,
       sinkerX - 18,
       sinkerY - 64,
-      'Sliding Egg Sinker',
+      `${state.sinkerWeight} oz Sliding Egg Sinker`,
       'Free-sliding on main line'
     );
 
@@ -1179,7 +1191,7 @@ const p=ctx.createLinearGradient(41,-6+tailKick,49,7+tailKick);p.addColorStop(0,
       cp060Media.matches ? (()=>{const u=.56,v=1-u;return v*v*swivelY+2*v*u*ctrlY+u*u*hookY;})() : ctrlY,
       ctrlX - 8,
       ctrlY - (state.pegFloat === 'on' ? 68 : 48),
-      `${state.leaderLen}" Fluorocarbon Leader`,
+      `${state.leaderLen}" / ${state.leaderStrength} lb Fluorocarbon Leader`,
       state.pegFloat === 'on' ? 'Lifted by peg float' : 'Low bottom hover'
     );
 
