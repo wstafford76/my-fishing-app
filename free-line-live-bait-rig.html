@@ -500,7 +500,8 @@ button{white-space:normal;max-width:100%;overflow-wrap:anywhere}
     ctx.stroke();
   }
 
-  function drawHookAndLiveBait(x, y, angle, baitType, hookType, timeVal, strikeVal) {
+  const cp061Shrimp=new Image();cp061Shrimp.src="data:image/webp;base64,UklGRpICAABXRUJQVlA4WAoAAAAQAAAAXwAALwAAQUxQSOEAAAARDzD/ERECirVty5R7FHd3J7uPRSJLgB24y/9FHJY0GacRNWpjBnuQ///xHtH/CeAfNj43CcuFkXwORlKO3ZUkRW3isrVJ2HkAI/sUIOFQAxgHC7hzkAdenFI+UXvjlAPcfXiUokDiw7NkATMJ6f6p6kUeqJY0vRC6kw92pdvxUMgoBdNoPV2MhnqMaohdNr8ct4ZaUBTqO8dPWnpGeLFgu7Bsb6Tn1GawMm1veMR4ngQj62k7Q6d4EgXQsp66ySnc+aB0OTUb4DQFUgdSMz/EXZkUyFy2IwX8Jhe37mpd/Y0AVlA4IIoBAABwCgCdASpgADAAPwF2tVQrJr+/pzQKS/AgCWQGcAz1XsWR5tlZoN8KdBlW98UJZwb5wkPFrayxWYifIrsoDpg7vqN3yuT0apYRQkrDXiZ4FVJ1+gRNz5YOa18t6AD+93mY/5XbRLnWQlqTvPDXvIo/pkixYPTvmUyLKmOCueCI8guPkPBBTAhg0/S/itoKSvi34fyfC4nCFY+TkJchxdbVD8AAOfOvsUpLjUcodm/tneJlrRUL7IC3HOW+1cNgjCrBCMaboGTEkFV+mFqcT1Pg16X5BkDGUP7OuW6iYsb538ets86RFQ0CbV7i+veR0sZIplK/WwzoGj68gb4Js6FaztSepyNPJ6IonnyjnzvmH4pvG2mwW4W/DhxpEiBVmPWodgT27lDjKPj/Iun/FTFavbZWKZtswTLmzZaxoAD/fikdZ6gsv/8qGCdydx+P5OLH+Dya9xsb//GS6H/7oJ/9m9//3lIvV1O5ECtZiB0obXuoEGXynmgvGuFN/mtEubbO38dSlD4WIAAA";
+function drawHookAndLiveBait(x, y, angle, baitType, hookType, timeVal, strikeVal) {
     ctx.save();
     ctx.translate(x, y);
     ctx.rotate(angle);
@@ -528,7 +529,12 @@ button{white-space:normal;max-width:100%;overflow-wrap:anywhere}
     ctx.restore();
 
     // 2. Live Bait positioned so hook pierces horn / upper lip naturally
-    if (baitType === 'shrimp') {
+    if (baitType === 'shrimp' && cp061Shrimp.complete && cp061Shrimp.naturalWidth) {
+ ctx.save();ctx.translate(15,7);
+ const sw=cp061Shrimp.naturalWidth,sh=cp061Shrimp.naturalHeight;
+ for(let i=0;i<sw;i++){const u=i/sw;ctx.drawImage(cp061Shrimp,i,0,1,sh,-7+u*78,-12+kick*Math.max(0,u-.48)*8,78/sw+.25,39);}
+ ctx.restore();
+ } else if (baitType === 'shrimp') {
       ctx.save();
       ctx.translate(15, 7);
 
