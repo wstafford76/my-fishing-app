@@ -2330,9 +2330,15 @@ function initSoftPlasticAnimation(root){
   mainTabs.forEach(tab => tab.addEventListener('click', () => {
     const nextPanel = tab.dataset.panel;
     // Fully close the previously selected section before opening the next one.
+    const focused = document.activeElement;
+    if (focused && Array.from(document.querySelectorAll('main > .panel')).some(panel => panel.id !== nextPanel && panel.contains(focused))) {
+      tab.focus({preventScroll:true});
+    }
     document.querySelectorAll('main > .panel').forEach(panel => {
-      panel.hidden = panel.id !== nextPanel;
-      panel.setAttribute('aria-hidden', panel.id !== nextPanel ? 'true' : 'false');
+      const inactive = panel.id !== nextPanel;
+      panel.inert = inactive;
+      panel.hidden = inactive;
+      panel.removeAttribute('aria-hidden');
     });
     mainTabs.forEach(t => t.classList.toggle('active', t === tab));
     // Close transient guide subviews when navigating away from Guides.
