@@ -172,7 +172,21 @@
   body.embed-mode .top-bar { display:none !important; }
   body.embed-mode .bottom-panel { display:flex !important; max-height:38vh; overflow-y:auto; padding:10px 12px; }
   body.embed-mode .bottom-panel button { min-height:36px; touch-action:manipulation; }
-@media(max-width:760px){body{height:auto;min-height:100dvh;overflow-y:auto}.top-bar{flex-wrap:wrap;padding:9px 12px}.title-area{min-width:0;flex:1 1 100%}.stage{flex:none;height:clamp(280px,62vw,420px)}.bottom-panel{max-height:none;overflow:visible;padding:9px 10px;align-items:stretch}.ctrl-row,.ctrl-cluster,.btn-group{flex-wrap:wrap;min-width:0}.ctrl-row{align-items:flex-start}.ctrl-cluster{flex:1 1 100%}.btn-opt{min-width:0;white-space:normal;line-height:1.2}.slider-wrap{min-width:0;flex-wrap:wrap}.slider-wrap input{min-width:80px;flex:1}}
+@media(max-width:760px){
+  body{height:auto;min-height:100dvh;overflow-y:auto}
+  .top-bar{flex-wrap:wrap;padding:9px 12px}
+  .title-area{min-width:0;flex:1 1 100%}
+  .stage{flex:none;height:clamp(300px,76vw,420px)}
+  .bottom-panel{max-height:none;overflow:visible;padding:10px 12px;align-items:stretch;gap:12px}
+  .ctrl-row{align-items:flex-start;gap:10px}
+  .ctrl-cluster{display:grid;grid-template-columns:minmax(0,1fr);flex:1 1 100%;min-width:0;gap:6px}
+  .ctrl-label{min-width:0}
+  .btn-group{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%;min-width:0;gap:4px}
+  .btn-opt{min-width:0;min-height:40px;padding:8px 7px;white-space:normal;line-height:1.2;overflow-wrap:anywhere}
+  .slider-wrap{min-width:0;flex-wrap:wrap;width:100%;gap:8px}
+  .slider-wrap input{min-width:80px;flex:1}
+  .kt-readout{min-width:42px}
+}
 </style>
 </head>
 <body>
@@ -1061,63 +1075,45 @@ if (new URLSearchParams(window.location.search).get('embed') === '1') document.b
       drawCoastalFish(baitX + hookOffset, baitY - 2, t, isFighting);
     }
 
-    // 5 Non-overlapping callout cards staggered across two clean open-water tiers
+    // Responsive callout layout: two columns on phones, original five-column layout on wider screens.
     if (state.labels) {
-      const cw = Math.min(176, Math.max(138, (W - 72) / 5));
-      const ch = 40;
-      const tier1Y = 22;  // Upper open water tier
-      const tier2Y = 76;  // Second open water tier (still well above rig & sand)
-
-      const col1X = 16;
-      const col2X = col1X + cw + 12;
-      const col3X = col2X + cw + 12;
-      const col4X = col3X + cw + 12;
-      const col5X = Math.min(W - cw - 16, col4X + cw + 12);
-
-      // 1. Braided Main Line -> Tier 1, Col 1
-      drawCard(
-        col1X, tier1Y, cw, ch,
-        lineCtrlX, lineCtrlY,
-        'Braided Main Line',
-        '30–50 lb surf braid'
-      );
-
-      // 2. Sputnik Sinker -> Tier 2, Col 2
-      drawCard(
-        col2X, tier2Y, cw, ch,
-        attachPt.x - 45, attachPt.y + 16,
-        `${state.weight} oz Sputnik Sinker`,
-        state.action === 'retrieve' ? 'Claws flipped away from pull' : 'Attached to slider ring'
-      );
-
-      // 3. Sinker Slide Clip -> Tier 1, Col 3
-      drawCard(
-        col3X, tier1Y, cw, ch,
-        sliderX, sliderY - 5,
-        state.slider === 'clip' ? 'Sinker Slide Clip' : 'Tube / 3-Way Slider',
-        'Free-sliding braid bore'
-      );
-
-      // 4. Shock Bead & Swivel -> Tier 2, Col 4
-      drawCard(
-        col4X, tier2Y, cw, ch,
-        swivelX, swivelY - 5,
-        'Shock Bead & Swivel',
-        'Protects knot & stops slide'
-      );
-
-      // 5. Baited Circle Hook -> Tier 1, Col 5
       const baitNames = {
         mullet: 'Cut Mullet (Circle)',
         crab: 'Half Blue Crab',
         shrimp: 'Whole Peeled Shrimp'
       };
-      drawCard(
-        col5X, tier1Y, cw, ch,
-        baitX + 20, baitY - 10,
-        baitNames[state.bait],
-        `${state.leader}" fluorocarbon leader`
-      );
+      if (W < 620) {
+        const margin = 12;
+        const gap = 8;
+        const cw = (W - margin * 2 - gap) / 2;
+        const ch = 42;
+        const mobileCards = [
+          {x:margin,y:12,tx:lineCtrlX,ty:lineCtrlY,title:'Braided Main Line',sub:'30–50 lb surf braid'},
+          {x:margin+cw+gap,y:12,tx:attachPt.x-45,ty:attachPt.y+16,title:`${state.weight} oz Sputnik Sinker`,sub:state.action==='retrieve'?'Claws flipped away from pull':'Attached to slider ring'},
+          {x:margin,y:60,tx:sliderX,ty:sliderY-5,title:state.slider==='clip'?'Sinker Slide Clip':'Tube / 3-Way Slider',sub:'Free-sliding braid bore'},
+          {x:margin+cw+gap,y:60,tx:swivelX,ty:swivelY-5,title:'Shock Bead & Swivel',sub:'Protects knot & stops slide'},
+          {x:margin,y:108,tx:baitX+20,ty:baitY-10,title:baitNames[state.bait],sub:`${state.leader}" fluorocarbon leader`}
+        ];
+        mobileCards.forEach(card => {
+          drawCard(card.x,card.y,cw,ch,card.tx,card.ty,card.title,card.sub);
+        });
+      } else {
+        // Original desktop layout retained.
+        const cw = Math.min(176, Math.max(138, (W - 72) / 5));
+        const ch = 40;
+        const tier1Y = 22;
+        const tier2Y = 76;
+        const col1X = 16;
+        const col2X = col1X + cw + 12;
+        const col3X = col2X + cw + 12;
+        const col4X = col3X + cw + 12;
+        const col5X = Math.min(W - cw - 16, col4X + cw + 12);
+        drawCard(col1X,tier1Y,cw,ch,lineCtrlX,lineCtrlY,'Braided Main Line','30–50 lb surf braid');
+        drawCard(col2X,tier2Y,cw,ch,attachPt.x-45,attachPt.y+16,`${state.weight} oz Sputnik Sinker`,state.action==='retrieve'?'Claws flipped away from pull':'Attached to slider ring');
+        drawCard(col3X,tier1Y,cw,ch,sliderX,sliderY-5,state.slider==='clip'?'Sinker Slide Clip':'Tube / 3-Way Slider','Free-sliding braid bore');
+        drawCard(col4X,tier2Y,cw,ch,swivelX,swivelY-5,'Shock Bead & Swivel','Protects knot & stops slide');
+        drawCard(col5X,tier1Y,cw,ch,baitX+20,baitY-10,baitNames[state.bait],`${state.leader}" fluorocarbon leader`);
+      }
     }
 
     requestAnimationFrame(draw);
