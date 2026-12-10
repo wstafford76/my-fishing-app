@@ -1051,8 +1051,9 @@ const p=ctx.createLinearGradient(41,-6+tailKick,49,7+tailKick);p.addColorStop(0,
     const downstreamBeadX = swivelX - (state.mode === 'drag' ? (mobileRig?40:32) : mobileRig ? 27 : 16);
     const downstreamBeadY = (mobileRig || state.mode === 'drag') ? sinkerY + (swivelY-sinkerY)*(downstreamBeadX-sinkerX)/(swivelX-sinkerX) : swivelY - sinA * 10;
 
-    const upstreamBeadX = sinkerX - cosA * 25;
-    const upstreamBeadY = sinkerY - sinA * 25;
+    const upstreamGap = state.mode === 'drag' ? 25 + 15*(pulse(state.dragPhase,.20,.42)-pulse(state.dragPhase,.55,.85)) : 25;
+    const upstreamBeadX = sinkerX - cosA * upstreamGap;
+    const upstreamBeadY = sinkerY - sinA * upstreamGap;
 
     // 1. Braided Main Line (Rod -> Sinker -> Swivel)
     ctx.save();
@@ -1070,7 +1071,7 @@ const p=ctx.createLinearGradient(41,-6+tailKick,49,7+tailKick);p.addColorStop(0,
 
     // 2. Beads & Sinker
     if (state.beads === 'double') {
-      drawGlassBead(upstreamBeadX, upstreamBeadY, 5.2, 'brass');
+      drawGlassBead(upstreamBeadX, upstreamBeadY, 5.5, 'red');
     }
     drawSinker(sinkerX, sinkerY, lineAngle * 0.35);
     drawGlassBead(downstreamBeadX, downstreamBeadY, 5.5, 'red');
