@@ -1065,7 +1065,7 @@ const p=ctx.createLinearGradient(41,-6+tailKick,49,7+tailKick);p.addColorStop(0,
     const midX = (rodX + sinkerX) * 0.5 + state.current * 4;
     const midY = (rodY + sinkerY) * 0.5 + state.current * 6;
     ctx.quadraticCurveTo(midX, midY, sinkerX, sinkerY);
-    ctx.lineTo(swivelX, swivelY);
+    ctx.lineTo(swivelX - 11, swivelY);
     ctx.stroke();
     ctx.restore();
 
@@ -1078,7 +1078,7 @@ const p=ctx.createLinearGradient(41,-6+tailKick,49,7+tailKick);p.addColorStop(0,
     drawClackRings(downstreamBeadX, downstreamBeadY, state.clackTimer);
 
     // 3. Barrel Swivel
-    const swivelAngle = strikePull > 2 ? 0.05 : lineAngle * 0.45;
+    const swivelAngle = 0;
     drawBarrelSwivel(swivelX, swivelY, swivelAngle);
 
     // 4. Fluorocarbon Leader & Bait Height Logic
