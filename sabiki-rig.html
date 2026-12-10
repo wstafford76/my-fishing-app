@@ -949,9 +949,9 @@ button{white-space:normal;max-width:100%;overflow-wrap:anywhere}
 
       // Foreground Baitfish striking or hanging hooked on the active dropper hooks
       if (isHookedSlot && (strikeAmt > 0.04 || liftAmt > 0.04)) {
-        const approachOffset = strikeAmt * (1 - liftAmt) * 8;
-        const fishX = flyX + 12 + approachOffset;
-        const fishY = flyY + 4;
+        // Attach the baitfish mouth to the actual hook point in rotated fly coordinates.
+        const fishX = flyX + 8.5 * Math.cos(flyAngle) - 8.2 * Math.sin(flyAngle);
+        const fishY = flyY + 8.5 * Math.sin(flyAngle) + 8.2 * Math.cos(flyAngle);
         const thrashAngle = liftAmt > 0.2
           ? 0.42 + Math.sin(t * 14 + i * 2) * 0.24
           : Math.sin(t * 9 + i) * 0.14;
