@@ -1098,7 +1098,7 @@ const p=ctx.createLinearGradient(41,-6+tailKick,49,7+tailKick);p.addColorStop(0,
     for(let i=0;i<20;i++){const t=(lo+hi)/2,p=curvePoint(t);if(Math.hypot(p.x-endX,p.y-endY)>upstreamGap)lo=t;else hi=t;}
     const upstream=curvePoint((lo+hi)/2);
     const upstreamBeadX=upstream.x,upstreamBeadY=upstream.y;
-    const downstreamDistance=Math.max(sinkerRadius+5.5,Math.hypot(swivelX-11-sinkerX,swivelY-sinkerY)-5.5);
+    const downstreamDistance=Math.min(Math.hypot(swivelX-11-sinkerX,swivelY-sinkerY)-5.5,sinkerRadius+5.5+(state.mode==='drag'?slideGap:state.mode==='strike'?strikePull*.35:2));
     const downstreamBeadX=sinkerX+ux*downstreamDistance,downstreamBeadY=sinkerY+uy*downstreamDistance;
 
     // 1. Braided Main Line (Rod -> Sinker -> Swivel)
