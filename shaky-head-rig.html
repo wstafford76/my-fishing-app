@@ -417,8 +417,8 @@ button{white-space:normal;max-width:100%;overflow-wrap:anywhere}
       </div>
       <div class="slider-group">
         <div class="slider-row">
-          <div class="slider-header"><span>Rod-Tip Cadence</span><span id="cadenceVal">60%</span></div>
-          <input type="range" id="cadenceSlider" min="15" max="100" value="60">
+          <div class="slider-header"><span>Rod-Tip Cadence</span><span id="cadenceVal">10%</span></div>
+          <input type="range" id="cadenceSlider" min="0" max="100" value="10">
         </div>
         <div class="slider-row">
           <div class="slider-header"><span>Subsurface Current</span><span id="currentVal">30%</span></div>
@@ -455,7 +455,7 @@ button{white-space:normal;max-width:100%;overflow-wrap:anywhere}
     color: 'greenPumpkin',
     head: 'round',       // 'round' | 'football'
     cover: 'rock',       // 'rock' | 'brush'
-    cadence: 0.60,
+    cadence: 0.10,
     current: 0.30,
     showLabels: true,
     paused: false,
@@ -707,7 +707,7 @@ button{white-space:normal;max-width:100%;overflow-wrap:anywhere}
 
   function computeRigKinematics(w, h) {
     const t = state.time;
-    const freq = 1.6 + state.cadence * 3.8;
+    const freq = state.cadence * 5.4;
     let headX = w * 0.34;
     let baseGround = groundYAt(headX, w, h);
     let headY = baseGround - 5;
@@ -726,7 +726,7 @@ button{white-space:normal;max-width:100%;overflow-wrap:anywhere}
       const pulse = Math.sin(t * freq * Math.PI);
       headY -= Math.abs(pulse) * 1.4;
       bodyPitch = -0.64 + pulse * (0.09 + state.cadence * 0.08);
-      shakeAmp = 6 + state.cadence * 11;
+      shakeAmp = state.cadence * 17;
       lineSlack = 26 - Math.max(0, pulse) * 12;
       phaseTitle = 'DEADSTICK TAIL SHAKE';
       phaseText = 'Jighead stays planted on bottom while subtle rod-tip shakes vibrate the buoyant tail in place.';
@@ -740,7 +740,7 @@ button{white-space:normal;max-width:100%;overflow-wrap:anywhere}
         baseGround = groundYAt(headX, w, h);
         headY = baseGround - 5 - Math.abs(Math.sin(t * 9)) * 1.2;
         bodyPitch = -0.45 + Math.sin(t * 8) * 0.06;
-        shakeAmp = 4 + state.cadence * 5;
+        shakeAmp = state.cadence * 9;
         lineSlack = 10;
         if (Math.random() < 0.18 && !state.paused) spawnSilt(headX + 4, baseGround, 1);
         phaseTitle = 'PHASE 1: SLOW BOTTOM DRAG';
@@ -778,7 +778,7 @@ button{white-space:normal;max-width:100%;overflow-wrap:anywhere}
       baseGround = groundYAt(headX, w, h);
       headY = baseGround - 5;
       bodyPitch = -0.62 + Math.sin(t * freq * Math.PI) * 0.07;
-      shakeAmp = 7 + state.cadence * 8;
+      shakeAmp = state.cadence * 15;
       lineSlack = 24;
 
       if (cycle < 0.34) {
@@ -913,7 +913,7 @@ button{white-space:normal;max-width:100%;overflow-wrap:anywhere}
   function drawShakyHeadAndWorm(kin) {
     const pal = COLORWAYS[state.color];
     const t = state.time;
-    const freq = 1.6 + state.cadence * 3.8;
+    const freq = state.cadence * 5.4;
 
     ctx.save();
     ctx.translate(kin.headX, kin.headY);
