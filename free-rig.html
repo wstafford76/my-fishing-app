@@ -247,8 +247,8 @@ button{white-space:normal;max-width:100%;overflow-wrap:anywhere}
       <div class="control-label">Cadence &amp; Current</div>
       <div class="slider-row">
         <span>Cadence</span>
-        <input type="range" id="cadenceSlider" min="0.5" max="1.8" step="0.1" value="1.0">
-        <span class="val-tag" id="cadenceVal">1.0x</span>
+        <input type="range" id="cadenceSlider" min="0" max="100" step="1" value="10">
+        <span class="val-tag" id="cadenceVal">10%</span>
       </div>
       <div class="slider-row">
         <span>Current</span>
@@ -272,7 +272,7 @@ button{white-space:normal;max-width:100%;overflow-wrap:anywhere}
     color: 'gp',        // gp | wm | bb
     weight: 'teardrop', // teardrop | cylinder
     terrain: 'dropoff', // dropoff | brush
-    cadence: 1.0,
+    cadence: 0.10,
     current: 0.4,
     labels: true,
     paused: false,
@@ -301,8 +301,8 @@ button{white-space:normal;max-width:100%;overflow-wrap:anywhere}
   const cadenceSlider = document.getElementById('cadenceSlider');
   const cadenceVal = document.getElementById('cadenceVal');
   cadenceSlider.addEventListener('input', () => {
-    state.cadence = parseFloat(cadenceSlider.value);
-    cadenceVal.textContent = state.cadence.toFixed(1) + 'x';
+    state.cadence = Number(cadenceSlider.value) / 100;
+    cadenceVal.textContent = Math.round(state.cadence * 100) + '%';
   });
 
   const currentSlider = document.getElementById('currentSlider');
@@ -418,7 +418,7 @@ button{white-space:normal;max-width:100%;overflow-wrap:anywhere}
 
   function update(dt) {
     if (state.paused) return;
-    const effDt = dt * state.cadence;
+    const effDt = dt * (0.35 + state.cadence * 1.65);
     state.t += effDt;
     state.cycleT += effDt;
 
