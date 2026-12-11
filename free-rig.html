@@ -902,7 +902,7 @@ button{white-space:normal;max-width:100%;overflow-wrap:anywhere}
     ctx.lineTo(-2, -2.5);
     ctx.stroke();
 
-    if(!(state.bait==='craw' && cp061Strip('craw',-22,-9,59,18,u=>Math.sin(state.t*5.5-u*3)*u*u*2.5,state.color==='wm'?'hue-rotate(22deg)':'none'))) {
+    if(!(state.bait==='craw' && cp061Strip('craw',-22,-9,59,18,u=>Math.sin(state.t*5.5-u*3)*u*u*2.5,state.color==='gp'?'hue-rotate(155deg) saturate(0.65) brightness(0.85)':state.color==='wm'?'hue-rotate(125deg) saturate(1.1) brightness(1.1)':'hue-rotate(320deg) saturate(1.5) brightness(0.55)'))) {
     // Soft plastic body (slim, realistic finesse proportions)
     const bodyGrad = ctx.createLinearGradient(0, -6, 0, 6);
     bodyGrad.addColorStop(0, pal.dark);
