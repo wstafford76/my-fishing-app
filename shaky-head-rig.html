@@ -930,7 +930,7 @@ button{white-space:normal;max-width:100%;overflow-wrap:anywhere}
   function cp061Strip(key,x,y,w,h,curve,filter='none'){
     const im=(key==='stick'||key==='bubble'||key==='straight')?cp061Tint(key,state.color):cp061Art[key];if(!im)return false;
     ctx.save();ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.filter=(key==='stick'||key==='bubble'||key==='straight')?'none':filter;
-    for(let j=0;j<im.width;j++){const u=j/im.width;const q=curve(u);const taper=key==='straight'?(u>.82?Math.max(.12,Math.sqrt(Math.max(0,1-Math.pow((u-.82)/.18,2)))):1):1;ctx.drawImage(im,j,0,1,im.height,x+u*w,y+q+(h-h*taper)/2,w/im.width+.3,h*taper);}
+    for(let j=0;j<im.width;j++){const u=j/im.width;const q=curve(u);const taper=key==='straight'?(u>.82?Math.max(.12,Math.sqrt(Math.max(0,1-Math.pow((u-.82)/.18,2)))):1):key==='bubble'?(u<.78?.58:u<.88?.58-.24*Math.sin((u-.78)/.10*Math.PI):Math.max(.12,Math.sqrt(Math.max(0,1-Math.pow((u-.94)/.065,2))))):1;ctx.drawImage(im,j,0,1,im.height,x+u*w,y+q+(h-h*taper)/2,w/im.width+.3,h*taper);}
     ctx.restore();return true;
   }
   function drawShakyHeadAndWorm(kin) {
@@ -977,7 +977,7 @@ button{white-space:normal;max-width:100%;overflow-wrap:anywhere}
     }
 
     // Bubble-tail: continuous shaded finesse body with a distinct floating bulb.
-    if(state.worm==='bubble' && !cp061Strip('bubble',pts[0].x,-13,pts[28].x-pts[0].x,26,u=>{const v=u*28,i=Math.min(27,Math.floor(v)),f=v-i;return pts[i].y*(1-f)+pts[i+1].y*f;})){
+    if(state.worm==='bubble' && !cp061Strip('bubble',pts[0].x,-10,pts[28].x-pts[0].x,20,u=>{const v=u*28,i=Math.min(27,Math.floor(v)),f=v-i;return pts[i].y*(1-f)+pts[i+1].y*f;})){
       const edge=(p,rad,side)=>({x:p.x,y:p.y+rad*side});
       const radius=u=>u>.86?1.7+3.8*Math.sin((u-.86)/.14*Math.PI):3.9*(1-u*.55)+(u>.26&&u<.36?.45:0);
       ctx.save();
