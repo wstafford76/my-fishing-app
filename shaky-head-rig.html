@@ -953,7 +953,7 @@ button{white-space:normal;max-width:100%;overflow-wrap:anywhere}
       pts.push({ x: px, y: py, s });
     }
 
-    if(!(state.worm==='ribbon' && cp061Strip('ribbon',pts[0].x,-15,totalLen+25,27,u=>{const v=u*28,i=Math.min(27,Math.floor(v)),f=v-i;return pts[i].y*(1-f)+pts[i+1].y*f;},state.color==='greenPumpkin'?'hue-rotate(155deg) saturate(0.65) brightness(0.85)':state.color==='watermelonRed'?'hue-rotate(125deg) saturate(1.1) brightness(1.1)':'hue-rotate(35deg) saturate(0.85) brightness(1.35)'))) {
+    if(!((state.worm==='ribbon'||state.worm==='straight') && cp061Strip(state.worm==='ribbon'?'ribbon':'stick',pts[0].x,state.worm==='ribbon'?-15:-8,state.worm==='ribbon'?totalLen+25:pts[28].x-pts[0].x,state.worm==='ribbon'?27:16,u=>{const v=u*28,i=Math.min(27,Math.floor(v)),f=v-i;return pts[i].y*(1-f)+pts[i+1].y*f;},state.color==='greenPumpkin'?'hue-rotate(155deg) saturate(0.65) brightness(0.85)':state.color==='watermelonRed'?'hue-rotate(125deg) saturate(1.1) brightness(1.1)':'hue-rotate(35deg) saturate(0.85) brightness(1.35)'))) {
     // 3. Draw slim tapered worm body
     for (let i = 0; i < pts.length - 1; i++) {
       const p0 = pts[i];
