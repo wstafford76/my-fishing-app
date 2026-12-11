@@ -754,7 +754,7 @@ button{white-space:normal;max-width:100%;overflow-wrap:anywhere}
     let cp061Drawn=false;
     if(state.bait==='trd'||state.bait==='craw'){
       ctx.save();ctx.translate(baseX,baseY);ctx.rotate(tailAngle);
-      cp061Drawn=cp061Strip(state.bait==='trd'?'stick':'craw',0,state.bait==='trd'?-4:-10,baitLen+(state.bait==='craw'?16:0),state.bait==='trd'?13:22,u=>Math.sin(quiverPhase-u*3.2)*Math.pow(u,1.7)*3.2);
+      cp061Drawn=cp061Strip(state.bait==='trd'?'stick':'craw',0,state.bait==='trd'?-4:-10,baitLen+(state.bait==='craw'?16:0),state.bait==='trd'?13:22,u=>Math.sin(quiverPhase-u*3.2)*Math.pow(u,1.7)*3.2,state.color==='gp'?'hue-rotate(155deg) saturate(0.65) brightness(0.85)':state.color==='pbj'?'hue-rotate(35deg) saturate(0.8) brightness(0.85)':'hue-rotate(165deg) saturate(0.65) brightness(1.65)');
       ctx.restore();
     }
     if(!cp061Drawn){
