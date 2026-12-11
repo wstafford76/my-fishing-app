@@ -905,6 +905,7 @@ button{white-space:normal;max-width:100%;overflow-wrap:anywhere}
       g.putImageData(p,0,0);cp061Art[key]=c;
     };im.src='data:image/webp;base64,'+data;
   }
+  const bubbleArt=new Image();bubbleArt.onload=()=>{cp061Art.bubble=bubbleArt;};bubbleArt.src='data:image/webp;base64,UklGRjAEAABXRUJQVlA4WAoAAAAQAAAAbwAADgAAQUxQSLoBAAABmWWI6H+EQa62bYftfNu2bdv2rnECtuL0OYBcKZNzsMqUdlLaTsYzyT+eCZdX//0REzABEMNhnClN6jVIcNUVD+hAIEaIEikaRnD9ZcO/XBYMsAjTjhoXCyAi8diqZ3wVK06abPkKJEqRLEWCFAlSxUsR618aRQSAaBOIqIAjo0ipgjCgxW8DDpsTDf9714zvvElUqkIeWiRfljTRVA7gdwulqp8ULOR8hwykApnOZPPFiC2zkgBPT1vkQYQM9dp1qxPDAYLTYiIkAsYXH33w1WcMns70nxhDtsyKBzw3TPlHrHytunUoYQCh0KUjGN98hp/YMqRLkypbnzjA65NAjHptejTL4ALh8qV0p1QCYfWCE0B4dc0bFWbeGpYghOk0nK84eSqlieHJE6tuSxV6dChifPfFV59R/IajMsXKUa1ekzYNMkUCiMQ1e14BD3UJDRZqIGSSLxiffPbdFyweYXAAz2MUaNal1GvPPEcNAI85IFMwuBwWpKjSKSQ8mUTAkIkEEoWMMBlcIACvOy5PjQYpHADRwbH8L0E6gK5kaVwAIzk8iuBgqQQ/8BQyJEQqNMiQsJgcINABVlA4IFACAAAQCwCdASpwAA8APsFYok4npSKiJI1Q8BgJZAC0Z990EBdE/7J4s1Rov3W1U5AjtdyCrAbgNQPpVeSqZdgw/Lefezk6tSl69vEQZdPkHlZ8VqvaYfGbiRUeFBm0P/G6nVtQAP75vM537oqPo/82teA1ljHHKr3+66syVCbvd6GAI3ffxPiOQE8a9N9+1a3MKzVrsezKCmiGpnNE+LleczfW8cOLNJu/TgRNoGIOceF0LZ+qXHzWF0OmPx9mr2Zilc6sZnKPdGjGqbsSMysLv4ak1tMZ8KJdDdvomIRnTxPnSvhVYXDn52a7CekvTMjPSrmBH6F9cgxvPMMRGw2Eae/hFSjXUkyePDpV0lkYMaSx4mqDu3yzsi22YmDpNFubbJoDbcOUSAV7Bll2QJxqWHobsjSh9dn3Bwf4DCcBkS3++15CFoDEr/ZpMeJ3zQ9x/RqKQjLsqi6uJx7AbWRvdgqr8vaTs7ESFmuHoxeYaOHqj5ahox8j/xFSNtmNNenoCZ1/lBjwx48zXVIgHP5jHFUoJWzXA4UBv5IkP6wlEzbwKrqwsUg7kHkSuOGnSTP36pzk1VigX/8OZ3+hMYuax3gGtiNr7SbtivLlphi3wnawNL+8OdfwyQjHX+NL/WMmL+nkL7jI2D4nr2pOXhgDk3pbGsbnw4eAmW/k1z3/Anq18mHK26Ollm66PicVOd8u/DRtRskzY/jU9B2tkMKd5DwUqQe8106FjEnjkQ9hrEIALLH7zL4/ijlcXpLNPm7E0DLsOxR6DFf+Li/ec2/9IqAA';
   const cp061TintCache = {};
   function cp061Tint(key, color) {
     const src=cp061Art[key]; if(!src)return null;
@@ -926,8 +927,8 @@ button{white-space:normal;max-width:100%;overflow-wrap:anywhere}
     g.putImageData(p,0,0);return cp061TintCache[cacheKey]=c;
   }
   function cp061Strip(key,x,y,w,h,curve,filter='none'){
-    const im=key==='stick'?cp061Tint(key,state.color):cp061Art[key];if(!im)return false;
-    ctx.save();ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.filter=key==='stick'?'none':filter;
+    const im=(key==='stick'||key==='bubble')?cp061Tint(key,state.color):cp061Art[key];if(!im)return false;
+    ctx.save();ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.filter=(key==='stick'||key==='bubble')?'none':filter;
     for(let j=0;j<im.width;j++){const u=j/im.width;const q=curve(u);ctx.drawImage(im,j,0,1,im.height,x+u*w,y+q,w/im.width+.3,h);}
     ctx.restore();return true;
   }
@@ -975,7 +976,7 @@ button{white-space:normal;max-width:100%;overflow-wrap:anywhere}
     }
 
     // Bubble-tail: continuous shaded finesse body with a distinct floating bulb.
-    if(state.worm==='bubble'){
+    if(state.worm==='bubble' && !cp061Strip('bubble',pts[0].x,-8,pts[28].x-pts[0].x,16,u=>{const v=u*28,i=Math.min(27,Math.floor(v)),f=v-i;return pts[i].y*(1-f)+pts[i+1].y*f;})){
       const edge=(p,rad,side)=>({x:p.x,y:p.y+rad*side});
       const radius=u=>u>.86?1.7+3.8*Math.sin((u-.86)/.14*Math.PI):3.9*(1-u*.55)+(u>.26&&u<.36?.45:0);
       ctx.save();
