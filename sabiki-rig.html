@@ -950,8 +950,8 @@ button{white-space:normal;max-width:100%;overflow-wrap:anywhere}
         jig: '1 oz Casting Spoon / Jig'
       };
       drawCallout(
-        snapSwivelX + 8,
-        snapSwivelY + 26,
+        snapSwivelX - Math.sin(trunkAngle + weightSwing) * (state.weight === 'jig' ? 20 : 18),
+        snapSwivelY + 13 + Math.cos(trunkAngle + weightSwing) * (state.weight === 'jig' ? 20 : 18),
         W * 0.54,
         H * 0.76,
         weightNames[state.weight],
