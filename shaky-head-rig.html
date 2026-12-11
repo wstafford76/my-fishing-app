@@ -974,7 +974,26 @@ button{white-space:normal;max-width:100%;overflow-wrap:anywhere}
       pts.push({ x: px, y: py, s });
     }
 
-    if(!((state.worm==='ribbon'||state.worm==='straight') && cp061Strip(state.worm==='ribbon'?'ribbon':'stick',pts[0].x,state.worm==='ribbon'?-15:-8,state.worm==='ribbon'?totalLen+25:pts[28].x-pts[0].x,state.worm==='ribbon'?27:16,u=>{const v=u*28,i=Math.min(27,Math.floor(v)),f=v-i;return pts[i].y*(1-f)+pts[i+1].y*f;},state.color==='greenPumpkin'?'hue-rotate(155deg) saturate(0.65) brightness(0.85)':state.color==='watermelonRed'?'hue-rotate(125deg) saturate(1.1) brightness(1.1)':'hue-rotate(35deg) saturate(0.85) brightness(1.35)'))) {
+    // Bubble-tail: continuous shaded finesse body with a distinct floating bulb.
+    if(state.worm==='bubble'){
+      const edge=(p,rad,side)=>({x:p.x,y:p.y+rad*side});
+      const radius=u=>u>.86?1.7+3.8*Math.sin((u-.86)/.14*Math.PI):3.9*(1-u*.55)+(u>.26&&u<.36?.45:0);
+      ctx.save();
+      ctx.beginPath();
+      for(let i=0;i<pts.length;i++){const p=edge(pts[i],radius(i/segments),-1);if(i===0)ctx.moveTo(p.x,p.y);else ctx.lineTo(p.x,p.y);}
+      for(let i=pts.length-1;i>=0;i--){const p=edge(pts[i],radius(i/segments),1);ctx.lineTo(p.x,p.y);}
+      ctx.closePath();ctx.clip();
+      for(let i=0;i<segments;i++){
+        const p=pts[i],q=pts[i+1],rad=radius(i/segments),next=radius((i+1)/segments);
+        const g=ctx.createLinearGradient(p.x,p.y-rad,p.x,p.y+rad);
+        g.addColorStop(0,pal.bodyBot);g.addColorStop(.38,pal.belly);g.addColorStop(.68,pal.bodyTop);g.addColorStop(1,pal.bodyBot);
+        ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(p.x-.4,p.y-rad);ctx.lineTo(q.x+.4,q.y-next);ctx.lineTo(q.x+.4,q.y+next);ctx.lineTo(p.x-.4,p.y+rad);ctx.closePath();ctx.fill();
+        if(i<24&&i%2===0){ctx.strokeStyle='rgba(0,0,0,.18)';ctx.lineWidth=.65;ctx.beginPath();ctx.moveTo(p.x,p.y-rad*.85);ctx.lineTo(p.x,p.y+rad*.85);ctx.stroke();}
+        ctx.fillStyle=pal.flake;ctx.fillRect(p.x+1,p.y+Math.sin(i*13)*rad*.55,.85,.85);
+      }
+      ctx.restore();
+    }
+    if(state.worm!=='bubble' && !((state.worm==='ribbon'||state.worm==='straight') && cp061Strip(state.worm==='ribbon'?'ribbon':'stick',pts[0].x,state.worm==='ribbon'?-15:-8,state.worm==='ribbon'?totalLen+25:pts[28].x-pts[0].x,state.worm==='ribbon'?27:16,u=>{const v=u*28,i=Math.min(27,Math.floor(v)),f=v-i;return pts[i].y*(1-f)+pts[i+1].y*f;},state.color==='greenPumpkin'?'hue-rotate(155deg) saturate(0.65) brightness(0.85)':state.color==='watermelonRed'?'hue-rotate(125deg) saturate(1.1) brightness(1.1)':'hue-rotate(35deg) saturate(0.85) brightness(1.35)'))) {
     // 3. Draw slim tapered worm body
     for (let i = 0; i < pts.length - 1; i++) {
       const p0 = pts[i];
@@ -1425,7 +1444,7 @@ button{white-space:normal;max-width:100%;overflow-wrap:anywhere}
   });
 
   function syncWormColors(){
-    const straight=state.worm==='straight';
+    const straight=state.worm==='straight'||state.worm==='bubble';
     const btn=document.querySelector('#colorButtons [data-color="morningDawn"], #colorButtons [data-color="junebug"]');
     if(!btn)return;
     const next=straight?'junebug':'morningDawn';
