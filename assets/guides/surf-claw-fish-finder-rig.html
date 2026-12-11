@@ -823,76 +823,8 @@ ctx.drawImage(cp061Crab,9,-13,43,25);
   }
 
   // Generic, neutral coastal gamefish (silvery-blue pelagic/surf predator, no red drum spot)
-  function drawCoastalFish(x, y, phase, fighting) {
-    ctx.save();
-    ctx.translate(x, y);
-    const wagFreq = fighting ? 12 : 7;
-    const wagAmp = fighting ? 9 : 5.5;
-    const wag = Math.sin(phase * wagFreq) * wagAmp;
-
-    if (fighting) {
-      ctx.rotate(Math.sin(phase * 5) * 0.08);
-    }
-
-    // Silvery-blue dorsal to pearl-white belly gradient
-    const bg = ctx.createLinearGradient(0, -22, 0, 20);
-    bg.addColorStop(0, '#334155');
-    bg.addColorStop(0.35, '#64748b');
-    bg.addColorStop(0.65, '#cbd5e1');
-    bg.addColorStop(1, '#f8fafc');
-
-    ctx.fillStyle = bg;
-    ctx.beginPath();
-    ctx.moveTo(-48, 0); // mouth facing left toward bait/hook
-    ctx.quadraticCurveTo(-22, -22, 24, -13);
-    ctx.lineTo(50, -6);
-    ctx.lineTo(68 + wag * 0.35, -16 + wag);
-    ctx.lineTo(60 + wag * 0.35, wag * 0.5);
-    ctx.lineTo(68 + wag * 0.35, 16 + wag);
-    ctx.lineTo(50, 6);
-    ctx.lineTo(24, 14);
-    ctx.quadraticCurveTo(-22, 20, -48, 0);
-    ctx.closePath();
-    ctx.fill();
-    ctx.strokeStyle = '#94a3b8';
-    ctx.lineWidth = 1.1;
-    ctx.stroke();
-
-    // Dorsal fin
-    ctx.fillStyle = 'rgba(100, 116, 139, 0.78)';
-    ctx.beginPath();
-    ctx.moveTo(-12, -16);
-    ctx.lineTo(8, -26);
-    ctx.lineTo(20, -14);
-    ctx.closePath();
-    ctx.fill();
-
-    // Pectoral fin & gill plate
-    ctx.strokeStyle = 'rgba(71, 85, 105, 0.65)';
-    ctx.lineWidth = 1.3;
-    ctx.beginPath();
-    ctx.arc(-26, 0, 11, -0.7, 0.8);
-    ctx.stroke();
-
-    ctx.fillStyle = 'rgba(148, 163, 184, 0.6)';
-    ctx.beginPath();
-    ctx.moveTo(-22, 4);
-    ctx.lineTo(-8, 11);
-    ctx.lineTo(-16, 14);
-    ctx.closePath();
-    ctx.fill();
-
-    // Eye
-    ctx.fillStyle = '#f8fafc';
-    ctx.beginPath();
-    ctx.arc(-34, -4, 3.8, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = '#0f172a';
-    ctx.beginPath();
-    ctx.arc(-35, -4, 2.1, 0, Math.PI * 2);
-    ctx.fill();
-
-    ctx.restore();
+  const realisticStrikeFish=new Image();realisticStrikeFish.src="data:image/webp;base64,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";
+  function drawCoastalFish(x,y,phase,fighting){ctx.save();ctx.translate(x,y);if(fighting)ctx.rotate(Math.sin(phase*5)*.08);const w=116,amp=fighting?9:5.5,offset=-48;const im=realisticStrikeFish;if(im.naturalWidth){const hh=w*im.height/im.width;ctx.imageSmoothingEnabled=true;for(let k=0;k<im.width;k++){const u=k/im.width;ctx.drawImage(im,k,0,1,im.height,offset+u*w,-hh*.44+Math.sin(phase*10-u*4)*u*u*u*amp,w/im.width+.25,hh);}}ctx.restore();
   }
 
   // Animated directional arrows along the mainline & through the sinker slider
