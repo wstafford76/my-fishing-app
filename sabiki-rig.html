@@ -471,71 +471,21 @@ button{white-space:normal;max-width:100%;overflow-wrap:anywhere}
     ctx.restore();
   }
 
-  function drawBottomWeight(x, y, angle, type) {
-    ctx.save();
-    ctx.translate(x, y);
-    ctx.rotate(angle);
-
-    // Brass eyelet at top
-    ctx.strokeStyle = '#fbbf24';
-    ctx.lineWidth = 1.5;
-    ctx.beginPath();
-    ctx.arc(0, 0, 2.6, 0, Math.PI * 2);
-    ctx.stroke();
-
-    if (type === 'torpedo') {
-      const tg = ctx.createLinearGradient(-5, 2, 5, 32);
-      tg.addColorStop(0, '#94a3b8');
-      tg.addColorStop(0.45, '#475569');
-      tg.addColorStop(1, '#1e293b');
-      ctx.fillStyle = tg;
-      ctx.beginPath();
-      ctx.moveTo(0, 2);
-      ctx.bezierCurveTo(6.5, 8, 6.5, 26, 0, 34);
-      ctx.bezierCurveTo(-6.5, 26, -6.5, 8, 0, 2);
-      ctx.closePath();
-      ctx.fill();
-      ctx.strokeStyle = '#cbd5e1';
-      ctx.lineWidth = 0.9;
-      ctx.stroke();
-    } else if (type === 'bank') {
-      const bg = ctx.createLinearGradient(-7, 2, 7, 34);
-      bg.addColorStop(0, '#94a3b8');
-      bg.addColorStop(0.5, '#475569');
-      bg.addColorStop(1, '#1e293b');
-      ctx.fillStyle = bg;
-      ctx.beginPath();
-      ctx.moveTo(-2.5, 2);
-      ctx.lineTo(2.5, 2);
-      ctx.lineTo(7.5, 27);
-      ctx.lineTo(4.5, 34);
-      ctx.lineTo(-4.5, 34);
-      ctx.lineTo(-7.5, 27);
-      ctx.closePath();
-      ctx.fill();
-      ctx.strokeStyle = '#cbd5e1';
-      ctx.lineWidth = 0.9;
-      ctx.stroke();
-    } else {
-      // 1 oz Flutter / Casting Spoon
-      const sg = ctx.createLinearGradient(-6, 2, 6, 38);
-      sg.addColorStop(0, '#f8fafc');
-      sg.addColorStop(0.45, '#38bdf8');
-      sg.addColorStop(0.85, '#cbd5e1');
-      sg.addColorStop(1, '#64748b');
-      ctx.fillStyle = sg;
-      ctx.beginPath();
-      ctx.moveTo(0, 2);
-      ctx.bezierCurveTo(8, 10, 7, 28, 0, 38);
-      ctx.bezierCurveTo(-7, 28, -8, 10, 0, 2);
-      ctx.closePath();
-      ctx.fill();
-      ctx.strokeStyle = '#e2e8f0';
-      ctx.lineWidth = 1;
-      ctx.stroke();
-    }
-
-    ctx.restore();
+  function drawBottomWeight(x,y,angle,type){
+    ctx.save();ctx.translate(x,y);ctx.rotate(angle);
+    const spoon=type!=='torpedo' && type!=='bank', bank=type==='bank', w=bank?8:6, h=spoon?38:34;
+    ctx.strokeStyle='#30373a';ctx.lineWidth=2.5;ctx.beginPath();ctx.ellipse(0,0,2.5,3,0,0,Math.PI*2);ctx.stroke();
+    ctx.strokeStyle='#aeb3b2';ctx.lineWidth=.85;ctx.stroke();
+    const g=ctx.createLinearGradient(-w,0,w,0);
+    g.addColorStop(0,'#3a3e3e');g.addColorStop(.19,'#929592');g.addColorStop(.36,spoon?'#f3f7f8':'#c4c5bd');g.addColorStop(.56,'#858985');g.addColorStop(.8,'#555956');g.addColorStop(1,'#303434');
+    ctx.beginPath();ctx.moveTo(0,2);
+    if(bank){ctx.bezierCurveTo(3,8,8,21,8,26);ctx.bezierCurveTo(8,35,-8,35,-8,26);ctx.bezierCurveTo(-8,21,-3,8,0,2);}
+    else{ctx.bezierCurveTo(w*1.3,9,w*1.3,h-9,0,h);ctx.bezierCurveTo(-w*1.3,h-9,-w*1.3,9,0,2);}
+    ctx.closePath();ctx.fillStyle=g;ctx.fill();ctx.strokeStyle='#515653';ctx.lineWidth=.65;ctx.stroke();
+    ctx.save();ctx.clip();
+    if(!spoon){for(let i=0;i<95;i++){let px=Math.sin(i*78.23)*w,py=3+(i*13.71)%31;ctx.fillStyle=i%2?'rgba(238,239,228,.23)':'rgba(24,29,27,.25)';ctx.fillRect(px,py,.35+(i%3)*.17,.45);}}
+    else{ctx.strokeStyle='rgba(255,255,255,.8)';ctx.lineWidth=.8;ctx.beginPath();ctx.moveTo(-1,6);ctx.quadraticCurveTo(-5,18,-1,31);ctx.stroke();}
+    ctx.restore();ctx.restore();
   }
 
   function drawSabikiFly(x, y, angle, flyType, timeVal, idx) {
@@ -576,54 +526,26 @@ button{white-space:normal;max-width:100%;overflow-wrap:anywhere}
     ctx.lineTo(8.5, 8.2);
     ctx.stroke();
 
-    // 3. Wing / Fishskin / Shrimp Foil & Flashabou Tinsel
-    if (flyType === 'fishskin') {
-      // Translucent iridescent green fishskin wing
-      const wg = ctx.createLinearGradient(2, -5, 22, 2);
-      wg.addColorStop(0, 'rgba(163, 230, 53, 0.85)');
-      wg.addColorStop(0.6, 'rgba(52, 211, 153, 0.65)');
-      wg.addColorStop(1, 'rgba(226, 232, 240, 0.15)');
-      ctx.fillStyle = wg;
-      ctx.beginPath();
-      ctx.moveTo(2, -1);
-      ctx.quadraticCurveTo(11, -7 + flutter * 0.4, 24, -4 + flutter);
-      ctx.lineTo(19, 1 + flutter * 0.7);
-      ctx.closePath();
-      ctx.fill();
-
-      // Red thread head wrap
-      ctx.fillStyle = '#ef4444';
-      ctx.fillRect(3, -1.6, 3.2, 3.2);
-    } else if (flyType === 'pink') {
-      // Pink shrimp skin foil + aurora flash
-      const pg = ctx.createLinearGradient(2, -5, 22, 2);
-      pg.addColorStop(0, 'rgba(244, 114, 182, 0.9)');
-      pg.addColorStop(0.6, 'rgba(251, 146, 60, 0.65)');
-      pg.addColorStop(1, 'rgba(253, 224, 71, 0.15)');
-      ctx.fillStyle = pg;
-      ctx.beginPath();
-      ctx.moveTo(2, -1);
-      ctx.quadraticCurveTo(12, -7 + flutter * 0.4, 24, -3 + flutter);
-      ctx.lineTo(19, 1.5 + flutter * 0.7);
-      ctx.closePath();
-      ctx.fill();
-
-      ctx.fillStyle = '#db2777';
-      ctx.fillRect(3, -1.6, 3.2, 3.2);
-    } else {
-      // Chartreuse tinsel & bucktail fibers
-      ctx.strokeStyle = 'rgba(190, 242, 100, 0.85)';
-      ctx.lineWidth = 1.2;
-      [-2.5, -0.5, 1.5].forEach((offset, fi) => {
-        ctx.beginPath();
-        ctx.moveTo(3, offset * 0.5);
-        ctx.quadraticCurveTo(13, offset + flutter * 0.5, 25, offset * 1.4 + flutter * (1 + fi * 0.12));
-        ctx.stroke();
-      });
-
-      ctx.fillStyle = '#ef4444';
-      ctx.fillRect(3, -1.6, 3.2, 3.2);
+    // Fine individual fibers and iridescent flash, retaining selected dressing color.
+    const tint=flyType==='pink'?'255,174,207':flyType==='gold'?'211,234,135':'188,231,211';
+    for(let i=0;i<25;i++){
+      const spread=Math.sin(i*2.399)* (3.2+i%5*.55), len=17+(i*7%11);
+      ctx.strokeStyle=i%3===0?'rgba(242,247,244,.78)':'rgba('+tint+','+(.38+i%4*.13)+')';
+      ctx.lineWidth=.38+(i%3)*.12;
+      ctx.beginPath();ctx.moveTo(4,spread*.12);
+      ctx.bezierCurveTo(10,spread*.6-2,17,spread*.8+flutter*.45,len+4,spread+flutter*(.8+i%4*.08));ctx.stroke();
     }
+    for(let i=0;i<6;i++){
+      const off=(i-2.5)*1.65, len=23+i%3*2;
+      const g=ctx.createLinearGradient(5,0,len,off);
+      const hue=(i*67+timeVal*45)%360;
+      g.addColorStop(0,'rgba(235,242,244,.85)');g.addColorStop(.35,'hsla('+hue+',75%,75%,.8)');g.addColorStop(.65,'rgba(250,250,255,.95)');g.addColorStop(1,'hsla('+((hue+90)%360)+',65%,75%,.35)');
+      ctx.strokeStyle=g;ctx.lineWidth=.75;ctx.beginPath();ctx.moveTo(4,0);ctx.quadraticCurveTo(13,off*.7-1,len,off+flutter);ctx.stroke();
+    }
+    const wrap=ctx.createLinearGradient(0,-2,0,2);wrap.addColorStop(0,'#ff7470');wrap.addColorStop(.45,'#b81727');wrap.addColorStop(1,'#680d17');
+    ctx.fillStyle=wrap;ctx.fillRect(3,-1.7,4,3.4);
+    ctx.strokeStyle='rgba(255,170,155,.65)';ctx.lineWidth=.35;
+    for(let j=3.4;j<7;j+=.7){ctx.beginPath();ctx.moveTo(j,-1.6);ctx.lineTo(j+.25,1.6);ctx.stroke();}
 
     ctx.restore();
   }
