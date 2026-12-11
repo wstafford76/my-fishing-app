@@ -899,14 +899,14 @@ button{white-space:normal;max-width:100%;overflow-wrap:anywhere}
       for(let y=0;y<c.height;y++)for(let x=0;x<c.width;x++){
         const i=(y*c.width+x)*4, R=p.data[i],G=p.data[i+1],B=p.data[i+2];
         const max=Math.max(R,G,B),min=Math.min(R,G,B);
-        if(max-min<Math.max(12,max*.15))p.data[i+3]=0;
+        if(max-min<Math.max(8,max*.09))p.data[i+3]=Math.round(p.data[i+3]*Math.min(1,(max-min)/Math.max(8,max*.09)));
       }
       g.putImageData(p,0,0);cp061Art[key]=c;
     };im.src='data:image/webp;base64,'+data;
   }
   function cp061Strip(key,x,y,w,h,curve,filter='none'){
     const im=cp061Art[key];if(!im)return false;
-    ctx.save();ctx.filter=filter;
+    ctx.save();ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.filter=filter;
     for(let j=0;j<im.width;j++){const u=j/im.width;const q=curve(u);ctx.drawImage(im,j,0,1,im.height,x+u*w,y+q,w/im.width+.3,h);}
     ctx.restore();return true;
   }
@@ -953,7 +953,7 @@ button{white-space:normal;max-width:100%;overflow-wrap:anywhere}
       pts.push({ x: px, y: py, s });
     }
 
-    if(!(state.worm==='ribbon' && cp061Strip('ribbon',pts[0].x,-15,totalLen+25,27,u=>pts[Math.min(28,Math.round(u*28))].y,state.color==='gp'?'hue-rotate(110deg)':'none'))) {
+    if(!(state.worm==='ribbon' && cp061Strip('ribbon',pts[0].x,-15,totalLen+25,27,u=>{const v=u*28,i=Math.min(27,Math.floor(v)),f=v-i;return pts[i].y*(1-f)+pts[i+1].y*f;},state.color==='gp'?'hue-rotate(110deg)':'none'))) {
     // 3. Draw slim tapered worm body
     for (let i = 0; i < pts.length - 1; i++) {
       const p0 = pts[i];
