@@ -820,7 +820,9 @@ button{white-space:normal;max-width:100%;overflow-wrap:anywhere}
     drawSnapSwivel(snapSwivelX, snapSwivelY, trunkAngle);
 
     const weightSwing = Math.sin(t * 2.5 - 0.6) * 0.08 + state.current * 0.06;
-    drawBottomWeight(snapSwivelX, snapSwivelY + 13, trunkAngle + weightSwing, state.weight);
+    const weightX = snapSwivelX - Math.sin(trunkAngle)*13;
+    const weightY = snapSwivelY + Math.cos(trunkAngle)*13;
+    drawBottomWeight(weightX, weightY, trunkAngle + weightSwing, state.weight);
 
     // 3. Dropper branches, luminous flies, and foreground striking/hooked baitfish
     const count = state.hooks;
@@ -950,8 +952,8 @@ button{white-space:normal;max-width:100%;overflow-wrap:anywhere}
         jig: '1 oz Casting Spoon / Jig'
       };
       drawCallout(
-        snapSwivelX - Math.sin(trunkAngle + weightSwing) * (state.weight === 'jig' ? 20 : 18),
-        snapSwivelY + 13 + Math.cos(trunkAngle + weightSwing) * (state.weight === 'jig' ? 20 : 18),
+        weightX - Math.sin(trunkAngle + weightSwing) * (state.weight === 'jig' ? 20 : 18),
+        weightY + Math.cos(trunkAngle + weightSwing) * (state.weight === 'jig' ? 20 : 18),
         W * 0.54,
         H * 0.76,
         weightNames[state.weight],
