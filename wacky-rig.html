@@ -524,7 +524,7 @@ button{white-space:normal;max-width:100%;overflow-wrap:anywhere}
 
     // 2. Soft Plastic Stickbait Body (Senko-style ribbed cylinder with tapered ends)
     ctx.save();
-    if(!cp061Strip('stick',-62,-5,124,16,u=>Math.pow(2*u-1,2)*(u<.5?leftTipY:rightTipY),wormType==='pink'?'hue-rotate(245deg) saturate(1.6)':wormType==='wm'?'hue-rotate(22deg)':'none')) {
+    if(!cp061Strip('stick',-62,-5,124,16,u=>Math.pow(2*u-1,2)*(u<.5?leftTipY:rightTipY),wormType==='pink'?'hue-rotate(35deg) saturate(1.4) brightness(1.5)':wormType==='wm'?'hue-rotate(125deg) saturate(1.1) brightness(1.1)':'hue-rotate(155deg) saturate(0.65) brightness(0.85)')) {
     const wormGrad = ctx.createLinearGradient(0, -8, 0, 10);
     wormGrad.addColorStop(0, pal.top);
     wormGrad.addColorStop(0.5, pal.mid);
