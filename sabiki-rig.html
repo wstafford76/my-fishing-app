@@ -792,6 +792,8 @@ button{white-space:normal;max-width:100%;overflow-wrap:anywhere}
     const snapSwivelX = topSwivelX + currentLean;
     const snapSwivelY = topSwivelY + rigLen;
 
+    const trunkAngle = Math.atan2(snapSwivelY - topSwivelY, snapSwivelX - topSwivelX) - Math.PI * 0.5;
+    const axisX=-Math.sin(trunkAngle), axisY=Math.cos(trunkAngle);
     // Braided mainline from rod tip down to top barrel swivel
     const rodX = 36;
     const rodY = 24 - liftAmt * 12;
@@ -800,7 +802,7 @@ button{white-space:normal;max-width:100%;overflow-wrap:anywhere}
     ctx.lineWidth = 2.1;
     ctx.beginPath();
     ctx.moveTo(rodX, rodY);
-    ctx.quadraticCurveTo((rodX + topSwivelX) * 0.5, (rodY + topSwivelY) * 0.5 + 14 * (1 - liftAmt), topSwivelX, topSwivelY - 9);
+    ctx.quadraticCurveTo((rodX + topSwivelX) * 0.5, (rodY + topSwivelY) * 0.5 + 14 * (1 - liftAmt), topSwivelX-axisX*9, topSwivelY-axisY*9);
     ctx.stroke();
     ctx.restore();
 
@@ -809,13 +811,12 @@ button{white-space:normal;max-width:100%;overflow-wrap:anywhere}
     ctx.strokeStyle = 'rgba(226, 232, 240, 0.82)';
     ctx.lineWidth = 1.8;
     ctx.beginPath();
-    ctx.moveTo(topSwivelX, topSwivelY + 9);
-    ctx.lineTo(snapSwivelX, snapSwivelY - 10);
+    ctx.moveTo(topSwivelX+axisX*9, topSwivelY+axisY*9);
+    ctx.lineTo(snapSwivelX-axisX*10, snapSwivelY-axisY*10);
     ctx.stroke();
     ctx.restore();
 
     // Draw top barrel swivel, bottom snap swivel, and sinker/spoon
-    const trunkAngle = Math.atan2(snapSwivelY - topSwivelY, snapSwivelX - topSwivelX) - Math.PI * 0.5;
     drawTopBarrelSwivel(topSwivelX, topSwivelY, trunkAngle);
     drawSnapSwivel(snapSwivelX, snapSwivelY, trunkAngle);
 
