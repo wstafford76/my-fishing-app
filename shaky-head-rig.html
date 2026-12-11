@@ -930,7 +930,7 @@ button{white-space:normal;max-width:100%;overflow-wrap:anywhere}
   function cp061Strip(key,x,y,w,h,curve,filter='none'){
     const im=(key==='stick'||key==='bubble'||key==='straight')?cp061Tint(key,state.color):cp061Art[key];if(!im)return false;
     ctx.save();ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.filter=(key==='stick'||key==='bubble'||key==='straight')?'none':filter;
-    for(let j=0;j<im.width;j++){const u=j/im.width;const q=curve(u);ctx.drawImage(im,j,0,1,im.height,x+u*w,y+q,w/im.width+.3,h);}
+    for(let j=0;j<im.width;j++){const u=j/im.width;const q=curve(u);const taper=key==='straight'?(u>.82?Math.max(.12,Math.sqrt(Math.max(0,1-Math.pow((u-.82)/.18,2)))):1):1;ctx.drawImage(im,j,0,1,im.height,x+u*w,y+q+(h-h*taper)/2,w/im.width+.3,h*taper);}
     ctx.restore();return true;
   }
   function drawShakyHeadAndWorm(kin) {
@@ -995,7 +995,7 @@ button{white-space:normal;max-width:100%;overflow-wrap:anywhere}
       }
       ctx.restore();
     }
-    if(state.worm!=='bubble' && !((state.worm==='ribbon'||state.worm==='straight') && cp061Strip(state.worm==='ribbon'?'ribbon':'straight',pts[0].x,state.worm==='ribbon'?-15:-8,state.worm==='ribbon'?totalLen+25:pts[28].x-pts[0].x,state.worm==='ribbon'?27:16,u=>{const v=u*28,i=Math.min(27,Math.floor(v)),f=v-i;return pts[i].y*(1-f)+pts[i+1].y*f;},state.color==='greenPumpkin'?'hue-rotate(155deg) saturate(0.65) brightness(0.85)':state.color==='watermelonRed'?'hue-rotate(125deg) saturate(1.1) brightness(1.1)':'hue-rotate(35deg) saturate(0.85) brightness(1.35)'))) {
+    if(state.worm!=='bubble' && !((state.worm==='ribbon'||state.worm==='straight') && cp061Strip(state.worm==='ribbon'?'ribbon':'straight',pts[0].x,state.worm==='ribbon'?-15:-5,state.worm==='ribbon'?totalLen+25:pts[28].x-pts[0].x,state.worm==='ribbon'?27:10,u=>{const v=u*28,i=Math.min(27,Math.floor(v)),f=v-i;return pts[i].y*(1-f)+pts[i+1].y*f;},state.color==='greenPumpkin'?'hue-rotate(155deg) saturate(0.65) brightness(0.85)':state.color==='watermelonRed'?'hue-rotate(125deg) saturate(1.1) brightness(1.1)':'hue-rotate(35deg) saturate(0.85) brightness(1.35)'))) {
     // 3. Draw slim tapered worm body
     for (let i = 0; i < pts.length - 1; i++) {
       const p0 = pts[i];
