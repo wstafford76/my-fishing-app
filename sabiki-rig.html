@@ -226,8 +226,8 @@ button{white-space:normal;max-width:100%;overflow-wrap:anywhere}
     <div class="sliders-wrap">
       <div class="slider-wrap">
         <span>Jig Cadence</span>
-        <input type="range" id="cadenceSlider" min="0.4" max="2.0" step="0.1" value="1.0">
-        <span class="readout" id="cadenceReadout">1.0x</span>
+        <input type="range" id="cadenceSlider" min="0" max="100" step="1" value="10">
+        <span class="readout" id="cadenceReadout">10%</span>
       </div>
       <div class="slider-wrap">
         <span>Current</span>
@@ -294,7 +294,7 @@ button{white-space:normal;max-width:100%;overflow-wrap:anywhere}
     hooks: 5,
     bait: 'threadfin',
     weight: 'torpedo',
-    cadence: 1.0,
+    cadence: 0.10,
     current: 0.5,
     labels: true
   };
@@ -340,7 +340,7 @@ button{white-space:normal;max-width:100%;overflow-wrap:anywhere}
     modeBadge.textContent = modeNames[state.action];
     labelsBtn.textContent = 'Labels: ' + (state.labels ? 'ON' : 'OFF');
     labelsBtn.classList.toggle('off', !state.labels);
-    cadenceReadout.textContent = state.cadence.toFixed(1) + 'x';
+    cadenceReadout.textContent = Math.round(state.cadence * 100) + '%';
     currentReadout.textContent = state.current.toFixed(1) + ' kt';
   }
 
@@ -361,7 +361,7 @@ button{white-space:normal;max-width:100%;overflow-wrap:anywhere}
   });
   labelsBtn.addEventListener('click', () => { state.labels = !state.labels; updateUI(); });
   cadenceSlider.addEventListener('input', (e) => {
-    state.cadence = parseFloat(e.target.value);
+    state.cadence = Number(e.target.value) / 100;
     updateUI();
   });
   currentSlider.addEventListener('input', (e) => {
@@ -769,7 +769,7 @@ button{white-space:normal;max-width:100%;overflow-wrap:anywhere}
   function render() {
     cp060Start();
     const dt = 0.016;
-    t += dt * state.cadence;
+    t += dt * (0.35 + state.cadence * 1.65);
 
     const targetStrike = state.action === 'strike' ? 1 : 0;
     const targetLift = state.action === 'lift' ? 1 : 0;
