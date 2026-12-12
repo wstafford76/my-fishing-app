@@ -532,9 +532,10 @@ if (new URLSearchParams(window.location.search).get('embed') === '1') document.b
   }
 
   // Slider centered on line at (x, y); returns the exact bottom attachment point { x, y } for the sinker eye
-  function drawSlider(x, y, type) {
+  function drawSlider(x, y, type, angle) {
     ctx.save();
     ctx.translate(x, y);
+    ctx.rotate(angle);
     let attachY = 23;
 
     if (type === 'clip') {
@@ -575,7 +576,7 @@ if (new URLSearchParams(window.location.search).get('embed') === '1') document.b
     }
 
     ctx.restore();
-    return { x, y: y + attachY };
+    return { x:x-Math.sin(angle)*attachY, y:y+Math.cos(angle)*attachY };
   }
 
   function drawBeadAndSwivel(x, y) {
@@ -983,9 +984,9 @@ ctx.drawImage(cp061Crab,9,-13,43,25);
       const ax=item.x/sx,ay=item.y/sy;
       if(!Number.isFinite(ax)||!Number.isFinite(ay))return;
       const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
-      const candidates=[[0,0],[0,-20],[20,0],[-20,0],[0,20],[20,-20],[-20,-20],[20,20],[-20,20],[0,-40],[40,0],[-40,0]];
+      const candidates=[[0,-38],[0,38],[-38,-20],[38,-20],[-38,20],[38,20],[-48,0],[48,0],[0,-60],[0,60],[-60,-35],[60,-35]];
       let x,y;
-      for(const [dx,dy] of candidates){x=clamp(ax+dx,10,c.clientWidth-10);y=clamp(ay+dy,10,c.clientHeight-10);if(used.every(p=>Math.hypot(p.x-x,p.y-y)>=19))break;}
+      for(const [dx,dy] of candidates){x=clamp(ax+dx,10,c.clientWidth-10);y=clamp(ay+dy,10,c.clientHeight-10);if(used.every(p=>Math.hypot(p.x-x,p.y-y)>=25)&&cp060Items.every(p=>Math.hypot(p.x/sx-x,p.y/sy-y)>=22))break;}
       used.push({x,y});
       if(Math.hypot(x-ax,y-ay)>2){ctx.strokeStyle='#bae6fd';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(ax,ay);ctx.lineTo(x,y);ctx.stroke();}
       ctx.fillStyle='#0284c7';ctx.strokeStyle='#e0f2fe';ctx.lineWidth=1.2;ctx.beginPath();ctx.arc(x,y,8.5,0,Math.PI*2);ctx.fill();ctx.stroke();
@@ -1146,7 +1147,8 @@ ctx.drawImage(cp061Crab,9,-13,43,25);
     ctx.stroke();
 
     // Draw Slider and physically attach Sputnik sinker directly to the slider's bottom ring
-    const attachPt = drawSlider(sliderX, sliderY, state.slider);
+    const sliderAngle = Math.atan2(swivelY-lineCtrlY, swivelX-lineCtrlX);
+    const attachPt = drawSlider(sliderX, sliderY, state.slider, sliderAngle);
     // Held: -0.26 rad (legs dug forward/down toward line); Retrieve: +2.88 rad (~180 deg flip so nose faces upper-left pull & legs trail away right)
     const sputnikAngle = -0.26 + liftAmt * Math.PI;
     drawSputnik(attachPt.x, attachPt.y, sputnikAngle, clawFlip, state.weight);
@@ -1174,7 +1176,7 @@ ctx.drawImage(cp061Crab,9,-13,43,25);
         const items=[
           {title:'Braided Main Line',sub:'30–50 lb surf braid',tx:lineCtrlX,ty:lineCtrlY},
           {title:`${state.weight} oz Sputnik Sinker`,sub:state.action==='retrieve'?'Claws flipped away from pull':'Attached to slider ring',tx:attachPt.x-45,ty:attachPt.y+16},
-          {title:state.slider==='clip'?'Sinker Slide Clip':'Tube / 3-Way Slider',sub:'Free-sliding braid bore',tx:sliderX,ty:sliderY-5},
+          {title:state.slider==='clip'?'Sinker Slide Clip':'Tube / 3-Way Slider',sub:'Free-sliding braid bore',tx:sliderX,ty:sliderY},
           {title:'Shock Bead & Swivel',sub:'Protects knot & stops slide',tx:swivelX,ty:swivelY-5},
           {title:baitNames[state.bait],sub:`${state.leader}" fluorocarbon leader`,tx:baitX+20,ty:baitY-10}
         ];
@@ -1192,7 +1194,7 @@ ctx.drawImage(cp061Crab,9,-13,43,25);
         const col5X = Math.min(W - cw - 16, col4X + cw + 12);
         drawCard(col1X,tier1Y,cw,ch,lineCtrlX,lineCtrlY,'Braided Main Line','30–50 lb surf braid');
         drawCard(col2X,tier2Y,cw,ch,attachPt.x-45,attachPt.y+16,`${state.weight} oz Sputnik Sinker`,state.action==='retrieve'?'Claws flipped away from pull':'Attached to slider ring');
-        drawCard(col3X,tier1Y,cw,ch,sliderX,sliderY-5,state.slider==='clip'?'Sinker Slide Clip':'Tube / 3-Way Slider','Free-sliding braid bore');
+        drawCard(col3X,tier1Y,cw,ch,sliderX,sliderY,state.slider==='clip'?'Sinker Slide Clip':'Tube / 3-Way Slider','Free-sliding braid bore');
         drawCard(col4X,tier2Y,cw,ch,swivelX,swivelY-5,'Shock Bead & Swivel','Protects knot & stops slide');
         drawCard(col5X,tier1Y,cw,ch,baitX+20,baitY-10,baitNames[state.bait],`${state.leader}" fluorocarbon leader`);
       }
