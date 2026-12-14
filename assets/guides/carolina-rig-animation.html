@@ -668,7 +668,7 @@ const cp061Shrimp = new Image(); cp061Shrimp.src="data:image/webp;base64,UklGRpI
   function baitPalette(){return (state.bait==='paddletail'?palettes.paddletail:palettes.soft)[state.colorIndex||0];}
   function metallicHook(path,width=2.1){ctx.save();ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle='#18232d';ctx.lineWidth=width+1.4;ctx.stroke(path);const g=ctx.createLinearGradient(0,-3,0,22);g.addColorStop(0,'#f7fafc');g.addColorStop(.24,'#77838e');g.addColorStop(.48,'#dce5eb');g.addColorStop(.75,'#56636e');g.addColorStop(1,'#b9c5ce');ctx.strokeStyle=g;ctx.lineWidth=width;ctx.stroke(path);ctx.restore();}
   function liveHook(){const p=new Path2D('M2.5 0 L13 0 C19 0 22 4 21 9 C20 15 12 17 9 12 Q7 9 10 7 L13 5 M10 7 L10 9');metallicHook(p,1.45);}
-  function ewgHook(){const p=new Path2D('M2.5 0 L13 0 L16 4 L19 4 L19 10 C23 17 36 17 40 10 Q43 4 39 -3 L34 -9 M37 -5 L37 -1');ctx.save();ctx.beginPath();ctx.rect(-5,-20,21,50);ctx.rect(16,8,35,20);ctx.rect(33,-15,15,23);ctx.clip();metallicHook(p,1.25);ctx.restore();}
+  function ewgHook(){const belly=state.bait==='creature'?8:state.bait==='worm'?6:9;const back=state.bait==='creature'?-2:state.bait==='worm'?0:-3;metallicHook(new Path2D('M2.5 0 L5 0'),1.25);metallicHook(new Path2D('M11 '+belly+' C15 '+(belly+8)+' 29 '+(belly+8)+' 33 '+belly+' Q36 4 32 '+back),1.25);metallicHook(new Path2D('M32 '+back+' L28 '+(back-7)+' M30 '+(back-4)+' L30 '+(back-1)),1.25);}
   function drawHookAndBait(x, y, angle, t) {
     ctx.save();
     ctx.translate(x, y);
@@ -791,7 +791,7 @@ ctx.save();ctx.translate(15,3);const sw=cp061Mullet.naturalWidth,sh=cp061Mullet.
 
     } else if (state.bait === 'worm' || state.bait === 'creature') {
       ctx.save();
-      ctx.translate(14, 3);
+      ctx.translate(4, 0);
       const worm=state.bait==='worm';
       const wave=x=>Math.sin(t*5-x*.17)*Math.max(0,x-24)*.16;
       const g=ctx.createLinearGradient(0,-7,0,8);
@@ -818,7 +818,7 @@ ctx.save();ctx.translate(15,3);const sw=cp061Mullet.naturalWidth,sh=cp061Mullet.
     } else {
       // Soft Plastic Paddle-Tail Swimbait
       ctx.save();
-      ctx.translate(14, 3);
+      ctx.translate(4, 0);
       const tailKick = Math.sin(t * (5.5 + state.current * 2.2)) * 5;
 
 ctx.save();
@@ -1183,7 +1183,7 @@ const p=ctx.createLinearGradient(41,-6+tailKick,49,7+tailKick);p.addColorStop(0,
     // 6. Striking Redfish during Fish Strike mode
     if (state.mode === 'strike') {
       const approach = Math.max(0, (1 - state.strikeProgress * 3.2)) * 90;
-      const biteOffset = ['paddletail','worm','creature'].includes(state.bait) ? 39 : 17;
+      const biteOffset = ['paddletail','worm','creature'].includes(state.bait) ? 30 : 17;
       const biteY = ['paddletail','worm','creature'].includes(state.bait) ? 3 : 4;
       const mouthX = hookX + Math.cos(baitAngle)*biteOffset - Math.sin(baitAngle)*biteY;
       const mouthY = hookY + Math.sin(baitAngle)*biteOffset + Math.cos(baitAngle)*biteY;
