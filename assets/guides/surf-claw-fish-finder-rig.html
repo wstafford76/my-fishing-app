@@ -215,6 +215,8 @@ button{white-space:normal;max-width:100%;overflow-wrap:anywhere}
 </head>
 <body>
 <script>
+function cp061Metal(ctx,gold=false){const g=ctx.createLinearGradient(-12,-22,25,22);g.addColorStop(0,gold?'#fff2ad':'#f8fafc');g.addColorStop(.25,gold?'#a77922':'#64748b');g.addColorStop(.5,gold?'#ffe184':'#e2e8f0');g.addColorStop(.78,gold?'#92641c':'#475569');g.addColorStop(1,gold?'#facc15':'#cbd5e1');return g;}
+
 if (new URLSearchParams(window.location.search).get('embed') === '1') document.body.classList.add('embed-mode');
 </script>
 
@@ -618,7 +620,7 @@ function drawBait(x, y, type, sway) {
     ctx.rotate(sway * 0.06);
 
     // Forged circle hook
-    ctx.strokeStyle = '#cbd5e1';
+    ctx.strokeStyle = cp061Metal(ctx);
     ctx.lineWidth = 2.1;
     ctx.beginPath();
     ctx.moveTo(0, 0);
@@ -738,7 +740,7 @@ ctx.drawImage(cp061Crab,9,-13,43,25);
     } else if (cp061Shrimp.complete && cp061Shrimp.naturalWidth) {
       ctx.drawImage(cp061Shrimp, 7, -13, 52, 26);
       // Keep the circle hook visible in front of the bait.
-      ctx.strokeStyle = '#cbd5e1';
+      ctx.strokeStyle = cp061Metal(ctx);
       ctx.lineWidth = 2.1;
       ctx.beginPath();
       ctx.moveTo(0, 0);
