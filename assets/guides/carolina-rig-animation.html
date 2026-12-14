@@ -666,6 +666,9 @@ const cp061Shrimp = new Image(); cp061Shrimp.src="data:image/webp;base64,UklGRpI
   function refreshColors(){const p=state.bait==='paddletail'?palettes.paddletail:palettes.soft;colorWrap.hidden=!['paddletail','worm','creature'].includes(state.bait);colorSelect.replaceChildren(...p.map((v,i)=>new Option(v[0],i)));state.colorIndex=0;}
   colorSelect.addEventListener('change',()=>state.colorIndex=Number(colorSelect.value));
   function baitPalette(){return (state.bait==='paddletail'?palettes.paddletail:palettes.soft)[state.colorIndex||0];}
+  function metallicHook(path,width=2.1){ctx.save();ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle='#18232d';ctx.lineWidth=width+1.4;ctx.stroke(path);const g=ctx.createLinearGradient(0,-3,0,22);g.addColorStop(0,'#f7fafc');g.addColorStop(.24,'#77838e');g.addColorStop(.48,'#dce5eb');g.addColorStop(.75,'#56636e');g.addColorStop(1,'#b9c5ce');ctx.strokeStyle=g;ctx.lineWidth=width;ctx.stroke(path);ctx.restore();}
+  function liveHook(){const p=new Path2D('M2.5 0 L15 0 C25 0 27 15 17 17 C9 19 5 11 9 6 L13 4 M10 5.5 L9 9');metallicHook(p);}
+  function ewgHook(){const p=new Path2D('M2.5 0 L14 0 L16 5 L20 5 L20 12 C24 23 43 23 46 12 Q48 5 42 1 L37 -2 M41 0 L40 2');metallicHook(p,1.8);}
   function drawHookAndBait(x, y, angle, t) {
     ctx.save();
     ctx.translate(x, y);
@@ -679,12 +682,7 @@ const cp061Shrimp = new Image(); cp061Shrimp.src="data:image/webp;base64,UklGRpI
     ctx.arc(0, 0, 2.5, 0, Math.PI * 2);
     ctx.stroke();
 
-    ctx.beginPath();
-    ctx.moveTo(2.5, 0);
-    ctx.lineTo(15, 0);
-    ctx.bezierCurveTo(25, 0, 27, 15, 17, 17);
-    ctx.bezierCurveTo(9, 19, 5, 11, 9, 6);ctx.lineTo(13,4);
-    ctx.stroke();
+    liveHook();
 
     }
 
@@ -695,7 +693,7 @@ const cp061Shrimp = new Image(); cp061Shrimp.src="data:image/webp;base64,UklGRpI
       const sw=cp061Shrimp.naturalWidth,sh=cp061Shrimp.naturalHeight;
       for(let i=0;i<sw;i++){const u=i/sw;ctx.drawImage(cp061Shrimp,i,0,1,sh,-5+u*52,-12+Math.sin(t*7-u*3)*Math.max(0,u-.48)*7,52/sw+.25,26);}
       ctx.restore();
-      ctx.strokeStyle='#d3e0ea';ctx.lineWidth=2.1;ctx.beginPath();ctx.moveTo(2.5,0);ctx.lineTo(15,0);ctx.bezierCurveTo(25,0,27,15,17,17);ctx.bezierCurveTo(9,19,5,11,9,6);ctx.lineTo(13,4);ctx.stroke();
+      ctx.strokeStyle='#d3e0ea';ctx.lineWidth=2.1;liveHook();
     } else if (state.bait === 'shrimp') {
       // Live Shrimp pinned under horn
       ctx.save();
@@ -816,9 +814,7 @@ ctx.save();ctx.translate(15,3);const sw=cp061Mullet.naturalWidth,sh=cp061Mullet.
       ctx.restore();
       ctx.save();ctx.strokeStyle='#d3e0ea';ctx.lineWidth=1.8;ctx.lineCap='round';ctx.lineJoin='round';
       ctx.beginPath();ctx.arc(0,0,2.5,0,Math.PI*2);ctx.stroke();
-      ctx.beginPath();ctx.moveTo(2.5,0);ctx.lineTo(14,0);ctx.lineTo(16,5);ctx.lineTo(20,5);ctx.lineTo(20,12);
-      ctx.bezierCurveTo(24,23,43,23,46,12);ctx.quadraticCurveTo(48,5,42,1);ctx.lineTo(37,-2);ctx.stroke();
-      ctx.beginPath();ctx.moveTo(37,-2);ctx.lineTo(41,0);ctx.lineTo(40,2);ctx.stroke();ctx.restore();
+      ewgHook();ctx.restore();
     } else {
       // Soft Plastic Paddle-Tail Swimbait
       ctx.save();
@@ -837,9 +833,7 @@ const p=ctx.createLinearGradient(41,-6+tailKick,49,7+tailKick);p.addColorStop(0,
       ctx.save();
       ctx.strokeStyle='#d3e0ea';ctx.lineWidth=1.8;ctx.lineCap='round';ctx.lineJoin='round';
       ctx.beginPath();ctx.arc(0,0,2.5,0,Math.PI*2);ctx.stroke();
-      ctx.beginPath();ctx.moveTo(2.5,0);ctx.lineTo(14,0);ctx.lineTo(16,5);ctx.lineTo(20,5);ctx.lineTo(20,12);
-      ctx.bezierCurveTo(24,23,43,23,46,12);ctx.quadraticCurveTo(48,5,42,1);ctx.lineTo(37,-2);ctx.stroke();
-      ctx.beginPath();ctx.moveTo(37,-2);ctx.lineTo(41,0);ctx.lineTo(40,2);ctx.stroke();
+      ewgHook();
       ctx.restore();
     }
 
