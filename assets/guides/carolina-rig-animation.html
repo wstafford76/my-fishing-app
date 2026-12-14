@@ -689,11 +689,11 @@ const cp061Shrimp = new Image(); cp061Shrimp.src="data:image/webp;base64,UklGRpI
     const wiggle = Math.sin(t * (3.2 + state.current * 1.6)) * 0.14;
 
     if (state.bait === 'shrimp' && cp061Shrimp.complete && cp061Shrimp.naturalWidth) {
-      ctx.save();ctx.translate(14,4);ctx.rotate(wiggle*.6);
+      ctx.save();ctx.translate(9,9);ctx.rotate(wiggle*.6);
       const sw=cp061Shrimp.naturalWidth,sh=cp061Shrimp.naturalHeight;
       for(let i=0;i<sw;i++){const u=i/sw;ctx.drawImage(cp061Shrimp,i,0,1,sh,-5+u*52,-12+Math.sin(t*7-u*3)*Math.max(0,u-.48)*7,52/sw+.25,26);}
       ctx.restore();
-      ctx.strokeStyle='#d3e0ea';ctx.lineWidth=2.1;liveHook();
+      ctx.save();ctx.beginPath();ctx.rect(0,8,30,20);ctx.clip();liveHook();ctx.restore();ctx.save();metallicHook(new Path2D('M9 12 Q7 9 10 7 L13 5 M10 7 L10 9'),1.45);ctx.restore();
     } else if (state.bait === 'shrimp') {
       // Live Shrimp pinned under horn
       ctx.save();
