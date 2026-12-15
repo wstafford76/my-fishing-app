@@ -252,6 +252,7 @@ button{white-space:normal;max-width:100%;overflow-wrap:anywhere}
   </div>
 </div>
 
+<script src="../moduscast-art.js"></script>
 <script>
 (function() {
   const canvas = document.getElementById('rigCanvas');
@@ -612,72 +613,9 @@ button{white-space:normal;max-width:100%;overflow-wrap:anywhere}
     ctx.restore();
   }
 
-  function drawTrebleHook(x, y, angle, scale) {
-    ctx.save();
-    ctx.translate(x, y);
-    ctx.rotate(angle);
-    ctx.scale(scale, scale);
+  function drawTrebleHook(x,y,angle,scale){ctx.save();ctx.translate(x,y);ctx.rotate(angle);ModusCastArt.paintTreble(ctx,{scale});ctx.restore();}
 
-    ctx.strokeStyle = '#c5d2de';
-    ctx.lineWidth = 2;
-    ctx.lineCap = 'round';
-
-    // Main shank
-    ctx.beginPath();
-    ctx.moveTo(0, 0);
-    ctx.lineTo(14, 0);
-    ctx.stroke();
-
-    // Top bend & barb
-    ctx.beginPath();
-    ctx.moveTo(14, 0);
-    ctx.bezierCurveTo(21, 0, 22, -10, 14, -10);
-    ctx.lineTo(11, -8);
-    ctx.stroke();
-
-    // Bottom bend & barb
-    ctx.beginPath();
-    ctx.moveTo(14, 0);
-    ctx.bezierCurveTo(21, 0, 22, 10, 14, 10);
-    ctx.lineTo(11, 8);
-    ctx.stroke();
-
-    // Center third tine foreshortened
-    ctx.strokeStyle = '#8ea2b5';
-    ctx.lineWidth = 1.6;
-    ctx.beginPath();
-    ctx.moveTo(13, 0);
-    ctx.bezierCurveTo(19, 1, 19, 5, 13, 5);
-    ctx.stroke();
-
-    ctx.restore();
-  }
-
-  function drawSingleInlineHook(x, y, angle, scale, pointUp) {
-    ctx.save();
-    ctx.translate(x, y);
-    ctx.rotate(angle);
-    ctx.scale(scale, pointUp ? 1 : -1);
-
-    // Eye
-    ctx.strokeStyle = '#c5d2de';
-    ctx.lineWidth = 1.8;
-    ctx.beginPath();
-    ctx.arc(2, 0, 2.2, 0, Math.PI * 2);
-    ctx.stroke();
-
-    // Wide-gap inline hook bend
-    ctx.lineWidth = 2.2;
-    ctx.lineCap = 'round';
-    ctx.beginPath();
-    ctx.moveTo(4, 0);
-    ctx.lineTo(15, 0);
-    ctx.bezierCurveTo(23, 0, 24, -11, 15, -11);
-    ctx.lineTo(11.5, -8.5);
-    ctx.stroke();
-
-    ctx.restore();
-  }
+  function drawSingleInlineHook(x,y,angle,scale,pointUp){ctx.save();ctx.translate(x,y);ctx.rotate(angle);ctx.scale(1,pointUp?1:-1);ModusCastArt.paintHook(ctx,'j',{scale:scale*0.55});ctx.restore();}
 
 
   // CP-061 v405: the approved lure artwork is a transparent WebP sprite.
