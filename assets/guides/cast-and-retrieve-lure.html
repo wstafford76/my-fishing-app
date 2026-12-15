@@ -695,7 +695,8 @@ button{white-space:normal;max-width:100%;overflow-wrap:anywhere}
   }
   function getPhotorealFinish(row, color) {
     if (!approvedLureSprite.complete || approvedLureSprite.naturalWidth !== 192) return null;
-    if (finishCache.has(color)) return finishCache.get(color);
+    const cacheKey=row+':'+color;
+    if (finishCache.has(cacheKey)) return finishCache.get(cacheKey);
     const option=COLORWAYS[color], tile=document.createElement('canvas');
     tile.width=192; tile.height=64;
     const painter=tile.getContext('2d',{willReadFrequently:true});
@@ -744,7 +745,7 @@ button{white-space:normal;max-width:100%;overflow-wrap:anywhere}
       }
     }
     painter.putImageData(pixels,0,0);
-    finishCache.set(color,tile);
+    finishCache.set(cacheKey,tile);
     return tile;
   }
   function drawApprovedBody(row,w,h) {
