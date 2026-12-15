@@ -383,13 +383,40 @@ function renderMarkers(a,fishAnchor){
  {x:base+space*.6,y:H*.70,ax:a.tailX,ay:a.tailY,name:'Moving tail'},
  {x:base+space*1.8,y:H*.68,ax:fishAnchor?.x??a.tailX+42,ay:fishAnchor?.y??a.Y,name:'Fish response'}
  ];
- for(let i=0;i<pts.length;i++){
- const p=pts[i]; if(i===5&&state.mode!=='strike')continue;
- const x=clamp(p.x,13,W-13),y=clamp(p.y,13,H-13);
- ctx.strokeStyle='rgba(197,230,245,.62)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(p.ax,p.ay);ctx.lineTo(x,y);ctx.stroke();
- ctx.fillStyle='#137bb8';ctx.strokeStyle='#e5f6ff';ctx.lineWidth=1.3;ctx.beginPath();ctx.arc(x,y,10,0,Math.PI*2);ctx.fill();ctx.stroke();
- ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='700 11px system-ui';ctx.fillStyle='#fff';ctx.fillText(String(i+1),x,y+.2);
+
+ function cp061Place(anchors,w,h,radius=8.5,preferred=null){
+ const margin=radius+6, gap=radius*2+15, clearance=radius+24;
+ const positions=[];
+ const finite=p=>Number.isFinite(p.x)&&Number.isFinite(p.y);
+ const clamp=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
+ for(let i=0;i<anchors.length;i++){
+  const a=anchors[i]; if(!finite(a)||w<margin*2||h<margin*2){positions.push(null);continue;}
+  const pref=preferred&&preferred[i];
+  const side=a.x<w*.5?-1:1;
+  const angles=[side<0?Math.PI:0,-Math.PI/2,Math.PI/2,side<0?0:Math.PI,-Math.PI/4,-3*Math.PI/4,Math.PI/4,3*Math.PI/4];
+  const valid=(x,y)=>anchors.every(p=>!finite(p)||Math.hypot(x-p.x,y-p.y)>=clearance)&&positions.every(p=>!p||Math.hypot(x-p.x,y-p.y)>=gap);
+  let best=null,score=Infinity;
+  const offer=(x,y,bias=0)=>{
+   x=clamp(x,margin,w-margin);y=clamp(y,margin,h-margin);
+   if(!valid(x,y))return;
+   const cost=Math.hypot(x-a.x,y-a.y)+bias;
+   if(cost<score){score=cost;best={x,y};}
+  };
+  if(pref&&finite(pref)&&valid(pref.x,pref.y)&&pref.x>=margin&&pref.x<=w-margin&&pref.y>=margin&&pref.y<=h-margin){positions.push(pref);continue;}
+  for(const d of [42,54,68,84,104,128,156,190]){
+   for(let j=0;j<angles.length;j++)offer(a.x+Math.cos(angles[j])*d,a.y+Math.sin(angles[j])*d,j*.18);
+   if(best&&score<d+8)break;
+  }
+  if(!best){for(let y=margin;y<=h-margin;y+=12)for(let x=margin;x<=w-margin;x+=12)offer(x,y);}
+  positions.push(best);
  }
+ return positions;
+}
+ const visible=pts.filter((p,i)=>i!==5||state.mode==='strike');
+ const anchors=visible.map(p=>({x:p.ax,y:p.ay}));
+ const positions=cp061Place(anchors,W,H,10,visible);
+ positions.forEach((p,i)=>{if(!p)return;const a=anchors[i],d=Math.hypot(p.x-a.x,p.y-a.y);ctx.strokeStyle='rgba(197,230,245,.62)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(p.x-(p.x-a.x)*11/d,p.y-(p.y-a.y)*11/d);ctx.stroke();});
+ positions.forEach((p,i)=>{if(!p)return;const {x,y}=p;ctx.fillStyle='#137bb8';ctx.strokeStyle='#e5f6ff';ctx.lineWidth=1.3;ctx.beginPath();ctx.arc(x,y,10,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='700 11px system-ui';ctx.fillStyle='#fff';ctx.fillText(String(i+1),x,y+.2);});
 }
 function frameDraw(now){
  const dt=clamp((now-(prev||now))/1000,0,.045);prev=now;
