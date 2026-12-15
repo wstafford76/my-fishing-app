@@ -39,41 +39,87 @@
 'use strict';
 const canvas=document.getElementById('scene'),ctx=canvas.getContext('2d'),root=document.body;
 const colors={
-paddle:[['Pearl White','#e0e8e8','#ffffff','#c5d4d8'],['Natural Shad','#526c7b','#d4e5ea','#a2b7c4'],['Chartreuse / Pearl','#91b52e','#f5f6e1','#cde92e'],['Ayu / Smelt','#536b54','#e1d8b2','#b4c19a'],['Bluegill','#526e64','#c6b57f','#98ac56'],['Pink / Chartreuse','#e34b9b','#fbd5e7','#b4f033']],
-jerk:[['Pearl / Silver','#becbd5','#f7f8f3','#d2e2eb'],['Smokin Shad','#4b627b','#aabcc7','#8c9baf'],['Arkansas Shiner','#5480a9','#e4ecf0','#6ac7e8'],['Baby Bass','#597751','#d6e2b3','#91ab78'],['Black / Gold','#252c33','#d5a655','#565052'],['Chartreuse / Pearl','#c2de40','#f8f9e6','#cedd57']],
+paddle:[['Pearl White','#e0e8e8','#ffffff','#c5d4d8'],['Natural Shad','#526c7b','#d4e5ea','#a2b7c4'],['Chartreuse / Pearl','#f5faf6','#ffffff','#c7f020'],['Ayu / Smelt','#536b54','#e1d8b2','#b4c19a'],['Bluegill','#526e64','#c6b57f','#98ac56'],['Pink / Chartreuse','#e34b9b','#fbd5e7','#b4f033']],
+jerk:[['Pearl / Silver','#becbd5','#f7f8f3','#d2e2eb'],['Smokin Shad','#4b627b','#aabcc7','#8c9baf'],['Arkansas Shiner','#5480a9','#e4ecf0','#6ac7e8'],['Baby Bass','#597751','#d6e2b3','#91ab78'],['Black / Gold','#252c33','#d5a655','#565052'],['Chartreuse / Pearl','#f2f9ef','#fffefa','#caf02b']],
 shrimp:[['Natural Shrimp','#a77b54','#e4cd9e','#a2b37d'],['New Penny','#ad5f33','#e3ae68','#d47734'],['Root Beer / Gold','#62422d','#b8925a','#b68553'],['Glow White','#e1e9df','#ffffff','#d3efdc'],['Pink Shrimp','#db789d','#f6bfd0','#ec91aa'],['Chartreuse','#87b62e','#e4f2a4','#bedb42']],
 grub:[['Pearl White','#cbd9df','#fcf8ed','#f2f4eb'],['Chartreuse','#9ecb28','#e2f390','#c2f22c'],['Smoke / Silver','#5c7186','#c1d0dc','#98a8b8'],['Pumpkinseed','#9e633c','#d6ae6d','#bf8952'],['Black / Blue','#1a233b','#4e72aa','#2451ba'],['Firetiger','#66a747','#f5cd3b','#eb752b']]
 };
 const kinds={paddle:{row:0,name:'Paddle Tail',depth:'Tail vibration on a steady retrieve; heavier head for depth or current.'},jerk:{row:1,name:'Jerk Shad',depth:'Short twitches produce darts, followed by a controlled glide.'},shrimp:{row:2,name:'Shrimp Imitation',depth:'Gentle flutter and backward kick imitate a retreating shrimp.'},grub:{row:3,name:'Curly-Tail Grub',depth:'Slow roll, bottom hop and a fluttering curly tail.'}};
 const state={lure:'paddle',color:0,hook:'jig',mode:'steady',speed:.8,current:.4,labels:true,t:0,cycle:0,strikeClock:0};
 let W=920,H=490,DPR=1,prev=0,frame=0,rockX=0,rockY=0,markers=null,fishMotion=0,fishLoaded=false;
-const art=new Image();art.decoding='async';art.src='../lures/soft-plastic-approved.webp?v=414';
+const art=new Image();art.decoding='async';art.src='../lures/soft-plastic-approved.webp?v=415';
 art.onload=()=>{document.getElementById('loading').hidden=true;document.getElementById('assetFail').hidden=true;artCache.clear();};
 art.onerror=()=>{document.getElementById('loading').hidden=true;document.getElementById('assetFail').hidden=false;};
+// Reuse the EXACT approved shrimp photograph from free-line-live-bait-rig.html.
+// The original artwork is not redrawn: this is the same embedded CP-061 WebP.
+const shrimpArt=new Image();shrimpArt.decoding='async';
+shrimpArt.src='../lures/soft-plastic-shrimp-reused.webp?v=415';
+shrimpArt.onload=()=>{artCache.clear();document.getElementById('assetFail').hidden=true;};
+shrimpArt.onerror=()=>{document.getElementById('assetFail').hidden=false;};
 const fish=new Image();fish.decoding='async';fish.src='data:image/webp;base64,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';fish.onload=()=>{fishLoaded=true;};
 const artCache=new Map();
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),smooth=v=>{const t=clamp(v,0,1);return t*t*(3-2*t);};
 function coloredArt(){
- if(!art.complete||!art.naturalWidth)return null;
+ const shrimp=state.lure==='shrimp', source=shrimp?shrimpArt:art;
+ if(!source.complete || !source.naturalWidth)return null;
  const key=state.lure+':'+state.color;
  if(artCache.has(key))return artCache.get(key);
- const row=kinds[state.lure].row,sw=art.naturalWidth,sh=art.naturalHeight/4;
- const c=document.createElement('canvas');c.width=sw;c.height=Math.round(sh);
- const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(art,0,row*sh,sw,sh,0,0,sw,sh);
- const data=g.getImageData(0,0,sw,c.height),pal=colors[state.lure][state.color];
+ // The default shrimp IS the approved photograph from the other rigs.
+ // No color replacement, tracing, canvas geometry or improvised body parts.
+ if(shrimp && state.color===0){artCache.set(key,source);return source;}
+ const sw=source.naturalWidth,sh=shrimp?source.naturalHeight:Math.round(source.naturalHeight/4);
+ const tile=document.createElement('canvas');tile.width=sw;tile.height=sh;
+ const g=tile.getContext('2d',{willReadFrequently:true});
+ const row=shrimp?0:kinds[state.lure].row;
+ if(shrimp)g.drawImage(source,0,0);
+ else g.drawImage(source,0,row*source.naturalHeight/4,sw,source.naturalHeight/4,0,0,sw,sh);
+ const pixels=g.getImageData(0,0,sw,sh),data=pixels.data;
+ const pal=colors[state.lure][state.color];
  const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
  const top=rgb(pal[1]),bottom=rgb(pal[2]),trim=rgb(pal[3]);
- for(let i=0;i<data.data.length;i+=4){
-   if(data.data[i+3]<8)continue;
-   const x=(i/4)%sw,y=Math.floor(i/4/sw),lum=(data.data[i]*.22+data.data[i+1]*.68+data.data[i+2]*.10)/255;
-   const band=clamp((y/c.height-.28)*1.65,0,1),shine=clamp((lum-.76)*.62,0,.22);
-   const tail=x>sw*.74, scale=.48+lum*.70;
-   for(let j=0;j<3;j++){
-     const hue=(tail?trim[j]:top[j]*(1-band)+bottom[j]*band);
-     data.data[i+j]=Math.round(clamp(hue*scale+(255-hue)*shine,0,255));
-   }
+ // Compute each column's opaque silhouette, so the dorsal color is relative
+ // to the lure body, not the sprite's empty padding or atlas row.
+ const first=new Int16Array(sw),last=new Int16Array(sw);
+ first.fill(sh);last.fill(0);
+ for(let y=0;y<sh;y++)for(let x=0;x<sw;x++){
+   if(data[(y*sw+x)*4+3]>28){if(first[x]>y)first[x]=y;if(last[x]<y)last[x]=y;}
  }
- g.putImageData(data,0,0);artCache.set(key,c);return c;
+ const pearlChartreuse=/Chartreuse\s*\/\s*Pearl/i.test(pal[0]);
+ const purePearl=/^Pearl White$|^Pearl \/ Silver$|^Glow White$/i.test(pal[0]);
+ for(let y=0;y<sh;y++)for(let x=0;x<sw;x++){
+   const at=(y*sw+x)*4,a=data[at+3];if(a<8)continue;
+   const baseLuma=(data[at]*.25+data[at+1]*.64+data[at+2]*.11)/255;
+   const yf=(y-first[x])/Math.max(1,last[x]-first[x]);
+   const dorsal=Math.max(0,1-yf*2.9),tail=x>sw*.77;
+   const bodyMix=clamp((yf-.16)*1.25,0,1);
+   let c0,c1,c2;
+   if(pearlChartreuse){
+      // White/iridescent pearl body; vivid fluorescent chartreuse upper
+      // highlight and paddle, with absolutely no olive base.
+      const chartreuse=tail?1:Math.max(0,dorsal-.25)*.28;
+      const pearl=[244,250,247];
+      c0=pearl[0]*(1-chartreuse)+trim[0]*chartreuse;
+      c1=pearl[1]*(1-chartreuse)+trim[1]*chartreuse;
+      c2=pearl[2]*(1-chartreuse)+trim[2]*chartreuse;
+   }else if(purePearl){
+      const pale=[241,247,244], bright=[255,255,251];
+      c0=pale[0]*(1-bodyMix)+bright[0]*bodyMix;
+      c1=pale[1]*(1-bodyMix)+bright[1]*bodyMix;
+      c2=pale[2]*(1-bodyMix)+bright[2]*bodyMix;
+   }else{
+      const tailMix=tail?.88:0;
+      c0=(top[0]*(1-bodyMix)+bottom[0]*bodyMix)*(1-tailMix)+trim[0]*tailMix;
+      c1=(top[1]*(1-bodyMix)+bottom[1]*bodyMix)*(1-tailMix)+trim[1]*tailMix;
+      c2=(top[2]*(1-bodyMix)+bottom[2]*bodyMix)*(1-tailMix)+trim[2]*tailMix;
+   }
+   // Keep the original highlights, micro-scale patterns and translucent edges.
+   const shade=(pearlChartreuse||purePearl)?.79+baseLuma*.39:.46+baseLuma*.79;
+   const glint=Math.max(0,baseLuma-.8)*.18;
+   data[at]=Math.round(clamp(c0*shade+(255-c0)*glint,0,255));
+   data[at+1]=Math.round(clamp(c1*shade+(255-c1)*glint,0,255));
+   data[at+2]=Math.round(clamp(c2*shade+(255-c2)*glint,0,255));
+ }
+ g.putImageData(pixels,0,0);artCache.set(key,tile);return tile;
 }
 function refreshColors(){
  const sel=document.getElementById('color');sel.replaceChildren(...colors[state.lure].map((p,i)=>new Option(p[0],String(i))));
@@ -105,65 +151,146 @@ function background(){
  for(let i=0;i<48;i++){const x=(i*101.3+state.t*14*(.2+state.current))%W,y=20+(i*47.2)%(bed-30);ctx.fillStyle='rgba(185,232,252,.13)';ctx.beginPath();ctx.arc(x,y,.55+(i%3)*.35,0,Math.PI*2);ctx.fill();}
 }
 function action(){
- const s=state,cycle=s.cycle;
- let y=H*.46,x=0,pitch=0,tail=clamp(s.speed*.8+s.current*.3,.12,1.8),dart=0;
- if(s.mode==='steady'){y+=Math.sin(s.t*2.2)*3;pitch=Math.sin(s.t*2.4)*.026;}
- else if(s.mode==='hop'){const u=cycle%3.8,p=smooth(u/.85),q=smooth((u-.85)/1.6);y=H*.79-38-(u<.85?85*p:u<2.45?85*(1-q):0);pitch=u<.85?-.14*Math.sin(p*Math.PI):u<2.45?.15*Math.sin(q*Math.PI):.03;tail*=u>2.45?.25:.85;}
- else if(s.mode==='pause'){const u=cycle%4.8,p=smooth((u-1.15)/2.15),q=smooth((u-3.65)/1.15);const fall=clamp(p,0,1);y=H*.34+fall*H*.33-(u>3.65?q*H*.33:0);pitch=u<1.15?0:fall*.15-(u>3.65?q*.26:0);tail*=u>1.15&&u<3.65?.35:1;}
- else if(s.mode==='twitch'||s.mode==='strike'){const u=cycle%2.35;
- const pulse=(t,a,r,d)=>t<a?0:t<a+r?smooth((t-a)/r):t<a+r+d?1-smooth((t-a-r)/d):0;
- dart=pulse(u,.18,.14,.26)+.82*pulse(u,.72,.15,.3);
- x=-24*dart;y=H*.47-10*dart+Math.sin(s.t*2.4)*2;pitch=-dart*.12+(s.lure==='shrimp'?dart*.19:0);tail*=.5+dart*1.1;
+ const s=state,cycle=s.cycle,pace=clamp(s.speed,0.1,2.4);
+ let y=H*.46,x=0,pitch=0,tail=clamp(.48+pace*.57+s.current*.2,.42,1.9),dart=0;
+ if(s.mode==='steady'){
+   y+=Math.sin(s.t*2.7)*4;
+   pitch=Math.sin(s.t*2.4)*.042;
+ }else if(s.mode==='hop'){
+   const u=cycle%3.8,p=smooth(u/.85),q=smooth((u-.85)/1.6);
+   y=H*.79-38-(u<.85?85*p:u<2.45?85*(1-q):0);
+   pitch=u<.85?-.2*Math.sin(p*Math.PI):u<2.45?.2*Math.sin(q*Math.PI):.045;
+   tail*=u>2.45?.46:.96;
+ }else if(s.mode==='pause'){
+   const u=cycle%4.8,p=smooth((u-1.15)/2.15),q=smooth((u-3.65)/1.15);
+   const fall=clamp(p,0,1);
+   y=H*.34+fall*H*.33-(u>3.65?q*H*.33:0);
+   pitch=(u<1.15?0:fall*.19-(u>3.65?q*.32:0));
+   tail*=u>1.15&&u<3.65?.58:1;
+   x=Math.sin(s.t*2.3)*5*fall;
+ }else if(s.mode==='twitch'||s.mode==='strike'){
+   const u=cycle%2.35;
+   const pulse=(t,a,r,d)=>t<a?0:t<a+r?smooth((t-a)/r):t<a+r+d?1-smooth((t-a-r)/d):0;
+   dart=pulse(u,.18,.14,.28)+.84*pulse(u,.72,.14,.33);
+   const recoil=Math.sin(s.t*4.4)*4;
+   x=-31*dart+recoil;y=H*.47-13*dart+Math.sin(s.t*2.4)*3;
+   pitch=-dart*.17+(s.lure==='shrimp'?dart*.26:0);
+   tail*=.56+dart*1.2;
  }
- if(s.lure==='shrimp')tail*=.65;
- if(s.lure==='jerk'&&s.mode!=='twitch'&&s.mode!=='strike')tail*=.25;
+ if(s.lure==='shrimp'){pitch+=Math.sin(s.t*4.9)*.064;tail*=.97;}
+ if(s.lure==='jerk'){pitch+=.048*Math.sin(s.t*5.1)+dart*.035;tail*=.84+dart*.26;}
+ if(s.lure==='grub')tail*=1.13;
  return {x,y,pitch,tail,dart};
 }
 function line(a,b,c,d,width=1,col='#b8e9fc'){ctx.strokeStyle=col;ctx.lineWidth=width;ctx.beginPath();ctx.moveTo(a,b);ctx.lineTo(c,d);ctx.stroke();}
-function hookHardware(left,top){
- // The connection ring and metal hook occupy the lure nose and upper third.
- ctx.save();ctx.strokeStyle='#dde8ed';ctx.lineWidth=2.3;ctx.lineCap='round';ctx.lineJoin='round';
- ctx.beginPath();ctx.moveTo(-81,2);ctx.lineTo(-45,2);ctx.lineTo(10,4);ctx.quadraticCurveTo(28,5,27,-12);ctx.stroke();
- ctx.beginPath();ctx.moveTo(27,-12);ctx.lineTo(22,-8);ctx.stroke();
- if(state.hook==='weighted'){const g=ctx.createLinearGradient(-28,9,-28,27);g.addColorStop(0,'#eef1ed');g.addColorStop(.5,'#8b9da5');g.addColorStop(1,'#3f535e');ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(-26,19,17,7,-.1,0,Math.PI*2);ctx.fill();}
- ctx.strokeStyle='#d8eef7';ctx.lineWidth=2;ctx.beginPath();ctx.arc(-87,-4,4,0,Math.PI*2);ctx.stroke();
- if(state.hook==='jig'){
-  const g=ctx.createRadialGradient(-91,-14,2,-88,-3,15);g.addColorStop(0,'#f0f4f5');g.addColorStop(.35,'#97a7b1');g.addColorStop(1,'#455461');
-  ctx.fillStyle=g;ctx.beginPath();ctx.arc(-87,1,11.5,0,Math.PI*2);ctx.fill();
-  ctx.strokeStyle='#dcecf5';ctx.lineWidth=2;ctx.beginPath();ctx.arc(-88,-15,3.6,0,Math.PI*2);ctx.stroke();
+function hookHardware(){
+ ctx.save();ctx.lineCap='round';ctx.lineJoin='round';
+ const exposed=state.hook==='jig';
+ const metal=ctx.createLinearGradient(0,-29,0,27);
+ metal.addColorStop(0,'#222f39');metal.addColorStop(.35,'#657681');
+ metal.addColorStop(.53,'#293640');metal.addColorStop(1,'#111e28');
+ // Draw the actual offset/J hook silhouette: shank, gap, rounded bend,
+ // upward-facing sharpened point, and small retaining barb.
+ const path=()=>{
+   ctx.beginPath();
+   ctx.moveTo(-87,1);
+   ctx.lineTo(exposed?-10:-31,2);
+   if(!exposed){ctx.lineTo(-21,-6);ctx.lineTo(8,-4);}
+   ctx.lineTo(22,3);
+   ctx.bezierCurveTo(43,4,52,18,44,23);
+   ctx.bezierCurveTo(35,29,28,21,30,12);
+   ctx.quadraticCurveTo(32,-9,38,exposed?-28:-22);
+ };
+ ctx.strokeStyle='#07141d';ctx.lineWidth=6.4;path();ctx.stroke();
+ ctx.strokeStyle=metal;ctx.lineWidth=3.6;path();ctx.stroke();
+ // Distinct sharpened hook point and inward barb.
+ ctx.strokeStyle='#101d26';ctx.lineWidth=2.8;ctx.beginPath();
+ ctx.moveTo(38,exposed?-28:-22);ctx.lineTo(31,exposed?-21:-16);ctx.stroke();
+ ctx.strokeStyle='#748b97';ctx.lineWidth=1.0;ctx.beginPath();ctx.moveTo(38,-25);ctx.lineTo(35,-19);ctx.stroke();
+ // Weighted swimbait hook has its keel weight BELOW the body's belly.
+ if(state.hook==='weighted'){
+  const keel=ctx.createLinearGradient(-37,13,-37,31);
+  keel.addColorStop(0,'#6f808a');keel.addColorStop(.55,'#485863');keel.addColorStop(1,'#1e303d');
+  ctx.fillStyle=keel;ctx.strokeStyle='#111b22';ctx.lineWidth=1.4;
+  ctx.beginPath();ctx.ellipse(-29,20,18,8,-.12,0,Math.PI*2);ctx.fill();ctx.stroke();
  }
+ // Jighead is attached at the lure's nose, not floating over the bait.
+ if(exposed){
+   const g=ctx.createRadialGradient(-93,-6,2,-90,0,12);
+   g.addColorStop(0,'#aebfc6');g.addColorStop(.42,'#71818c');g.addColorStop(1,'#273641');
+   ctx.fillStyle=g;ctx.strokeStyle='#19252e';ctx.lineWidth=2;
+   ctx.beginPath();ctx.arc(-91,0,11,0,Math.PI*2);ctx.fill();ctx.stroke();
+ }
+ // Actual closed ring, not a horizontal white mark.
+ ctx.fillStyle='#07141c';ctx.strokeStyle='#4e6978';ctx.lineWidth=2.9;
+ ctx.beginPath();ctx.ellipse(-95,-14,4.6,5.3,-.17,0,Math.PI*2);ctx.fill();ctx.stroke();
+ ctx.strokeStyle='#a6bbc3';ctx.lineWidth=.8;ctx.beginPath();ctx.arc(-95,-14,3.5,-.9,.9);ctx.stroke();
  ctx.restore();
 }
 function drawBait(k){
- const photo=coloredArt();const X=W*.50+k.x,Y=k.y;
- const scale=clamp(W/850,.64,1.08),width=196*scale,height=(state.lure==='grub'?78:state.lure==='shrimp'?68:62)*scale;
- // Dragging through current causes the tail to lag behind the jighead.
+ const photo=coloredArt();const X=W*.5+k.x,Y=k.y;
+ const scale=clamp(W/850,.64,1.08),width=196*scale;
  ctx.save();ctx.translate(X,Y);ctx.rotate(k.pitch);
- const nose=-width*.47, tail=width*.46;
- const rodX=-W*.56,rodY=-H*.22/scale,eyeX=nose-4,eyeY=-18*scale;
- line(rodX,rodY,eyeX,eyeY,1.2,'rgba(190,234,250,.75)');
- // Small FG knot follows the line direction, rather than sitting horizontally.
+ const nose=-width*.48,tail=width*.49;
+ const rodX=-W*.56,rodY=-H*.22/scale,eyeX=-95*scale,eyeY=-14*scale;
+ line(rodX,rodY,eyeX,eyeY,1.3,'rgba(190,234,250,.78)');
  const knotX=rodX*.26+eyeX*.74,knotY=rodY*.26+eyeY*.74;
- ctx.save();ctx.translate(knotX,knotY);
- ctx.rotate(Math.atan2(eyeY-rodY,eyeX-rodX));
- ctx.fillStyle='#85bbd6';ctx.strokeStyle='#193e54';ctx.lineWidth=1;
+ ctx.save();ctx.translate(knotX,knotY);ctx.rotate(Math.atan2(eyeY-rodY,eyeX-rodX));
+ ctx.fillStyle='#7fb4cd';ctx.strokeStyle='#163647';ctx.lineWidth=1;
  ctx.beginPath();ctx.roundRect(-7,-2.1,14,4.2,1.8);ctx.fill();ctx.stroke();ctx.restore();
  ctx.save();ctx.scale(scale,scale);
- // Draw genuine raster artwork in curved source-image strips; do not draw lure bodies with canvas paths.
+ // Preserve the real photograph and deform tiny vertical source strips.
+ // A non-rigid spine transfers motion progressively from the stable nose
+ // through the belly, rear body and free tail (not a single moving cutout).
  if(photo){
-  const pw=photo.width,ph=photo.height;
-  for(let i=0;i<pw;i++){
-    const u=i/pw,amount=state.lure==='jerk'?3:state.lure==='shrimp'?2:10;
-    const bend=Math.pow(clamp((u-.42)/.58,0,1),1.8);
-    const flutter=Math.sin(state.t*(state.lure==='paddle'?10:state.lure==='grub'?8:6)-u*4)*amount*bend*k.tail;
-    ctx.drawImage(photo,i,0,1,ph,-98+i*196/pw,-ph*.5+flutter,196/pw+.4,ph);
-  }
+   const pw=photo.naturalWidth||photo.width,ph=photo.naturalHeight||photo.height;
+   const bodyW=196,bodyH=state.lure==='shrimp'?76:state.lure==='grub'?74:state.lure==='paddle'?64:59;
+   const type=state.lure,t=state.t,s=clamp(k.tail,.28,2.1);
+   const speed=state.speed;
+   const cadence=type==='paddle'?11.8:type==='jerk'?6.8:type==='shrimp'?8.7:12.6;
+   const phase=t*cadence*(.72+speed*.22);
+   const x0=-98;
+   const eyeCurl=type==='jerk'?(k.dart*.30):0;
+   ctx.save();
+   if(type==='jerk')ctx.scale(1,1-.13*Math.min(1,k.dart)); // darting roll
+   for(let i=0;i<pw;i++){
+     const u=i/pw,mid=Math.pow(u,.95),rear=Math.pow(u,2.1);
+     let bodyBend=0,tipBend=0,flutter=0;
+     if(type==='paddle'){
+       bodyBend=Math.sin(phase-u*3.4)*6.2*mid*s;
+       tipBend=Math.sin(phase-u*5.1)*22*rear*s;
+       flutter=Math.sin(phase*1.4-u*7)*3*rear;
+     }else if(type==='jerk'){
+       bodyBend=Math.sin(phase-u*2.8)*5.8*mid*(.72+k.dart);
+       tipBend=Math.sin(phase-3.5*u)*15*rear*(.55+k.dart);
+       flutter=8*rear*(eyeCurl+Math.sin(phase*.65)*.34);
+     }else if(type==='shrimp'){
+       // Soft segmented abdomen contracts while the tail fans backward.
+       bodyBend=Math.sin(phase-u*4)*5.2*mid*s;
+       tipBend=Math.sin(phase*1.25-u*5.4)*15.5*rear*s;
+       flutter=Math.cos(phase*.7-u*3.7)*4*rear;
+     }else{
+       bodyBend=Math.sin(phase-u*3)*5.5*mid*s;
+       tipBend=Math.sin(phase*1.3-u*4.8)*18*rear*s;
+       flutter=Math.sin(phase*1.7-u*6)*5*rear;
+     }
+     // Continuous piecewise image deformation keeps scales, transparent
+     // legs/antennae and molded ribs intact instead of redrawing their shapes.
+     const dy=bodyBend+tipBend+flutter;
+     const stretch=1+.025*Math.sin(phase-u*2)*mid;
+     ctx.drawImage(photo,i,0,1,ph,x0+u*bodyW,-bodyH*.5+dy,bodyW/pw+.44,bodyH*stretch);
+   }
+   ctx.restore();
  }
- // The hardware is drawn on top of the body only where the hook point and jighead remain exposed.
- hookHardware(nose,0);
- ctx.restore();
- ctx.restore();
- return {X,Y,scale,noseX:X+Math.cos(k.pitch)*nose,eyeY:Y-13*scale,tailX:X+Math.cos(k.pitch)*tail,tailY:Y+Math.sin(k.pitch)*tail};
+ // Dark, recognizable J-hook + jighead remain separate from lure photo.
+ hookHardware();
+ ctx.restore();ctx.restore();
+ const rot=Math.cos(k.pitch),sin=Math.sin(k.pitch);
+ return {X,Y,scale,noseX:X+rot*(-95*scale)+sin*(14*scale),
+  eyeY:Y+sin*(-95*scale)+rot*(-14*scale),
+  knotX:X+rot*knotX-sin*knotY,knotY:Y+sin*knotX+rot*knotY,
+  hookX:X+rot*(36*scale)+sin*(25*scale),hookY:Y+sin*(36*scale)-rot*(25*scale),
+  tailX:X+rot*tail,tailY:Y+sin*tail};
 }
 function drawStrike(a){
  if(state.mode!=='strike')return null;
@@ -185,10 +312,10 @@ function renderMarkers(a,fishAnchor){
  const base=W*.5,space=clamp(W*.10,36,94);
  // Fixed badge locations: labels do not chase the lure or jump on each frame.
  const pts=[
- {x:base-space*1.8,y:H*.24,ax:a.noseX-85,ay:a.Y-60,name:'Leader / knot'},
+ {x:base-space*1.8,y:H*.24,ax:a.knotX,ay:a.knotY,name:'Leader / knot'},
  {x:base-space*.5,y:H*.25,ax:a.noseX,ay:a.eyeY,name:'Jighead / weight'},
  {x:base+space*.9,y:H*.25,ax:a.X,ay:a.Y,name:'Soft plastic body'},
- {x:base-space*.9,y:H*.70,ax:a.X+16,ay:a.Y-13,name:'Hook placement'},
+ {x:base-space*.9,y:H*.70,ax:a.hookX,ay:a.hookY,name:'Hook placement'},
  {x:base+space*.6,y:H*.70,ax:a.tailX,ay:a.tailY,name:'Moving tail'},
  {x:base+space*1.8,y:H*.68,ax:fishAnchor?.x??a.tailX+42,ay:fishAnchor?.y??a.Y,name:'Fish response'}
  ];
