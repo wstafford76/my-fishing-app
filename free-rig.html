@@ -296,7 +296,8 @@ function cp061Metal(ctx,gold=false){const g=ctx.createLinearGradient(-12,-22,25,
   }
   bindGroup('modeGroup', 'mode');
   bindGroup('baitGroup', 'bait');
-  bindGroup('colorGroup', 'color');
+  document.getElementById('colorGroup').addEventListener('click',e=>{const btn=e.target.closest('.seg-btn');if(!btn)return;state.color=btn.dataset.val;refreshBaitColors();});
+  document.getElementById('baitGroup').addEventListener('click',e=>{if(e.target.closest('.seg-btn'))refreshBaitColors();});
   bindGroup('weightGroup', 'weight');
   bindGroup('terrainGroup', 'terrain');
 
@@ -412,11 +413,19 @@ function cp061Metal(ctx,gold=false){const g=ctx.createLinearGradient(-12,-22,25,
 
   resetCycle();
 
-  const PALETTES = {
-    gp: { body: '#4b5732', dark: '#2c351b', belly: '#697648', flake: '#181c10', flake2: '#7a5c2e' },
-    wm: { body: '#5a6e3b', dark: '#354520', belly: '#7c9455', flake: '#c92a3e', flake2: '#1b2410' },
-    bb: { body: '#1c212b', dark: '#0e1117', belly: '#2b3954', flake: '#2874e5', flake2: '#4895ff' }
-  };
+  const PALETTES = {"gp":{"body":"#4b5732","dark":"#2c351b","belly":"#697648","flake":"#181c10","flake2":"#7a5c2e"},"wm":{"body":"#5a6e3b","dark":"#354520","belly":"#7c9455","flake":"#c92a3e","flake2":"#1b2410"},"bb":{"body":"#1c212b","dark":"#0e1117","belly":"#2b3954","flake":"#2874e5","flake2":"#4895ff"},"junebug":{"body":"#39274e","dark":"#23172f","belly":"#72518c","flake":"#3cb978","flake2":"#964be5"},"brownorange":{"body":"#75502c","dark":"#3e2b1e","belly":"#be8743","flake":"#e97825","flake2":"#523b21"},"black":{"body":"#181a1d","dark":"#090c0f","belly":"#363a42","flake":"#4d535c","flake2":"#1d2530"},"shad":{"body":"#7d8897","dark":"#455668","belly":"#cfd8df","flake":"#6b849a","flake2":"#e4e8ed"},"pearl":{"body":"#d3dee2","dark":"#9eafb8","belly":"#fffefa","flake":"#e8f1ee","flake2":"#b7c4d0"},"smoke":{"body":"#5e6979","dark":"#313a4a","belly":"#a6b1bf","flake":"#687a8a","flake2":"#d5c0d6"},"goby":{"body":"#6c6850","dark":"#3a3c31","belly":"#9f9366","flake":"#b8955f","flake2":"#41442e"},"chartreuse":{"body":"#a2bd44","dark":"#607424","belly":"#e8f2ad","flake":"#d9e85e","flake2":"#ffffff"}};
+  const NATIONAL_BAIT_COLORS={"craw":[["gp","Green Pumpkin"],["wm","Watermelon Red"],["bb","Black / Blue"],["junebug","Junebug"],["brownorange","Brown / Orange Craw"],["black","Black"]],"minnow":[["shad","Natural Shad"],["pearl","Pearl White"],["smoke","Smoke / Silver"],["goby","Goby"],["chartreuse","Chartreuse / Pearl"],["gp","Green Pumpkin"]],"beaver":[["gp","Green Pumpkin"],["wm","Watermelon Red"],["bb","Black / Blue"],["junebug","Junebug"],["brownorange","Brown / Orange"],["black","Black"]]};
+  const FREE_BAIT_FILTERS={"gp":"hue-rotate(155deg) saturate(.65) brightness(.85)","wm":"hue-rotate(125deg) saturate(1.1) brightness(1.1)","bb":"hue-rotate(320deg) saturate(1.5) brightness(.55)","junebug":"hue-rotate(265deg) saturate(1.3) brightness(.65)","brownorange":"sepia(.8) saturate(1.5) hue-rotate(345deg)","black":"grayscale(1) brightness(.36)","shad":"grayscale(.7) brightness(1.2)","pearl":"grayscale(.85) brightness(1.55)","smoke":"grayscale(.75) brightness(.95)","goby":"sepia(.35) saturate(.65) brightness(.82)","chartreuse":"sepia(.4) saturate(1.7) hue-rotate(18deg) brightness(1.2)"};
+  function refreshBaitColors(){
+    const options=NATIONAL_BAIT_COLORS[state.bait]||NATIONAL_BAIT_COLORS.craw;
+    if(!options.some(([id])=>id===state.color))state.color=options[0][0];
+    const group=document.getElementById('colorGroup');
+    group.replaceChildren(...options.map(([id,name])=>{
+      const btn=document.createElement('button');btn.className='seg-btn'+(id===state.color?' active':'');
+      btn.dataset.val=id;btn.textContent=name;return btn;
+    }));
+  }
+    refreshBaitColors();
 
   function update(dt) {
     if (state.paused) return;
@@ -904,7 +913,7 @@ function cp061Metal(ctx,gold=false){const g=ctx.createLinearGradient(-12,-22,25,
     ctx.lineTo(-2, -2.5);
     ctx.stroke();
 
-    if(!(state.bait==='craw' && cp061Strip('craw',-22,-9,59,18,u=>Math.sin(state.t*5.5-u*3)*u*u*2.5,state.color==='gp'?'hue-rotate(155deg) saturate(0.65) brightness(0.85)':state.color==='wm'?'hue-rotate(125deg) saturate(1.1) brightness(1.1)':'hue-rotate(320deg) saturate(1.5) brightness(0.55)'))) {
+    if(!(state.bait==='craw' && cp061Strip('craw',-22,-9,59,18,u=>Math.sin(state.t*5.5-u*3)*u*u*2.5,FREE_BAIT_FILTERS[state.color]||'none'))) {
     // Soft plastic body (slim, realistic finesse proportions)
     const bodyGrad = ctx.createLinearGradient(0, -6, 0, 6);
     bodyGrad.addColorStop(0, pal.dark);

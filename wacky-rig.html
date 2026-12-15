@@ -244,6 +244,11 @@ button{white-space:normal;max-width:100%;overflow-wrap:anywhere}
         <button class="btn-opt active" data-worm="gp">5" Green Pumpkin</button>
         <button class="btn-opt" data-worm="wm">5" Watermelon Red</button>
         <button class="btn-opt" data-worm="pink">5" Bubblegum / Pink</button>
+        <button class="btn-opt" data-worm="junebug">5" Junebug</button>
+        <button class="btn-opt" data-worm="blackblue">5" Black / Blue</button>
+        <button class="btn-opt" data-worm="shad">5" Natural Shad</button>
+        <button class="btn-opt" data-worm="cinnamon">5" Cinnamon Brown</button>
+        
       </div>
     </div>
     <div class="ctrl-cluster">
@@ -451,6 +456,7 @@ button{white-space:normal;max-width:100%;overflow-wrap:anywhere}
     for(let j=0;j<im.width;j++){const u=j/im.width;const q=curve(u);ctx.drawImage(im,j,0,1,im.height,x+u*w,y+q,w/im.width+.3,h);}
     ctx.restore();return true;
   }
+  const WACKY_ART_FILTERS={pink:'hue-rotate(35deg) saturate(1.4) brightness(1.5)',wm:'hue-rotate(125deg) saturate(1.1) brightness(1.1)',gp:'hue-rotate(155deg) saturate(.65) brightness(.85)',junebug:'hue-rotate(270deg) saturate(1.5) brightness(.75)',blackblue:'hue-rotate(310deg) saturate(1.4) brightness(.65)',shad:'grayscale(.85) brightness(1.25)',cinnamon:'sepia(.75) saturate(.8) brightness(.8)'};
   function drawWackyWormAndHook(cx, cy, tiltAngle, flexAmt, wormType, rigType, weightType) {
     ctx.save();
     ctx.translate(cx, cy);
@@ -474,6 +480,10 @@ button{white-space:normal;max-width:100%;overflow-wrap:anywhere}
         flake1: '#ef4444',
         flake2: '#090d16'
       },
+      junebug: {top:'#271a39',mid:'#49305e',bot:'#745287',stroke:'#21152e',flake1:'#36a85c',flake2:'#9e77dd'},
+      blackblue: {top:'#101725',mid:'#263a62',bot:'#415d87',stroke:'#0c1525',flake1:'#216db7',flake2:'#68a7ed'},
+      shad: {top:'#5b7186',mid:'#9dabb7',bot:'#d4dfe1',stroke:'#42586d',flake1:'#bcc5cc',flake2:'#e7ebed'},
+      cinnamon: {top:'#61432e',mid:'#936849',bot:'#ba946e',stroke:'#4e3324',flake1:'#744c32',flake2:'#cba785'},
       pink: {
         top: '#db2777',
         mid: '#f472b6',
@@ -524,7 +534,7 @@ button{white-space:normal;max-width:100%;overflow-wrap:anywhere}
 
     // 2. Soft Plastic Stickbait Body (Senko-style ribbed cylinder with tapered ends)
     ctx.save();
-    if(!cp061Strip('stick',-62,-5,124,16,u=>Math.pow(2*u-1,2)*(u<.5?leftTipY:rightTipY),wormType==='pink'?'hue-rotate(35deg) saturate(1.4) brightness(1.5)':wormType==='wm'?'hue-rotate(125deg) saturate(1.1) brightness(1.1)':'hue-rotate(155deg) saturate(0.65) brightness(0.85)')) {
+    if(!cp061Strip('stick',-62,-5,124,16,u=>Math.pow(2*u-1,2)*(u<.5?leftTipY:rightTipY),WACKY_ART_FILTERS[wormType]||'none')) {
     const wormGrad = ctx.createLinearGradient(0, -8, 0, 10);
     wormGrad.addColorStop(0, pal.top);
     wormGrad.addColorStop(0.5, pal.mid);

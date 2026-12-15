@@ -483,6 +483,12 @@ function cp061Metal(ctx,gold=false){const g=ctx.createLinearGradient(-12,-22,25,
       label: 'Watermelon Red Flake'
     },
     junebug: {bodyTop:'#39204f',bodyBot:'#21102f',belly:'#593578',flake:'#39ad79',tailTint:'#492762',label:'Junebug (Green Flake)'},
+    blackBlue:{bodyTop:'#18233b',bodyBot:'#0d1525',belly:'#34527d',flake:'#3b82f6',tailTint:'#263b5b',label:'Black / Blue Flake'},
+    oxblood:{bodyTop:'#713844',bodyBot:'#421e2b',belly:'#aa6474',flake:'#c38b87',tailTint:'#743e50',label:'Oxblood'},
+    pearlWhite:{bodyTop:'#e2e8ed',bodyBot:'#b3c3ce',belly:'#ffffff',flake:'#dce7ef',tailTint:'#f1f5f9',label:'Pearl White'},
+    smokePurple:{bodyTop:'#77788b',bodyBot:'#4c4d62',belly:'#b8adc7',flake:'#86629c',tailTint:'#9292a2',label:'Smoke / Purple'},
+    brownOrange:{bodyTop:'#8b5c33',bodyBot:'#56371d',belly:'#c58d51',flake:'#f38b32',tailTint:'#a36830',label:'Brown / Orange'},
+    pumpkinseed:{bodyTop:'#95713b',bodyBot:'#664a28',belly:'#bd945a',flake:'#2c3019',tailTint:'#a77d41',label:'Pumpkinseed'},
     morningDawn: {
       bodyTop: '#e879a8',
       bodyBot: '#94a3b8',
@@ -1447,14 +1453,21 @@ function cp061Metal(ctx,gold=false){const g=ctx.createLinearGradient(-12,-22,25,
     document.querySelectorAll('.mode-btn').forEach((b) => b.classList.toggle('active', b === btn));
   });
 
+  const NATIONAL_WORM_CHOICES={
+    ribbon:[['greenPumpkin','Green Pumpkin','#535b32'],['watermelonRed','Watermelon Red','#4b6b3c'],['junebug','Junebug','#492762'],['blackBlue','Black / Blue','#152445'],['brownOrange','Brown / Orange','#906039'],['pumpkinseed','Pumpkinseed','#997144']],
+    straight:[['greenPumpkin','Green Pumpkin','#535b32'],['watermelonRed','Watermelon Red','#4b6b3c'],['junebug','Junebug','#492762'],['morningDawn','Morning Dawn','#dc7fa3'],['oxblood','Oxblood','#743b48'],['smokePurple','Smoke / Purple','#8d8196']],
+    bubble:[['greenPumpkin','Green Pumpkin','#535b32'],['junebug','Junebug','#492762'],['blackBlue','Black / Blue','#152445'],['morningDawn','Morning Dawn','#dc7fa3'],['pearlWhite','Pearl White','#edf0f4'],['oxblood','Oxblood','#743b48']]
+  };
   function syncWormColors(){
-    const straight=state.worm==='straight'||state.worm==='bubble';
-    const btn=document.querySelector('#colorButtons [data-color="morningDawn"], #colorButtons [data-color="junebug"]');
-    if(!btn)return;
-    const next=straight?'junebug':'morningDawn';
-    if(state.color===btn.dataset.color)state.color=next;
-    btn.dataset.color=next;
-    btn.innerHTML=straight?'<span class="swatch-dot" style="background:#492762;"></span>Junebug':'<span class="swatch-dot" style="background:#d96b98;"></span>Morning Dawn';
+    const choices=NATIONAL_WORM_CHOICES[state.worm]||NATIONAL_WORM_CHOICES.ribbon;
+    if(!choices.some(([id])=>id===state.color))state.color=choices[0][0];
+    const group=document.getElementById('colorButtons');
+    group.replaceChildren(...choices.map(([id,name,hex])=>{
+      const button=document.createElement('button');button.className='opt-btn swatch-btn'+(id===state.color?' active':'');
+      button.dataset.color=id;
+      const dot=document.createElement('span');dot.className='swatch-dot';dot.style.background=hex;
+      button.append(dot,document.createTextNode(name));return button;
+    }));
   }
   syncWormColors();
   document.getElementById('wormButtons').addEventListener('click', (e) => {

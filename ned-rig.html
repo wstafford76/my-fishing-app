@@ -329,38 +329,19 @@ function cp061Metal(ctx,gold=false){const g=ctx.createLinearGradient(-12,-22,25,
     time: 0
   };
 
-  const palettes = {
-    gp: {
-      name: 'Green Pumpkin',
-      bodyTop: '#4e5b31',
-      bodyBot: '#6a7843',
-      belly: '#7c8a50',
-      flake: '#181c10',
-      flake2: '#8a2b1d',
-      head: '#3b4426',
-      headHi: '#5e6b3e'
-    },
-    pbj: {
-      name: 'PB&J',
-      bodyTop: '#4a2836',
-      bodyBot: '#7a4928',
-      belly: '#965d34',
-      flake: '#24101a',
-      flake2: '#a855f7',
-      head: '#3d222e',
-      headHi: '#6b3e52'
-    },
-    pearl: {
-      name: 'Chartreuse / Pearl',
-      bodyTop: '#c4e838',
-      bodyBot: '#e8f1f5',
-      belly: '#ffffff',
-      flake: '#d4af37',
-      flake2: '#94a3b8',
-      head: '#b8e028',
-      headHi: '#e4ff7a'
-    }
-  };
+  const palettes = {"gp":{"name":"Green Pumpkin","bodyTop":"#4e5b31","bodyBot":"#6a7843","belly":"#7c8a50","flake":"#181c10","flake2":"#8a2b1d","head":"#3b4426","headHi":"#5e6b3e"},"pbj":{"name":"PB&J","bodyTop":"#4a2836","bodyBot":"#7a4928","belly":"#965d34","flake":"#24101a","flake2":"#a855f7","head":"#3d222e","headHi":"#6b3e52"},"pearl":{"name":"Chartreuse / Pearl","bodyTop":"#c4e838","bodyBot":"#e8f1f5","belly":"#ffffff","flake":"#d4af37","flake2":"#94a3b8","head":"#b8e028","headHi":"#e4ff7a"},"june":{"name":"Junebug","bodyTop":"#37234a","bodyBot":"#59416d","belly":"#745d87","flake":"#28a570","flake2":"#7b61a1","head":"#301d42","headHi":"#604c76"},"blackblue":{"name":"Black / Blue","bodyTop":"#141926","bodyBot":"#2c3b67","belly":"#455786","flake":"#255bc9","flake2":"#4ca6fa","head":"#11182c","headHi":"#34466d"},"brownorange":{"name":"Brown / Orange Craw","bodyTop":"#664529","bodyBot":"#a77b4e","belly":"#c7985f","flake":"#e47926","flake2":"#513c25","head":"#6f4529","headHi":"#ad6e35"},"coppertruse":{"name":"Coppertruse","bodyTop":"#a16a2f","bodyBot":"#deae41","belly":"#d2df49","flake":"#d0b23e","flake2":"#bdc937","head":"#957128","headHi":"#d7d44a"},"shad":{"name":"Natural Shad","bodyTop":"#606f83","bodyBot":"#aabcc6","belly":"#e4eef1","flake":"#617c91","flake2":"#d0dfe7","head":"#586b7c","headHi":"#b9c7d0"},"smoke":{"name":"Smoke / Purple","bodyTop":"#5b5f70","bodyBot":"#989eac","belly":"#cad0d8","flake":"#80518b","flake2":"#e4c9d8","head":"#505667","headHi":"#aeb4c5"},"goby":{"name":"Natural Goby","bodyTop":"#4e5240","bodyBot":"#767c5d","belly":"#a0a184","flake":"#342f29","flake2":"#ba9666","head":"#49513c","headHi":"#8d9976"},"watermelon":{"name":"Watermelon Red","bodyTop":"#465f36","bodyBot":"#6b8c4c","belly":"#8ca764","flake":"#db3946","flake2":"#364c2b","head":"#405737","headHi":"#8ca25f"},"babybass":{"name":"Baby Bass","bodyTop":"#4b684c","bodyBot":"#9faf84","belly":"#dce3b2","flake":"#435a39","flake2":"#f5f3ce","head":"#506847","headHi":"#acc79c"},"white":{"name":"Pearl White","bodyTop":"#c3cdd3","bodyBot":"#e6edef","belly":"#fffdfa","flake":"#a9b7bc","flake2":"#dbe6e8","head":"#a8b4ba","headHi":"#e0e9ec"}};
+  const NATIONAL_NED_COLORS={"trd":[["gp","Green Pumpkin"],["pbj","PB&J"],["coppertruse","Coppertruse"],["june","Junebug"],["blackblue","Black / Blue"],["goby","Natural Goby"]],"craw":[["gp","Green Pumpkin"],["pbj","PB&J"],["brownorange","Brown / Orange Craw"],["blackblue","Black / Blue"],["watermelon","Watermelon Red"],["june","Junebug"]],"minnow":[["shad","Natural Shad"],["white","Pearl White"],["smoke","Smoke / Purple"],["babybass","Baby Bass"],["pearl","Chartreuse / Pearl"],["gp","Green Pumpkin"]]};
+  const NED_ART_FILTERS={"gp":"hue-rotate(155deg) saturate(.65) brightness(.85)","pbj":"hue-rotate(35deg) saturate(.8) brightness(.85)","pearl":"hue-rotate(165deg) saturate(.65) brightness(1.65)","june":"hue-rotate(265deg) saturate(1.25) brightness(.7)","blackblue":"hue-rotate(310deg) saturate(1.4) brightness(.55)","brownorange":"sepia(.7) saturate(1.3) hue-rotate(350deg)","coppertruse":"sepia(.7) saturate(1.5) hue-rotate(13deg)","goby":"sepia(.4) saturate(.5) brightness(.8)","watermelon":"hue-rotate(135deg) brightness(.95)","shad":"grayscale(.8) brightness(1.1)","smoke":"grayscale(.7) brightness(.95)","babybass":"sepia(.2) saturate(.8) hue-rotate(80deg)","white":"grayscale(1) brightness(1.5)"};
+  function refreshNedColors(){
+    const options=NATIONAL_NED_COLORS[state.bait]||NATIONAL_NED_COLORS.trd;
+    if(!options.some(([id])=>id===state.color))state.color=options[0][0];
+    const group=document.getElementById('colorGroup');
+    group.replaceChildren(...options.map(([id,name])=>{
+      const b=document.createElement('button');b.className='seg-btn'+(id===state.color?' active':'');
+      b.dataset.val=id;b.textContent=name;return b;
+    }));
+  }
+    refreshNedColors();
 
   const particles = Array.from({ length: 42 }, (_, i) => ({
     x: (i * 97) % 1200,
@@ -408,7 +389,8 @@ function cp061Metal(ctx,gold=false){const g=ctx.createLinearGradient(-12,-22,25,
 
   bindGroup('actionGroup', 'action');
   bindGroup('baitGroup', 'bait');
-  bindGroup('colorGroup', 'color');
+  document.getElementById('colorGroup').addEventListener('click',e=>{const btn=e.target.closest('.seg-btn');if(!btn)return;state.color=btn.dataset.val;refreshNedColors();updateHud();});
+  document.getElementById('baitGroup').addEventListener('click',e=>{if(e.target.closest('.seg-btn')){refreshNedColors();updateHud();}});
   bindGroup('headGroup', 'head');
   bindGroup('coverGroup', 'cover');
 
@@ -756,7 +738,7 @@ function cp061Metal(ctx,gold=false){const g=ctx.createLinearGradient(-12,-22,25,
     let cp061Drawn=false;
     if(state.bait==='trd'||state.bait==='craw'){
       ctx.save();ctx.translate(baseX,baseY);ctx.rotate(tailAngle);
-      cp061Drawn=cp061Strip(state.bait==='trd'?'stick':'craw',0,state.bait==='trd'?-4:-10,baitLen+(state.bait==='craw'?16:0),state.bait==='trd'?13:22,u=>Math.sin(quiverPhase-u*3.2)*Math.pow(u,1.7)*3.2,state.color==='gp'?'hue-rotate(155deg) saturate(0.65) brightness(0.85)':state.color==='pbj'?'hue-rotate(35deg) saturate(0.8) brightness(0.85)':'hue-rotate(165deg) saturate(0.65) brightness(1.65)');
+      cp061Drawn=cp061Strip(state.bait==='trd'?'stick':'craw',0,state.bait==='trd'?-4:-10,baitLen+(state.bait==='craw'?16:0),state.bait==='trd'?13:22,u=>Math.sin(quiverPhase-u*3.2)*Math.pow(u,1.7)*3.2,NED_ART_FILTERS[state.color]||'none');
       ctx.restore();
     }
     if(!cp061Drawn){
