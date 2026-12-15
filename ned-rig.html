@@ -309,6 +309,7 @@ button{white-space:normal;max-width:100%;overflow-wrap:anywhere}
   </div>
 </div>
 
+<script src="assets/moduscast-art.js"></script>
 <script>
 function cp061Metal(ctx,gold=false){const g=ctx.createLinearGradient(-12,-22,25,22);g.addColorStop(0,gold?'#fff2ad':'#f8fafc');g.addColorStop(.25,gold?'#a77922':'#64748b');g.addColorStop(.5,gold?'#ffe184':'#e2e8f0');g.addColorStop(.78,gold?'#92641c':'#475569');g.addColorStop(1,gold?'#facc15':'#cbd5e1');return g;}
 
@@ -595,70 +596,8 @@ function cp061Metal(ctx,gold=false){const g=ctx.createLinearGradient(-12,-22,25,
   }
 
   function drawBass(x, y, mouthOpen, angle, scale = 1) {
-    ctx.save();
-    ctx.translate(x, y);
-    ctx.rotate(angle);
-    ctx.scale(scale, scale);
-
-    // Body silhouette (facing left toward Ned rig)
-    const bodyGrad = ctx.createLinearGradient(0, -34, 0, 34);
-    bodyGrad.addColorStop(0, '#273c26');
-    bodyGrad.addColorStop(0.48, '#4e6e42');
-    bodyGrad.addColorStop(0.75, '#9cb588');
-    bodyGrad.addColorStop(1, '#dce6d5');
-
-    ctx.fillStyle = bodyGrad;
-    ctx.beginPath();
-    ctx.moveTo(-76, -4);
-    ctx.quadraticCurveTo(-45, -34, 15, -30);
-    ctx.quadraticCurveTo(64, -22, 92, -10);
-    ctx.lineTo(116, -24);
-    ctx.quadraticCurveTo(110, 0, 116, 24);
-    ctx.lineTo(92, 10);
-    ctx.quadraticCurveTo(60, 26, 8, 28);
-    ctx.quadraticCurveTo(-42, 30, -72, 10 + mouthOpen * 10);
-    ctx.lineTo(-52, 4);
-    ctx.closePath();
-    ctx.fill();
-
-    // Lateral dark stripe
-    ctx.strokeStyle = 'rgba(20, 34, 20, 0.55)';
-    ctx.lineWidth = 5;
-    ctx.setLineDash([8, 5, 12, 4]);
-    ctx.beginPath();
-    ctx.moveTo(-48, 0);
-    ctx.quadraticCurveTo(15, -4, 86, 0);
-    ctx.stroke();
-    ctx.setLineDash([]);
-
-    // Dorsal fin
-    ctx.fillStyle = 'rgba(38, 58, 36, 0.85)';
-    ctx.beginPath();
-    ctx.moveTo(-25, -29);
-    ctx.quadraticCurveTo(5, -48, 36, -27);
-    ctx.closePath();
-    ctx.fill();
-
-    // Lower jaw & open mouth interior
-    ctx.fillStyle = '#141e18';
-    ctx.beginPath();
-    ctx.moveTo(-75, -3);
-    ctx.lineTo(-46, 3);
-    ctx.lineTo(-72, 10 + mouthOpen * 11);
-    ctx.closePath();
-    ctx.fill();
-
-    // Eye
-    ctx.fillStyle = '#d9b44a';
-    ctx.beginPath();
-    ctx.arc(-52, -11, 5.2, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = '#090d0a';
-    ctx.beginPath();
-    ctx.arc(-53, -11, 2.7, 0, Math.PI * 2);
-    ctx.fill();
-
-    ctx.restore();
+    const mx=x-Math.cos(angle)*76*scale,my=y-Math.sin(angle)*76*scale;
+    ModusCastArt.drawBass(ctx,mx,my,192*scale,{mouth:mouthOpen,angle,time:state.time||0});
   }
 
   const cp061Art = {};
@@ -870,59 +809,13 @@ function cp061Metal(ctx,gold=false){const g=ctx.createLinearGradient(-12,-22,25,
     ctx.restore();
 
     }
-    // 3. Hook Shank & Bend (Exposed finesse hook vs Weedless EWG)
+    // 3. Shared exposed jig hook or weedless EWG, anchored to the bait axis.
     ctx.save();
-    ctx.strokeStyle = cp061Metal(ctx);
-    ctx.lineWidth = 1.65;
-    ctx.lineCap = 'round';
-
-    if (state.head === 'exposed') {
-      // Exposed light-wire finesse hook exiting the back at ~38% length
-      const exitIdx = 8;
-      const ep = spine[exitIdx];
-      const hookTopX = ep.x + perpX * 8.5;
-      const hookTopY = ep.y + perpY * 8.5;
-      const hookTipX = hookTopX - dirX * 7.5 - perpX * 2.2;
-      const hookTipY = hookTopY - dirY * 7.5 - perpY * 2.2;
-
-      ctx.beginPath();
-      ctx.moveTo(ep.x + perpX * 1.5, ep.y + perpY * 1.5);
-      ctx.quadraticCurveTo(
-        ep.x + dirX * 4 + perpX * 9.5,
-        ep.y + dirY * 4 + perpY * 9.5,
-        hookTopX,
-        hookTopY
-      );
-      ctx.lineTo(hookTipX, hookTipY);
-      ctx.stroke();
-
-      // Tiny barb
-      ctx.lineWidth = 1.1;
-      ctx.beginPath();
-      ctx.moveTo(hookTipX + dirX * 2.2 - perpX * 0.8, hookTipY + dirY * 2.2 - perpY * 0.8);
-      ctx.lineTo(hookTipX + dirX * 4.2 - perpX * 2.3, hookTipY + dirY * 4.2 - perpY * 2.3);
-      ctx.stroke();
-    } else {
-      // Weedless EWG offset belly bend + texposed point tucked along spine
-      const bellyIdx = 11;
-      const bp = spine[bellyIdx];
-      const dropX = bp.x - perpX * 9.5;
-      const dropY = bp.y - perpY * 9.5;
-      const pointX = bp.x + perpX * 3.8;
-      const pointY = bp.y + perpY * 3.8;
-
-      ctx.beginPath();
-      ctx.moveTo(spine[2].x - perpX * 2, spine[2].y - perpY * 2);
-      ctx.lineTo(spine[4].x - perpX * 8.5, spine[4].y - perpY * 8.5);
-      ctx.lineTo(dropX, dropY);
-      ctx.quadraticCurveTo(
-        bp.x + dirX * 5 - perpX * 8,
-        bp.y + dirY * 5 - perpY * 8,
-        pointX,
-        pointY
-      );
-      ctx.lineTo(pointX - dirX * 7, pointY - dirY * 7);
-      ctx.stroke();
+    if(state.head==='exposed'){
+      const ep=spine[8];ctx.translate(ep.x,ep.y);ctx.rotate(tailAngle);ctx.scale(1,-1);
+      ctx.translate(-32*.66,0);ModusCastArt.paintJigHook(ctx,{scale:.66,exposedOnly:true});
+    }else{
+      ctx.translate(headX,headY);ctx.rotate(tailAngle);ctx.scale(1,-1);ModusCastArt.paintEWG(ctx,{scale:.82});
     }
     ctx.restore();
 
