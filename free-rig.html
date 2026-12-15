@@ -847,9 +847,36 @@ function cp061Metal(ctx,gold=false){const g=ctx.createLinearGradient(-12,-22,25,
       g.putImageData(p,0,0);cp061Art[key]=c;
     };im.src='data:image/webp;base64,'+data;
   }
+
+  // Recolor actual photograph pixels and preserve alpha/texture instead of
+  // applying hue-rotate to all color options (which cannot make pearl/black).
+  const freeColoredPhotoCache=new Map();
+  function freeColoredPhoto(key){
+    const src=cp061Art[key];
+    if(!src || !src.complete || !src.naturalWidth)return null;
+    const id=key+':'+state.color;
+    if(freeColoredPhotoCache.has(id))return freeColoredPhotoCache.get(id);
+    const pal=PALETTES[state.color];if(!pal)return null;
+    const c=document.createElement('canvas');c.width=src.naturalWidth;c.height=src.naturalHeight;
+    const paint=c.getContext('2d',{willReadFrequently:true});paint.drawImage(src,0,0);
+    const pixels=paint.getImageData(0,0,c.width,c.height);
+    const rgb=hex=>[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16));
+    const dark=rgb(pal.dark), light=rgb(pal.belly), fleck=rgb(pal.flake2);
+    for(let n=0;n<pixels.data.length;n+=4){
+      if(pixels.data[n+3]<8)continue;
+      const lum=(pixels.data[n]*.25+pixels.data[n+1]*.63+pixels.data[n+2]*.12)/255;
+      const v=Math.max(0,Math.min(1,lum*1.3));
+      const x=(n/4)%c.width,y=Math.floor((n/4)/c.width);
+      const speck=((x*41+y*67+x*y*11)%181)<3;
+      for(let ch=0;ch<3;ch++)
+        pixels.data[n+ch]=speck?fleck[ch]:Math.round(dark[ch]+(light[ch]-dark[ch])*v);
+    }
+    paint.putImageData(pixels,0,0);
+    freeColoredPhotoCache.set(id,c);return c;
+  }
   function cp061Strip(key,x,y,w,h,curve,filter='none'){
-    const im=cp061Art[key];if(!im)return false;
-    ctx.save();ctx.filter=filter;
+    const im=freeColoredPhoto(key);if(!im)return false;
+    ctx.save();ctx.filter='none';
     for(let j=0;j<im.width;j++){const u=j/im.width;const q=curve(u);ctx.drawImage(im,j,0,1,im.height,x+u*w,y+q,w/im.width+.3,h);}
     ctx.restore();return true;
   }
