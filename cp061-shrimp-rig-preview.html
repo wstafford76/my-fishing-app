@@ -702,7 +702,7 @@ function drawLiveShrimp(x, y, angle, t) {
       if(cp061Shrimp.complete && cp061Shrimp.naturalWidth){ctx.save();const w=70,hh=35;for(let i=0;i<96;i++){const u=i/96;const bend=Math.sin(t*7.5-u*3)*Math.max(0,u-.48)*8;ctx.drawImage(cp061Shrimp,i,0,1,48, -2+u*w,-10+bend,w/96+.25,hh);}ctx.restore();}
       // Canonical J-hook / treble geometry; positioned through the shrimp horn.
       if (state.shrimpHook === "jhook") ModusCastArt.paintHook(ctx,'j',{scale:0.57});
-      else { ModusCastArt.paintHook(ctx,'j',{scale:0.53});ctx.save();ctx.translate(10,3);ctx.rotate(-Math.PI*2/3);ModusCastArt.paintHook(ctx,'j',{scale:0.22,eye:false});ctx.rotate(-Math.PI*2/3);ModusCastArt.paintHook(ctx,'j',{scale:0.22,eye:false});ctx.restore();}
+      else ModusCastArt.paintTreble(ctx,{scale:0.72});
 
       if(cp061Shrimp.complete && cp061Shrimp.naturalWidth){ctx.restore();return;}
       // Long antennae sweeping back in current
