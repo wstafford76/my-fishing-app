@@ -544,8 +544,12 @@ function cp061Metal(ctx,gold=false){const g=ctx.createLinearGradient(-12,-22,25,
     for(let i=0;i<6;i++){
       const off=(i-2.5)*1.65, len=23+i%3*2;
       const g=ctx.createLinearGradient(5,0,len,off);
-      const hue=(i*67+timeVal*45)%360;
-      g.addColorStop(0,'rgba(235,242,244,.85)');g.addColorStop(.35,'hsla('+hue+',75%,75%,.8)');g.addColorStop(.65,'rgba(250,250,255,.95)');g.addColorStop(1,'hsla('+((hue+90)%360)+',65%,75%,.35)');
+      // The flash must retain the selected dressing's actual hue. A moving
+      // rainbow gradient previously made every Sabiki color look the same.
+      g.addColorStop(0,'rgba(235,242,244,.86)');
+      g.addColorStop(.35,dressing.mid);
+      g.addColorStop(.65,'rgba(250,250,255,.9)');
+      g.addColorStop(1,dressing.edge);
       ctx.strokeStyle=g;ctx.lineWidth=.75;ctx.beginPath();ctx.moveTo(4,0);ctx.quadraticCurveTo(13,off*.7-1,len,off+flutter);ctx.stroke();
     }
     const wrap=ctx.createLinearGradient(0,-2,0,2);wrap.addColorStop(0,'#ff7470');wrap.addColorStop(.45,'#b81727');wrap.addColorStop(1,'#680d17');
