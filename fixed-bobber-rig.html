@@ -921,6 +921,7 @@ ctx.save();ctx.translate(15,7);const sw=cp061Mullet.naturalWidth,sh=cp061Mullet.
   }
 
   function drawPredatorFish(x, y, mouthOpen, tailPhase, alphaVal) {
+    if (ModusCastArt.drawStrikeFish(ctx,'coastal',x,y,174,alphaVal,tailPhase)) return;
     if (alphaVal <= 0.01) return;
     ctx.save();
     ctx.globalAlpha = Math.max(0, Math.min(1, alphaVal));
