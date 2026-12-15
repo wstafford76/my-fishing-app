@@ -875,6 +875,7 @@ function drawHookAndLiveBait(x, y, angle, baitType, hookType, timeVal) {
   }
 
   function drawPredatorFish(x, y, mouthOpen, tailPhase, alphaVal) {
+    if (ModusCastArt.drawStrikeFish(ctx,'coastal',x,y,174,alphaVal,tailPhase)) return;
     if (alphaVal <= 0.01) return;
     ctx.save();
     ctx.globalAlpha = Math.max(0, Math.min(1, alphaVal));
