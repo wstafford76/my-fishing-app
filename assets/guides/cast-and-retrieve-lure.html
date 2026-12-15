@@ -615,7 +615,7 @@ button{white-space:normal;max-width:100%;overflow-wrap:anywhere}
 
   function drawTrebleHook(x,y,angle,scale){ctx.save();ctx.translate(x,y);ctx.rotate(angle);ModusCastArt.paintTreble(ctx,{scale});ctx.restore();}
 
-  function drawSingleInlineHook(x,y,angle,scale,pointUp){ctx.save();ctx.translate(x,y);ctx.rotate(angle);ctx.scale(1,pointUp?1:-1);ModusCastArt.paintHook(ctx,'j',{scale:scale*0.55});ctx.restore();}
+  function drawSingleInlineHook(x,y,angle,scale,pointUp){ctx.save();ctx.translate(x,y);ctx.rotate(angle);ctx.scale(1,pointUp?-1:1);ModusCastArt.paintHook(ctx,'j',{scale:scale*0.55});ctx.restore();}
 
 
   // CP-061 v405: the approved lure artwork is a transparent WebP sprite.
