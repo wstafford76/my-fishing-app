@@ -761,11 +761,14 @@ button{white-space:normal;max-width:100%;overflow-wrap:anywhere}
     ctx.restore();
   }
 
-  function drawLineKnot(x, y) {
+  function drawLineKnot(x, y, lineAngle) {
     ctx.save();
     ctx.translate(x, y);
+    // Keep the FG / double-uni marker parallel to the actual line path,
+    // including when the line angle changes with lure movement.
+    ctx.rotate(lineAngle);
     ctx.fillStyle = '#5bc0eb';
-    drawRoundRect(-7, -2.5, 14, 5, 2);
+    drawRoundRect(-8, -2.25, 16, 4.5, 2);
     ctx.fill();
     ctx.strokeStyle = '#112a40';
     ctx.lineWidth = 1;
@@ -1162,8 +1165,17 @@ button{white-space:normal;max-width:100%;overflow-wrap:anywhere}
     ctx.stroke();
     ctx.restore();
 
-    // Draw Line-to-Leader Knot
-    drawLineKnot(knotX, knotY);
+    // Draw Line-to-Leader Knot, aligned to the changing braid/leader angle.
+    // Average the incoming and outgoing line tangents at their shared knot.
+    const braidTangentX = knotX - (rodX + knotX) * 0.5;
+    const braidTangentY = knotY - ((rodY + knotY) * 0.5 + sag * 0.45);
+    const leaderTangentX = (knotX + connX) * 0.5 - knotX;
+    const leaderTangentY = (knotY + connY) * 0.5 + sag * 0.45 - knotY;
+    const knotAngle = Math.atan2(
+      braidTangentY + leaderTangentY,
+      braidTangentX + leaderTangentX
+    );
+    drawLineKnot(knotX, knotY, knotAngle);
 
     // Draw Terminal Connection (Barrel Swivel for Spoon, Non-Slip Loop Knot for Plugs)
     const lineAngle = Math.atan2(noseY - knotY, noseX - knotX);
