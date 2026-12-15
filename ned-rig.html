@@ -642,7 +642,7 @@ function cp061Metal(ctx,gold=false){const g=ctx.createLinearGradient(-12,-22,25,
     nedColoredPhotoCache.set(id,c);return c;
   }
   function cp061Strip(key,x,y,w,h,curve,filter='none'){
-    return ModusCastArt.drawPlastic(ctx,key,x,y+h*.5,w,h,{curve,color:(palettes[state.color]||{}).body||undefined});
+    return ModusCastArt.drawPlastic(ctx,key,x,y+h*.5,w,h,{curve,color:(palettes[state.color]||{}).bodyTop||undefined});
   }
   function drawNedRig(headX, headY, tailAngle, quiverPhase, pal, rodTipX, rodTipY) {
     // 1. Fishing line from rod tip (upper left) to mushroom jighead line tie
@@ -698,6 +698,7 @@ function cp061Metal(ctx,gold=false){const g=ctx.createLinearGradient(-12,-22,25,
       spine.push({ x: sx, y: sy, r, u, wave });
     }
 
+    const last=spine[spine.length-1];
     let cp061Drawn=false;
     if(['trd','craw','minnow'].includes(state.bait)){
       ctx.save();ctx.translate(baseX,baseY);ctx.rotate(tailAngle);
@@ -708,7 +709,7 @@ function cp061Metal(ctx,gold=false){const g=ctx.createLinearGradient(-12,-22,25,
     // Draw slim plastic body polygon
     ctx.save();
     const first = spine[0];
-    const last = spine[spine.length - 1];
+    // Last spine point is shared by both the raster and fallback branches.
     const bodyGrad = ctx.createLinearGradient(
       first.x + perpX * 5, first.y + perpY * 5,
       first.x - perpX * 5, first.y - perpY * 5
