@@ -278,6 +278,7 @@ button{white-space:normal;max-width:100%;overflow-wrap:anywhere}
   </div>
 </div>
 
+<script src="assets/moduscast-art.js"></script>
 <script>
 (() => {
   const canvas = document.getElementById('rigCanvas');
@@ -525,34 +526,9 @@ button{white-space:normal;max-width:100%;overflow-wrap:anywhere}
     const midLeftY = flexAmt * 8 + nekoBias * 0.4;
     const midRightY = flexAmt * 8 - nekoBias * 0.15;
 
-    // 1. Back pass of Wacky Finesse Hook (shank & lower bend behind worm center)
-    ctx.save();
-    ctx.lineCap = 'round';
-    ctx.lineJoin = 'round';
-
-    const drawHookCurve = () => {
-      ctx.beginPath();
-      // Hook eye at (0, -24), vertical shank down to (-3, -8), wide round bend around (0, +10), point curving back up to (+9, -5)
-      ctx.moveTo(0, -21);
-      ctx.lineTo(-2, -10);
-      ctx.bezierCurveTo(-13, -6, -13, 12, 0, 12);
-      ctx.bezierCurveTo(12, 12, 13, -1, 8, -7);
-    };
-
-    ctx.strokeStyle = '#090d16';
-    ctx.lineWidth = 4.0;
-    drawHookCurve();
-    ctx.stroke();
-
-    const hg = ctx.createLinearGradient(-12, -22, 12, 12);
-    hg.addColorStop(0, '#94a3b8');
-    hg.addColorStop(0.5, '#f8fafc');
-    hg.addColorStop(1, '#64748b');
-    ctx.strokeStyle = hg;
-    ctx.lineWidth = 2.3;
-    drawHookCurve();
-    ctx.stroke();
-    ctx.restore();
+    // 1. Shared finesse hook back pass. The eye remains at the original leader anchor.
+    ctx.save();ctx.translate(0,-23.5);ctx.rotate(Math.PI/2);ctx.scale(1,-1);
+    ModusCastArt.paintFinesse(ctx,{scale:1.28,part:'back'});ctx.restore();
 
     // 2. Soft Plastic Stickbait Body (Senko-style ribbed cylinder with tapered ends)
     ctx.save();
@@ -649,63 +625,10 @@ button{white-space:normal;max-width:100%;overflow-wrap:anywhere}
       ctx.restore();
     }
 
-    // 4. Front pass of Hook (eye at top, emergent hook point + barb above O-ring, optional wire weedguard)
+    // 4. Shared exposed point and eye above the center-hooked worm.
+    ctx.save();ctx.translate(0,-23.5);ctx.rotate(Math.PI/2);ctx.scale(1,-1);
+    ModusCastArt.paintFinesse(ctx,{scale:1.28,part:'front'});ctx.restore();
     ctx.save();
-    ctx.lineCap = 'round';
-    ctx.lineJoin = 'round';
-
-    // Hook eye
-    ctx.strokeStyle = '#090d16';
-    ctx.lineWidth = 3.8;
-    ctx.beginPath();
-    ctx.arc(0, -23.5, 2.7, 0, Math.PI * 2);
-    ctx.stroke();
-
-    ctx.strokeStyle = '#f8fafc';
-    ctx.lineWidth = 2.2;
-    ctx.beginPath();
-    ctx.arc(0, -23.5, 2.7, 0, Math.PI * 2);
-    ctx.stroke();
-
-    // Hook shank above worm
-    ctx.strokeStyle = '#090d16';
-    ctx.lineWidth = 3.8;
-    ctx.beginPath();
-    ctx.moveTo(0, -20.8);
-    ctx.lineTo(-2, -6.2);
-    ctx.stroke();
-
-    ctx.strokeStyle = '#f8fafc';
-    ctx.lineWidth = 2.2;
-    ctx.beginPath();
-    ctx.moveTo(0, -20.8);
-    ctx.lineTo(-2, -6.2);
-    ctx.stroke();
-
-    // Emergent wide-gap hook point & barb riding cleanly under O-ring / through center
-    ctx.strokeStyle = '#090d16';
-    ctx.lineWidth = 3.8;
-    ctx.beginPath();
-    ctx.moveTo(10.5, -2.5);
-    ctx.quadraticCurveTo(10.2, -5.8, 7.5, -8.2);
-    ctx.stroke();
-
-    ctx.strokeStyle = '#f8fafc';
-    ctx.lineWidth = 2.2;
-    ctx.beginPath();
-    ctx.moveTo(10.5, -2.5);
-    ctx.quadraticCurveTo(10.2, -5.8, 7.5, -8.2);
-    ctx.stroke();
-
-    // Sharp hook point & barb
-    ctx.fillStyle = '#f8fafc';
-    ctx.beginPath();
-    ctx.moveTo(7.5, -8.2);
-    ctx.lineTo(10.2, -6.2);
-    ctx.lineTo(8.3, -5.6);
-    ctx.closePath();
-    ctx.fill();
-
     // Optional Titanium Wire Weed Guard from eye down to hook point
     if (rigType === 'weedless') {
       ctx.strokeStyle = 'rgba(226, 232, 240, 0.85)';
@@ -721,78 +644,8 @@ button{white-space:normal;max-width:100%;overflow-wrap:anywhere}
   }
 
   function drawLargemouthBass(x, y, mouthOpen, tailPhase, alphaVal) {
-    if (alphaVal <= 0.01) return;
-    ctx.save();
-    ctx.globalAlpha = Math.max(0, Math.min(1, alphaVal));
-    ctx.translate(x, y);
-
-    const wag = Math.sin(tailPhase * 15) * 10;
-
-    // Largemouth Bass silhouette facing left
-    const bodyGrad = ctx.createLinearGradient(0, -38, 0, 36);
-    bodyGrad.addColorStop(0, '#14532d');
-    bodyGrad.addColorStop(0.32, '#3f6212');
-    bodyGrad.addColorStop(0.62, '#a3e635');
-    bodyGrad.addColorStop(1, '#f8fafc');
-    ctx.fillStyle = bodyGrad;
-
-    ctx.beginPath();
-    ctx.moveTo(-2, -6 - mouthOpen * 12);
-    ctx.quadraticCurveTo(32, -38, 84, -32 + wag * 0.25);
-    ctx.quadraticCurveTo(122, -22 + wag * 0.5, 152, -11 + wag * 0.85);
-    // Broad tail fin
-    ctx.lineTo(182, -27 + wag * 1.25);
-    ctx.lineTo(175, wag * 1.15);
-    ctx.lineTo(182, 27 + wag * 1.25);
-    ctx.lineTo(152, 11 + wag * 0.85);
-    ctx.quadraticCurveTo(120, 26 + wag * 0.5, 76, 32 + wag * 0.2);
-    ctx.quadraticCurveTo(32, 34, 2, 12 + mouthOpen * 14);
-    ctx.lineTo(28, 3);
-    ctx.closePath();
-    ctx.fill();
-
-    ctx.strokeStyle = '#1a2e05';
-    ctx.lineWidth = 1.5;
-    ctx.stroke();
-
-    // Spiky anterior + soft posterior dorsal fin
-    ctx.fillStyle = 'rgba(63, 98, 18, 0.78)';
-    ctx.beginPath();
-    ctx.moveTo(46, -32);
-    ctx.lineTo(62, -49);
-    ctx.lineTo(78, -45);
-    ctx.lineTo(86, -33);
-    ctx.lineTo(104, -46);
-    ctx.lineTo(124, -24 + wag * 0.35);
-    ctx.closePath();
-    ctx.fill();
-
-    // Characteristic dark lateral blotch stripe
-    ctx.fillStyle = 'rgba(9, 13, 22, 0.42)';
-    [48, 66, 84, 102, 120].forEach((bx, idx) => {
-      ctx.beginPath();
-      ctx.ellipse(bx, -2 + Math.sin(idx) * 2 + wag * (idx * 0.08), 7, 4.5, 0.1, 0, Math.PI * 2);
-      ctx.fill();
-    });
-
-    // Gill plate
-    ctx.strokeStyle = '#14532d';
-    ctx.lineWidth = 1.6;
-    ctx.beginPath();
-    ctx.arc(38, 0, 16, 2.3, 3.8);
-    ctx.stroke();
-
-    // Amber-gold bass eye
-    ctx.fillStyle = '#facc15';
-    ctx.beginPath();
-    ctx.arc(20, -11, 4.5, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = '#090d16';
-    ctx.beginPath();
-    ctx.arc(19.2, -11, 2.4, 0, Math.PI * 2);
-    ctx.fill();
-
-    ctx.restore();
+    if(alphaVal<=.01)return;
+    ModusCastArt.drawBass(ctx,x,y,182,{mouth:mouthOpen,time:tailPhase,alpha:Math.min(1,alphaVal)});
   }
 
   function drawCallout(anchorX, anchorY, boxX, boxY, title, sub, accentColor) {
