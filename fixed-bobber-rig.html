@@ -617,6 +617,9 @@ function drawHookAndLiveBait(x, y, angle, baitType, hookType, timeVal) {
     ctx.translate(x, y);
     ctx.rotate(angle);
 
+    if(ModusCastArt.drawLipHookBait(ctx,baitType,hookType,{scale:.78,time:timeVal})){ctx.restore();return;}
+
+
     const kick = Math.sin(timeVal * 5.2);
 
     ModusCastArt.paintHook(ctx,hookType,{scale:.78,part:'back'});

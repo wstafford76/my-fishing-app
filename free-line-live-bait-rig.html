@@ -470,6 +470,9 @@ function drawHookAndLiveBait(x, y, angle, baitType, hookType, timeVal, strikeVal
     ctx.translate(x, y);
     ctx.rotate(angle);
 
+    if(ModusCastArt.drawLipHookBait(ctx,baitType,hookType,{scale:1,time:timeVal})){ctx.restore();return;}
+
+
     const kick = Math.sin(timeVal * 5.2);
 
     // Same steel geometry and eye as the other live-bait guides.
