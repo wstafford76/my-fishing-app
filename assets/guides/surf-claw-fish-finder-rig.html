@@ -815,8 +815,10 @@ ctx.drawImage(cp061Crab,9,-13,43,25);
   }
 
   // Generic, neutral coastal gamefish (silvery-blue pelagic/surf predator, no red drum spot)
-  const realisticStrikeFish=new Image();realisticStrikeFish.src=ModusCastArt.fish.coastal;
-  function drawCoastalFish(x,y,phase,fighting){ctx.save();ctx.translate(x,y);if(fighting)ctx.rotate(Math.sin(phase*5)*.08);const w=232,amp=fighting?12:8,offset=-48;const im=realisticStrikeFish;if(im.naturalWidth){const hh=w*im.height/im.width;ctx.imageSmoothingEnabled=true;for(let k=0;k<im.width;k++){const u=k/im.width;ctx.drawImage(im,k,0,1,im.height,offset+u*w,-hh*.44+Math.sin(phase*10-u*4)*u*u*u*amp,w/im.width+.25,hh);}}ctx.restore();
+  function drawCoastalFish(x,y,phase,fighting){
+    ctx.save();ctx.translate(x,y);if(fighting)ctx.rotate(Math.sin(phase*5)*.08);
+    ModusCastArt.drawStrikeFish(ctx,'coastal',-48,0,232,1,phase);
+    ctx.restore();
   }
 
   // Animated directional arrows along the mainline & through the sinker slider
