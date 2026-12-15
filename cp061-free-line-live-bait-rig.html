@@ -481,25 +481,7 @@ function drawHookAndLiveBait(x, y, angle, baitType, hookType, timeVal, strikeVal
 
     const kick = Math.sin(timeVal * 5.2);
 
-    // 1. Back pass: Hook shank & lower bend behind bait
-    strokeMetallicWire(() => traceHookShankAndBend(hookType));
-
-    // Hook Eye
-    ctx.save();
-    if (hookType === 'circle') {
-      ctx.rotate(-0.22);
-    }
-    ctx.strokeStyle = '#090d16';
-    ctx.lineWidth = 3.8;
-    ctx.beginPath();
-    ctx.arc(0, 0, 3.0, 0, Math.PI * 2);
-    ctx.stroke();
-    ctx.strokeStyle = '#e2e8f0';
-    ctx.lineWidth = 2.1;
-    ctx.beginPath();
-    ctx.arc(0, 0, 3.0, 0, Math.PI * 2);
-    ctx.stroke();
-    ctx.restore();
+    ModusCastArt.paintHook(ctx,hookType,{part:'back'});
 
     // 2. Live Bait positioned so hook pierces horn / upper lip naturally
     if (baitType === 'shrimp' && cp061Shrimp.complete && cp061Shrimp.naturalWidth) {
@@ -683,7 +665,7 @@ function drawHookAndLiveBait(x, y, angle, baitType, hookType, timeVal, strikeVal
     }
 
     // 3. Front pass: Piercing point & barb emerging cleanly above the horn / upper lip
-    strokeMetallicWire(() => traceHookPointAndBarb(hookType));
+    ModusCastArt.paintHook(ctx,hookType,{part:'front'});
 
     ctx.restore();
   }
