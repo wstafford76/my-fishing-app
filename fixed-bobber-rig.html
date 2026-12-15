@@ -624,7 +624,7 @@ function drawHookAndLiveBait(x, y, angle, baitType, hookType, timeVal) {
     if (baitType==='cricket' || baitType==='dough') {
       ModusCastArt.drawNaturalBait(ctx,baitType,13,9,baitType==='cricket'?47:21,{time:timeVal,angle:kick*.035});
     } else if(baitType==='cut') {
-      if(cp061Mullet.complete&&cp061Mullet.naturalWidth){const sw=cp061Mullet.naturalWidth,sh=cp061Mullet.naturalHeight;ctx.save();ctx.translate(12,8);ctx.rotate(.08);ctx.drawImage(cp061Mullet,sw*.28,sh*.20,sw*.29,sh*.60,0,-12,30,24);ctx.restore();}
+      ModusCastArt.drawCutBait(ctx,'mullet',12,8,30,24);
     } else if (baitType==='nightcrawler') {
       ModusCastArt.drawNaturalBait(ctx,'nightcrawler',10,9,61,{time:timeVal,angle:.10});
     } else if (baitType === 'shrimp' && cp061Shrimp.complete && cp061Shrimp.naturalWidth) {
