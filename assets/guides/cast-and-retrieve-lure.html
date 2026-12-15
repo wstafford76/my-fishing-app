@@ -257,8 +257,8 @@ button{white-space:normal;max-width:100%;overflow-wrap:anywhere}
   <div class="control-group">
     <div class="slider-wrap">
       <span class="control-label" style="margin:0;">Retrieve</span>
-      <input type="range" id="speedSlider" min="0" max="2.4" step="0.1" value="0">
-      <span class="speed-val" id="speedVal">0.0x</span>
+      <input type="range" id="speedSlider" min="0" max="2.4" step="0.1" value="0.5">
+      <span class="speed-val" id="speedVal">0.5x</span>
     </div>
     <button id="labelToggle" class="active">Labels: ON</button>
   </div>
@@ -276,11 +276,13 @@ button{white-space:normal;max-width:100%;overflow-wrap:anywhere}
     lure: 'spoon',          // spoon | topwater | twitchbait
     color: 'bone-chartreuse', // bone-chartreuse | gold-black | silver-mullet | pink-pearl
     hook: 'treble',         // treble | inline
-    speed: 0,
+    speed: 0.5,
     showLabels: true,
     time: 0,
     twitchTimer: 0,
     twitchImpulse: 0,
+    hookSway: 0,
+    hookSwayVelocity: 0,
     pauseCycle: 0
   };
 
@@ -695,13 +697,18 @@ button{white-space:normal;max-width:100%;overflow-wrap:anywhere}
     ctx.drawImage(approvedLureSprite, 0, row * 64, 192, 64, -w/2, -h/2, w, h);
     ctx.restore();
   }
-  function drawAttachedHook(x, y, motion, scale, upward) {
-    // Hardware starts at the split-ring eye, hanging beneath the body.
+  function drawAttachedHook(x, y, motion, scale, upward, bodyPitch = 0, lag = 1) {
+    // Hooks pivot at their real hangers; drag sweeps them toward the lure tail
+    // (right) as the lure retrieves left, with a damped rebound on each dart.
+    const sway = Math.max(-0.10, Math.min(0.95,
+      state.hookSway * lag - bodyPitch + Math.sin(state.time * 4.1 + x * .06) * .025 * state.speed
+    ));
+    const hookAngle = Math.PI / 2 - sway;
     drawSplitRing(x, y, 3.1);
     if (state.hook === 'treble') {
-      drawTrebleHook(x, y + 3, Math.PI / 2 + motion * 0.16, scale);
+      drawTrebleHook(x, y + 3, hookAngle, scale);
     } else {
-      drawSingleInlineHook(x, y + 3, Math.PI / 2 + motion * 0.16, scale, upward);
+      drawSingleInlineHook(x, y + 3, hookAngle, scale, upward);
     }
   }
   function drawCastingSpoon(x, y, pitch, wobble, cw) {
@@ -714,7 +721,7 @@ button{white-space:normal;max-width:100%;overflow-wrap:anywhere}
     ctx.scale(1, Math.max(.65, Math.abs(Math.cos(wobble * .68))));
     drawApprovedBody(0, 78, 46);
     ctx.restore();
-    drawAttachedHook(39, 1, wobble - pitch, .83, true);
+    drawAttachedHook(39, 1, wobble, .83, true, pitch, 1.06);
     ctx.restore();
   }
   function drawTopwaterPlug(x, y, pitch, yaw, cw) {
@@ -725,8 +732,8 @@ button{white-space:normal;max-width:100%;overflow-wrap:anywhere}
     ctx.scale(1 - Math.abs(yaw) * .10, 1);
     drawApprovedBody(1, 92, 47);
     ctx.restore();
-    drawAttachedHook(-1, 12, yaw - pitch, .78, false);
-    drawAttachedHook(44, 1, yaw - pitch, .82, true);
+    drawAttachedHook(-1, 12, yaw, .78, false, pitch, .88);
+    drawAttachedHook(44, 1, yaw, .82, true, pitch, 1.15);
     ctx.restore();
   }
   function drawSuspendingTwitchbait(x, y, pitch, roll, cw) {
@@ -737,8 +744,8 @@ button{white-space:normal;max-width:100%;overflow-wrap:anywhere}
     ctx.scale(1, 1 - Math.abs(roll) * .10);
     drawApprovedBody(2, 91, 49);
     ctx.restore();
-    drawAttachedHook(-3, 12, roll - pitch, .78, false);
-    drawAttachedHook(43, 0, roll - pitch, .82, true);
+    drawAttachedHook(-3, 12, roll, .78, false, pitch, .92);
+    drawAttachedHook(43, 0, roll, .82, true, pitch, 1.12);
     ctx.restore();
   }
 
@@ -808,18 +815,31 @@ button{white-space:normal;max-width:100%;overflow-wrap:anywhere}
       });
     }
     const sx=c.width/Math.max(1,c.clientWidth),sy=c.height/Math.max(1,c.clientHeight);
-    // Place numbered markers on fixed, separated rails. No overlap with lures
-    // or with adjacent marker numbers, regardless of lure movement.
+    // Place each number near its own target, moving only as far as needed
+    // to maintain breathing room between overlapping callouts.
     ctx.save();ctx.setTransform(sx,0,0,sy,0,0);
-    const itemCount=cp060Items.length;
-    const columns=Math.max(1, Math.ceil(itemCount/2));
+    const used=[];
+    const angles=[-Math.PI/2,Math.PI/2,-Math.PI/4,Math.PI/4,
+                  -3*Math.PI/4,3*Math.PI/4,0,Math.PI];
     cp060Items.forEach((item,i)=>{
       const ax=item.x/sx, ay=item.y/sy;
       if(!Number.isFinite(ax)||!Number.isFinite(ay))return;
-      const lane=i%2, slot=Math.floor(i/2);
-      const x=(slot+0.5)*c.clientWidth/columns;
-      const y=lane ? c.clientHeight-19 : 19;
-      ctx.strokeStyle='rgba(186,230,253,.7)';ctx.lineWidth=1;
+      const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+      let chosen=null, best=Infinity;
+      for(const radius of [18,24,31,39,48,58]){
+        for(const angle of angles){
+          const x=clamp(ax+Math.cos(angle)*radius,12,c.clientWidth-12);
+          const y=clamp(ay+Math.sin(angle)*radius,12,c.clientHeight-12);
+          const separation=used.reduce((m,p)=>Math.min(m,Math.hypot(x-p.x,y-p.y)),Infinity);
+          const penalty=Math.pow(Math.max(0,27-separation),2)*25;
+          const score=Math.hypot(x-ax,y-ay)+penalty;
+          if(score<best){best=score;chosen={x,y};}
+        }
+      }
+      if(!chosen)return;
+      const {x,y}=chosen;
+      used.push(chosen);
+      ctx.strokeStyle='rgba(186,230,253,.78)';ctx.lineWidth=1;
       ctx.beginPath();ctx.moveTo(ax,ay);ctx.lineTo(x,y);ctx.stroke();
       ctx.fillStyle='#0284c7';ctx.strokeStyle='#e0f2fe';ctx.lineWidth=1.2;
       ctx.beginPath();ctx.arc(x,y,8.5,0,Math.PI*2);ctx.fill();ctx.stroke();
@@ -853,16 +873,32 @@ button{white-space:normal;max-width:100%;overflow-wrap:anywhere}
       pauseBlend = smooth((state.pauseCycle - 0.36)/0.12) * (1-smooth((state.pauseCycle-0.82)/0.18));
       effectiveSpeed = state.speed * (1.15*(1-pauseBlend)+0.10*pauseBlend);
     } else if (state.mode === 'twitch') {
-      state.twitchTimer += dt * state.speed;
-      if (state.twitchTimer > 1.05) {
-        state.twitchTimer = 0;
-        state.twitchImpulse = 1.0;
-      }
-      state.twitchImpulse = Math.max(0, state.twitchImpulse - dt * 2.4);
-      effectiveSpeed = state.speed * (0.55 + state.twitchImpulse * 1.85);
+      // Two eased rod-tip pulses followed by a settling interval. Both ends
+      // of each pulse are at zero velocity, so the lure never teleports.
+      const pulse=(t,start,attack,release)=>{
+        if(t<start || t>start+attack+release)return 0;
+        if(t<start+attack)return smooth((t-start)/attack);
+        return 1-smooth((t-start-attack)/release);
+      };
+      state.twitchTimer=(state.twitchTimer+dt*(0.40+state.speed*0.48))%1;
+      const first=pulse(state.twitchTimer,.08,.10,.18);
+      const second=pulse(state.twitchTimer,.41,.11,.21);
+      state.twitchImpulse=first+second*.86;
+      effectiveSpeed=state.speed*(.72+state.twitchImpulse*.72);
+    } else {
+      state.twitchImpulse=0;
     }
 
     state.time += dt * effectiveSpeed;
+    // Hook motion is a damped pendulum pulled toward the tail by flow.
+    // Retaining velocity makes the hooks swing back naturally on a pause.
+    const drag=Math.max(0,effectiveSpeed)*(state.mode==='twitch' ? 1.22 : 1);
+    const desiredSway=Math.atan(drag*.85)+
+      (state.mode==='twitch' ? state.twitchImpulse*.12 : 0);
+    const hookStep=Math.min(dt,.05);
+    state.hookSwayVelocity+=(desiredSway-state.hookSway)*32*hookStep;
+    state.hookSwayVelocity*=Math.exp(-9*hookStep);
+    state.hookSway+=state.hookSwayVelocity*hookStep;
 
     // Background ocean-slate gradient
     const bgGrad = ctx.createLinearGradient(0, 0, 0, height);
@@ -972,9 +1008,9 @@ button{white-space:normal;max-width:100%;overflow-wrap:anywhere}
       pitch = Math.sin(state.time * 3.75) * 0.12;
 
       if (state.mode === 'twitch') {
-        offsetX = -state.twitchImpulse * 28;
-        offsetY += -state.twitchImpulse * 16;
-        pitch += -state.twitchImpulse * 0.25;
+        offsetX = -state.twitchImpulse * 21;
+        offsetY += -state.twitchImpulse * 10;
+        pitch += -state.twitchImpulse * 0.15;
       } else if (state.mode === 'pause') {
         offsetY = offsetY*(1-pauseBlend) + 58*smooth(pauseProg/0.7)*pauseBlend;
         pitch = pitch*(1-pauseBlend) + Math.sin(pauseProg*Math.PI*6)*0.22*pauseBlend;
@@ -983,10 +1019,10 @@ button{white-space:normal;max-width:100%;overflow-wrap:anywhere}
     } else if (state.lure === 'topwater') {
       // Walk-the-dog side-to-side glide along the surface
       const walkPhase = state.mode === 'twitch'
-        ? state.time * 4.5 + state.twitchImpulse * 1.4
+        ? state.time * 4.2 + state.twitchImpulse * .32
         : state.time * 4.2;
       secondaryMotion = Math.sin(walkPhase);
-      offsetX = Math.cos(walkPhase) * 14 - (state.twitchImpulse * 18);
+      offsetX = Math.cos(walkPhase) * 12 - (state.twitchImpulse * 13);
       offsetY = Math.abs(Math.sin(walkPhase)) * 2.5;
       pitch = -0.06 + Math.sin(walkPhase * 2) * 0.05;
 
@@ -1002,10 +1038,10 @@ button{white-space:normal;max-width:100%;overflow-wrap:anywhere}
       pitch = 0.04;
 
       if (state.mode === 'twitch') {
-        offsetX = -state.twitchImpulse * 34;
-        offsetY += Math.sin(state.twitchImpulse * Math.PI) * -14;
-        pitch = -state.twitchImpulse * 0.22;
-        secondaryMotion = Math.sin(state.twitchImpulse * Math.PI * 2) * 0.9;
+        offsetX = -state.twitchImpulse * 26;
+        offsetY += -state.twitchImpulse * 7;
+        pitch = .04-state.twitchImpulse * 0.14;
+        secondaryMotion = Math.sin(state.twitchTimer * Math.PI * 4) * state.twitchImpulse * 0.6;
       } else if (state.mode === 'pause') {
         offsetY = offsetY*(1-pauseBlend) + Math.sin(now*0.003)*1.2*pauseBlend;
         pitch = pitch*(1-pauseBlend)+0.02*pauseBlend;
