@@ -47,17 +47,17 @@ grub:[['Pearl White','#cbd9df','#fcf8ed','#f2f4eb'],['Chartreuse','#9ecb28','#e2
 const kinds={paddle:{row:0,name:'Paddle Tail',depth:'Tail vibration on a steady retrieve; heavier head for depth or current.'},jerk:{row:1,name:'Jerk Shad',depth:'Short twitches produce darts, followed by a controlled glide.'},shrimp:{row:2,name:'Shrimp Imitation',depth:'Gentle flutter and backward kick imitate a retreating shrimp.'},grub:{row:3,name:'Curly-Tail Grub',depth:'Slow roll, bottom hop and a fluttering curly tail.'}};
 const state={lure:'paddle',color:0,hook:'jig',mode:'steady',speed:.8,current:.4,labels:true,t:0,cycle:0,strikeClock:0};
 let W=920,H=490,DPR=1,prev=0,frame=0,rockX=0,rockY=0,markers=null,fishMotion=0,fishLoaded=false;
-const art=new Image();art.decoding='async';art.src='../lures/soft-plastic-approved.webp?v=417';
+const art=new Image();art.decoding='async';art.src='../lures/soft-plastic-approved.webp?v=418';
 art.onload=()=>{document.getElementById('loading').hidden=true;document.getElementById('assetFail').hidden=true;artCache.clear();};
 art.onerror=()=>{document.getElementById('loading').hidden=true;document.getElementById('assetFail').hidden=false;};
 // Reuse the EXACT approved shrimp photograph from free-line-live-bait-rig.html.
 // The original artwork is not redrawn: this is the same embedded CP-061 WebP.
 const shrimpArt=new Image();shrimpArt.decoding='async';
-shrimpArt.src='../lures/soft-plastic-shrimp-reused.webp?v=417';
+shrimpArt.src='../lures/soft-plastic-shrimp-reused.webp?v=418';
 shrimpArt.onload=()=>{artCache.clear();document.getElementById('assetFail').hidden=true;};
 shrimpArt.onerror=()=>{document.getElementById('assetFail').hidden=false;};
 const fish=new Image();fish.decoding='async';
-fish.src='../fish/moduscast-speckled-trout-strike.webp?v=417';
+fish.src='../fish/moduscast-speckled-trout-strike.webp?v=418';
 fish.onload=()=>{fishLoaded=true;};
 fish.onerror=()=>{fishLoaded=false;};
 const artCache=new Map();
@@ -188,75 +188,133 @@ function action(){
 function line(a,b,c,d,width=1,col='#b8e9fc'){ctx.strokeStyle=col;ctx.lineWidth=width;ctx.beginPath();ctx.moveTo(a,b);ctx.lineTo(c,d);ctx.stroke();}
 // A real jighead's shank runs INSIDE the body and should not be
 // rendered as a thick black stripe across the soft plastic.
-function hookShankUnderBait(){
- ctx.save();ctx.lineCap='round';ctx.lineJoin='round';
- ctx.strokeStyle='#253641';ctx.lineWidth=2.6;
- ctx.beginPath();ctx.moveTo(-91,0);ctx.lineTo(7,-1);ctx.lineTo(17,-17);ctx.stroke();
- ctx.restore();
-}
-function hookHardware(){
- // Draw ONLY exposed metal after the bait. The internal shank is hidden
- // behind the approved photograph, exactly as in a rigged soft plastic.
- ctx.save();ctx.lineJoin='round';ctx.lineCap='round';
- const jig=state.hook==='jig';
- const finish=ctx.createLinearGradient(0,-45,35,-8);
- finish.addColorStop(0,'#afc1cb');
- finish.addColorStop(.23,'#5f7483');
- finish.addColorStop(.65,'#273c4a');
- finish.addColorStop(1,'#121f29');
- function trace(draw,weight){
-   ctx.beginPath();draw();ctx.strokeStyle='#08151d';
-   ctx.lineWidth=weight+1.9;ctx.stroke();
-   ctx.beginPath();draw();ctx.strokeStyle=finish;
-   ctx.lineWidth=weight;ctx.stroke();
+// Cache the painted silhouette of each original, approved lure photograph.
+// This gives the hook an exact attachment point on the dorsal surface.
+const baitSilhouetteCache=new WeakMap();
+function baitSilhouette(photo,u){
+ if(!photo)return {top:.36,bottom:.72};
+ const w=photo.naturalWidth||photo.width,h=photo.naturalHeight||photo.height;
+ if(!w||!h)return {top:.36,bottom:.72};
+ let edges=baitSilhouetteCache.get(photo);
+ if(!edges){
+  const surface=document.createElement('canvas');surface.width=w;surface.height=h;
+  const p=surface.getContext('2d',{willReadFrequently:true});
+  p.drawImage(photo,0,0,w,h);
+  const data=p.getImageData(0,0,w,h).data;
+  const top=new Float32Array(w),bottom=new Float32Array(w);
+  for(let x=0;x<w;x++){
+   let first=-1,last=-1;
+   for(let y=0;y<h;y++){
+     // Ignore semitransparent glints, whiskers and antialiasing.
+     if(data[(y*w+x)*4+3]>148){if(first<0)first=y;last=y;}
+   }
+   top[x]=first>=0?first/h:.36;
+   bottom[x]=last>=0?last/h:.72;
+  }
+  edges={top,bottom};baitSilhouetteCache.set(photo,edges);
  }
- if(jig){
-   // The hook emerges from the UPPER BACK, curves above the lure and
-   // ends at a forward-facing sharp point. There is NO lower oval loop.
-   // 19,-19 is the dorsal exit of the hidden straight shank.
-   trace(()=>{
-     ctx.moveTo(18,-19);
-     ctx.bezierCurveTo(29,-22,33,-29,30,-36);
-     ctx.bezierCurveTo(27,-43,20,-45,14,-42);
-     ctx.lineTo(5,-38);
-   },3.1);
-   // Needle point and inward barb: leave the throat OPEN.
-   ctx.fillStyle='#d4dde0';
-   ctx.beginPath();ctx.moveTo(5,-38);ctx.lineTo(11,-42.5);
-   ctx.lineTo(11,-36.5);ctx.closePath();ctx.fill();
-   ctx.strokeStyle='#2b414d';ctx.lineWidth=1.6;
-   ctx.beginPath();ctx.moveTo(11,-38.6);ctx.lineTo(14,-34);
-   ctx.stroke();
+ const col=Math.max(0,Math.min(w-1,Math.round(u*(w-1))));
+ return {top:edges.top[col],bottom:edges.bottom[col]};
+}
+// Exactly the same bending formula drives both the photo and hook attachment.
+function softBodyMotion(u,k){
+ const type=state.lure,t=state.t,force=clamp(k.tail,.28,2.1);
+ const speed=state.speed;
+ const cadence=type==='paddle'?11.8:type==='jerk'?6.8:type==='shrimp'?8.7:12.6;
+ const phase=t*cadence*(.72+speed*.22);
+ const mid=Math.pow(u,.95),rear=Math.pow(u,2.1);
+ let sway=0,tip=0,flutter=0;
+ if(type==='paddle'){
+   sway=Math.sin(phase-u*3.4)*6.2*mid*force;
+   tip=Math.sin(phase-u*5.1)*22*rear*force;
+   flutter=Math.sin(phase*1.4-u*7)*3*rear;
+ }else if(type==='jerk'){
+   sway=Math.sin(phase-u*2.8)*5.8*mid*(.72+k.dart);
+   tip=Math.sin(phase-3.5*u)*15*rear*(.55+k.dart);
+   flutter=8*rear*(k.dart*.30+Math.sin(phase*.65)*.34);
+ }else if(type==='shrimp'){
+   sway=Math.sin(phase-u*4)*5.2*mid*force;
+   tip=Math.sin(phase*1.25-u*5.4)*15.5*rear*force;
+   flutter=Math.cos(phase*.7-u*3.7)*4*rear;
  }else{
-   // Weedless rig: the shank and hook point are tucked against/inside
-   // the bait. Only a short, open underbelly bend is exposed.
+   sway=Math.sin(phase-u*3)*5.5*mid*force;
+   tip=Math.sin(phase*1.3-u*4.8)*18*rear*force;
+   flutter=Math.sin(phase*1.7-u*6)*5*rear;
+ }
+ return {dy:sway+tip+flutter,stretch:1+.025*Math.sin(phase-u*2)*mid};
+}
+function baitHookPosition(photo,k,bodyH){
+ // The exit is 38-43% along the bait: realistic for a short-shank jig hook.
+ const exitX=state.lure==='shrimp'?-18:state.lure==='grub'?-19:-21;
+ const u=(exitX+98)/196,edges=baitSilhouette(photo,u),motion=softBodyMotion(u,k);
+ const roll=state.lure==='jerk'?1-.13*Math.min(1,k.dart):1;
+ const topY=(-bodyH*.5+motion.dy+bodyH*edges.top*motion.stretch)*roll;
+ const bottomY=(-bodyH*.5+motion.dy+bodyH*edges.bottom*motion.stretch)*roll;
+ return {exitX,exitY:topY,bellyY:bottomY};
+}
+function hookShankUnderBait(position){
+ ctx.save();ctx.lineCap='round';ctx.lineJoin='round';
+ ctx.strokeStyle='#425562';ctx.lineWidth=2.2;
+ // Start INSIDE the nose; end just under the measured dorsal exit.
+ ctx.beginPath();ctx.moveTo(-89,0);
+ ctx.lineTo(position.exitX-11,0);
+ ctx.quadraticCurveTo(position.exitX-5,position.exitY+4,position.exitX,position.exitY+1);
+ ctx.stroke();ctx.restore();
+}
+function hookHardware(position){
+ ctx.save();ctx.lineCap='round';ctx.lineJoin='round';
+ const jig=state.hook==='jig';
+ const ex=position.exitX,ey=position.exitY,belly=position.bellyY;
+ const metal=ctx.createLinearGradient(ex-15,ey-17,ex+11,ey+10);
+ metal.addColorStop(0,'#bac8cd');metal.addColorStop(.4,'#667b88');
+ metal.addColorStop(.75,'#30424d');metal.addColorStop(1,'#12212b');
+ const trace=draw=>{
+   ctx.beginPath();draw();ctx.strokeStyle='#0e2532';ctx.lineWidth=4.2;ctx.stroke();
+   ctx.beginPath();draw();ctx.strokeStyle=metal;ctx.lineWidth=2.5;ctx.stroke();
+ };
+ if(jig){
+   // CONNECTED J-hook: the first point lies 2px INSIDE the actual
+   // moving back of the photograph. A small open bend curves above it,
+   // with the sharpened point facing the jighead (left).
    trace(()=>{
-     ctx.moveTo(5,18);
-     ctx.bezierCurveTo(17,27,29,29,30,20);
-     ctx.lineTo(25,12);
-   },2.5);
-   ctx.fillStyle='#899fa9';ctx.beginPath();
-   ctx.moveTo(25,12);ctx.lineTo(23,17);ctx.lineTo(28,16);
-   ctx.closePath();ctx.fill();
+     ctx.moveTo(ex,ey+2);
+     ctx.bezierCurveTo(ex+7,ey-1,ex+10,ey-9,ex+6,ey-13);
+     ctx.bezierCurveTo(ex+1,ey-18,ex-6,ey-14,ex-14,ey-6);
+   });
+   // Needle point, with a small inward-facing barb.
+   ctx.fillStyle='#b7c5ca';ctx.beginPath();
+   ctx.moveTo(ex-14,ey-6);ctx.lineTo(ex-8,ey-9);
+   ctx.lineTo(ex-10,ey-3);ctx.closePath();ctx.fill();
+   ctx.strokeStyle='#263d4a';ctx.lineWidth=1.2;ctx.beginPath();
+   ctx.moveTo(ex-10,ey-6);ctx.lineTo(ex-7,ey-3);ctx.stroke();
+ }else{
+   // Weedless hook hugs the belly; point is tucked into plastic,
+   // unlike the exposed jig hook on the upper back.
+   trace(()=>{
+     ctx.moveTo(ex-13,belly-1);
+     ctx.bezierCurveTo(ex-5,belly+5,ex+8,belly+7,ex+9,belly-1);
+     ctx.lineTo(ex+3,belly-5);
+   });
+   ctx.fillStyle='#8fa8b4';ctx.beginPath();
+   ctx.moveTo(ex+3,belly-5);ctx.lineTo(ex+8,belly-3);
+   ctx.lineTo(ex+6,belly);ctx.closePath();ctx.fill();
  }
  if(state.hook==='weighted'){
-   const keel=ctx.createLinearGradient(-22,14,-22,30);
-   keel.addColorStop(0,'#a4b1b9');keel.addColorStop(.35,'#637884');
-   keel.addColorStop(1,'#263b46');
-   ctx.fillStyle=keel;ctx.strokeStyle='#142733';ctx.lineWidth=1.3;
-   ctx.beginPath();ctx.ellipse(-23,23,15,6.5,-.12,0,Math.PI*2);
+   const keel=ctx.createLinearGradient(ex-16,belly,ex-16,belly+15);
+   keel.addColorStop(0,'#a4b1b9');keel.addColorStop(.5,'#657782');
+   keel.addColorStop(1,'#293e49');
+   ctx.fillStyle=keel;ctx.strokeStyle='#152a36';ctx.lineWidth=1.2;
+   ctx.beginPath();ctx.ellipse(ex-17,belly+5.6,12,5.5,-.1,0,Math.PI*2);
    ctx.fill();ctx.stroke();
  }
  if(jig){
-   // Round metal jighead seated on the nose, not floating in front of it.
    const lead=ctx.createRadialGradient(-94,-6,1,-92,0,12);
    lead.addColorStop(0,'#b5c7d1');lead.addColorStop(.38,'#8398a4');
    lead.addColorStop(1,'#344954');
    ctx.fillStyle=lead;ctx.strokeStyle='#1b2e39';ctx.lineWidth=1.7;
-   ctx.beginPath();ctx.arc(-92,0,11,0,Math.PI*2);
-   ctx.fill();ctx.stroke();
+   ctx.beginPath();ctx.arc(-92,0,11,0,Math.PI*2);ctx.fill();ctx.stroke();
  }
- // The line tie is a small metal eye, separate from the J-hook.
+ // Closed metal eye belongs on jighead ONLY, not on exposed hook gap.
  ctx.fillStyle='#10232d';ctx.strokeStyle='#8ba7b4';ctx.lineWidth=2.1;
  ctx.beginPath();ctx.ellipse(-95,-14,3.8,4.5,-.2,0,Math.PI*2);
  ctx.fill();ctx.stroke();
@@ -280,58 +338,31 @@ function drawBait(k){
  ctx.fillStyle='#7fb4cd';ctx.strokeStyle='#163647';ctx.lineWidth=1;
  ctx.beginPath();ctx.roundRect(-7,-2.1,14,4.2,1.8);ctx.fill();ctx.stroke();ctx.restore();
  ctx.save();ctx.scale(scale,scale);
- hookShankUnderBait();
- // Preserve the real photograph and deform tiny vertical source strips.
- // A non-rigid spine transfers motion progressively from the stable nose
- // through the belly, rear body and free tail (not a single moving cutout).
+ const bodyH=state.lure==='shrimp'?76:state.lure==='grub'?74:state.lure==='paddle'?64:59;
+ const attach=baitHookPosition(photo,k,bodyH);
+ // Hide the hook's straight shaft inside the raster bait body.
+ hookShankUnderBait(attach);
  if(photo){
    const pw=photo.naturalWidth||photo.width,ph=photo.naturalHeight||photo.height;
-   const bodyW=196,bodyH=state.lure==='shrimp'?76:state.lure==='grub'?74:state.lure==='paddle'?64:59;
-   const type=state.lure,t=state.t,s=clamp(k.tail,.28,2.1);
-   const speed=state.speed;
-   const cadence=type==='paddle'?11.8:type==='jerk'?6.8:type==='shrimp'?8.7:12.6;
-   const phase=t*cadence*(.72+speed*.22);
-   const x0=-98;
-   const eyeCurl=type==='jerk'?(k.dart*.30):0;
+   const bodyW=196;
    ctx.save();
-   if(type==='jerk')ctx.scale(1,1-.13*Math.min(1,k.dart)); // darting roll
+   if(state.lure==='jerk')ctx.scale(1,1-.13*Math.min(1,k.dart));
    for(let i=0;i<pw;i++){
-     const u=i/pw,mid=Math.pow(u,.95),rear=Math.pow(u,2.1);
-     let bodyBend=0,tipBend=0,flutter=0;
-     if(type==='paddle'){
-       bodyBend=Math.sin(phase-u*3.4)*6.2*mid*s;
-       tipBend=Math.sin(phase-u*5.1)*22*rear*s;
-       flutter=Math.sin(phase*1.4-u*7)*3*rear;
-     }else if(type==='jerk'){
-       bodyBend=Math.sin(phase-u*2.8)*5.8*mid*(.72+k.dart);
-       tipBend=Math.sin(phase-3.5*u)*15*rear*(.55+k.dart);
-       flutter=8*rear*(eyeCurl+Math.sin(phase*.65)*.34);
-     }else if(type==='shrimp'){
-       // Soft segmented abdomen contracts while the tail fans backward.
-       bodyBend=Math.sin(phase-u*4)*5.2*mid*s;
-       tipBend=Math.sin(phase*1.25-u*5.4)*15.5*rear*s;
-       flutter=Math.cos(phase*.7-u*3.7)*4*rear;
-     }else{
-       bodyBend=Math.sin(phase-u*3)*5.5*mid*s;
-       tipBend=Math.sin(phase*1.3-u*4.8)*18*rear*s;
-       flutter=Math.sin(phase*1.7-u*6)*5*rear;
-     }
-     // Continuous piecewise image deformation keeps scales, transparent
-     // legs/antennae and molded ribs intact instead of redrawing their shapes.
-     const dy=bodyBend+tipBend+flutter;
-     const stretch=1+.025*Math.sin(phase-u*2)*mid;
-     ctx.drawImage(photo,i,0,1,ph,x0+u*bodyW,-bodyH*.5+dy,bodyW/pw+.44,bodyH*stretch);
+     const u=i/pw,m=softBodyMotion(u,k);
+     ctx.drawImage(photo,i,0,1,ph,-98+u*bodyW,
+       -bodyH*.5+m.dy,bodyW/pw+.44,bodyH*m.stretch);
    }
    ctx.restore();
  }
- // Only the exposed bend, sharp point, eye and jighead sit above the bait.
- hookHardware();
+ // Measured attachment stays connected to the dorsal silhouette as
+ // the bait flexes, regardless of lure type or selected finish.
+ hookHardware(attach);
  ctx.restore();ctx.restore();
  const rot=Math.cos(k.pitch),sin=Math.sin(k.pitch);
  return {X,Y,scale,noseX:X+rot*(-95*scale)+sin*(14*scale),
   eyeY:Y+sin*(-95*scale)+rot*(-14*scale),
   knotX:X+rot*knotX-sin*knotY,knotY:Y+sin*knotX+rot*knotY,
-  hookX:X+rot*(22*scale)-sin*(-38*scale),hookY:Y+sin*(22*scale)+rot*(-38*scale),
+  hookX:X+rot*(attach.exitX*scale)-sin*((attach.exitY-8)*scale),hookY:Y+sin*(attach.exitX*scale)+rot*((attach.exitY-8)*scale),
   tailX:X+rot*tail,tailY:Y+sin*tail};
 }
 function drawStrike(a){
