@@ -782,6 +782,7 @@ button{white-space:normal;max-width:100%;overflow-wrap:anywhere}
   // CP-060: mobile component key, synchronized with the original callout anchors.
   const cp060Media = window.matchMedia('(max-width: 760px)');
   let cp060Items = [], cp060Key = null, cp060Signature = '', cp060FrameStyle = null;
+  let cp060MarkerLayout = null; // Fixed until resize or lure selection; anchors alone animate.
   function cp060Start(){ cp060Items = []; }
   function cp060Mark(x,y,title,sub){
     if (!cp060Media.matches) return false;
@@ -815,31 +816,48 @@ button{white-space:normal;max-width:100%;overflow-wrap:anywhere}
       });
     }
     const sx=c.width/Math.max(1,c.clientWidth),sy=c.height/Math.max(1,c.clientHeight);
-    // Place each number near its own target, moving only as far as needed
-    // to maintain breathing room between overlapping callouts.
-    ctx.save();ctx.setTransform(sx,0,0,sy,0,0);
-    const used=[];
-    const angles=[-Math.PI/2,Math.PI/2,-Math.PI/4,Math.PI/4,
-                  -3*Math.PI/4,3*Math.PI/4,0,Math.PI];
-    cp060Items.forEach((item,i)=>{
-      const ax=item.x/sx, ay=item.y/sy;
-      if(!Number.isFinite(ax)||!Number.isFinite(ay))return;
-      const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-      let chosen=null, best=Infinity;
-      for(const radius of [18,24,31,39,48,58]){
-        for(const angle of angles){
-          const x=clamp(ax+Math.cos(angle)*radius,12,c.clientWidth-12);
-          const y=clamp(ay+Math.sin(angle)*radius,12,c.clientHeight-12);
-          const separation=used.reduce((m,p)=>Math.min(m,Math.hypot(x-p.x,y-p.y)),Infinity);
-          const penalty=Math.pow(Math.max(0,27-separation),2)*25;
-          const score=Math.hypot(x-ax,y-ay)+penalty;
-          if(score<best){best=score;chosen={x,y};}
+    // Compute numbered-marker positions once, then freeze them while the rig
+    // animates. Only their thin leader lines follow moving component anchors.
+    // Re-layout on a resize or when switching lures, never on every frame.
+    const layoutKey=[Math.round(c.clientWidth),Math.round(c.clientHeight),state.lure,cp060Items.length].join(':');
+    if(!cp060MarkerLayout || cp060MarkerLayout.key!==layoutKey){
+      const positions=[];
+      const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
+      const radials=[22,29,36,44,54,66,80,94];
+      const preferred=[
+        [Math.PI*.5,Math.PI*.75,Math.PI*.25,-Math.PI*.5],
+        [-Math.PI*.5,-Math.PI*.75,-Math.PI*.25,Math.PI*.5],
+        [Math.PI*.5,Math.PI*.25,Math.PI*.75,-Math.PI*.5],
+        [-Math.PI*.5,-Math.PI*.75,-Math.PI*.25,Math.PI*.5],
+        [-Math.PI*.5,-Math.PI*.25,-Math.PI*.75,Math.PI*.5],
+        [Math.PI*.5,Math.PI*.25,Math.PI*.75,-Math.PI*.5]
+      ];
+      cp060Items.forEach((item,i)=>{
+        const ax=item.x/sx,ay=item.y/sy;
+        if(!Number.isFinite(ax)||!Number.isFinite(ay)){positions.push(null);return;}
+        let best=null,score=Infinity;
+        const directions=[...(preferred[i%preferred.length]),0,Math.PI,Math.PI/4,3*Math.PI/4,-Math.PI/4,-3*Math.PI/4];
+        for(const radius of radials){
+          for(const [j,angle] of directions.entries()){
+            const x=clamp(ax+Math.cos(angle)*radius,12,c.clientWidth-12);
+            const y=clamp(ay+Math.sin(angle)*radius,12,c.clientHeight-12);
+            const gap=positions.reduce((v,p)=>p?Math.min(v,Math.hypot(x-p.x,y-p.y)):v,Infinity);
+            const overlap=gap<33?4000+Math.pow(33-gap,2)*50:0;
+            const cost=Math.hypot(x-ax,y-ay)+overlap+j*0.12;
+            if(cost<score){best={x,y};score=cost;}
+          }
         }
-      }
-      if(!chosen)return;
-      const {x,y}=chosen;
-      used.push(chosen);
-      ctx.strokeStyle='rgba(186,230,253,.78)';ctx.lineWidth=1;
+        positions.push(best);
+      });
+      cp060MarkerLayout={key:layoutKey,positions};
+    }
+    ctx.save();ctx.setTransform(sx,0,0,sy,0,0);
+    cp060Items.forEach((item,i)=>{
+      const ax=item.x/sx,ay=item.y/sy;
+      const point=cp060MarkerLayout.positions[i];
+      if(!point||!Number.isFinite(ax)||!Number.isFinite(ay))return;
+      const {x,y}=point; // Frozen despite moving lure/line
+      ctx.strokeStyle='rgba(186,230,253,.75)';ctx.lineWidth=1;
       ctx.beginPath();ctx.moveTo(ax,ay);ctx.lineTo(x,y);ctx.stroke();
       ctx.fillStyle='#0284c7';ctx.strokeStyle='#e0f2fe';ctx.lineWidth=1.2;
       ctx.beginPath();ctx.arc(x,y,8.5,0,Math.PI*2);ctx.fill();ctx.stroke();
@@ -867,7 +885,7 @@ button{white-space:normal;max-width:100%;overflow-wrap:anywhere}
     let pauseBlend = 0, pauseProg = 0;
     const smooth = x => { x = Math.max(0, Math.min(1, x)); return x*x*(3-2*x); };
     if (state.mode === 'pause') {
-      state.pauseCycle = (state.pauseCycle + dt * 0.42 * state.speed) % 1;
+      state.pauseCycle = (state.pauseCycle + dt * (0.36 + 0.24 * state.speed)) % 1; // Visible pauses even at slow retrieve
       // 0..0.42 retrieve, 0.42..1.0 pause & flutter
       pauseProg = Math.max(0, (state.pauseCycle - 0.36) / 0.64);
       pauseBlend = smooth((state.pauseCycle - 0.36)/0.12) * (1-smooth((state.pauseCycle-0.82)/0.18));
@@ -1027,9 +1045,16 @@ button{white-space:normal;max-width:100%;overflow-wrap:anywhere}
       pitch = -0.06 + Math.sin(walkPhase * 2) * 0.05;
 
       if (state.mode === 'pause') {
-        secondaryMotion *= 1-0.85*pauseBlend;
-        offsetX *= 1-0.8*pauseBlend;
-        pitch = pitch*(1-pauseBlend) + (-0.14+Math.sin(now*0.003)*0.015)*pauseBlend;
+        // Buoyant topwater pause: distinct tail-wag, bob and nose-up rocking.
+        // Eased pauseBlend keeps the transition from snapping or popping.
+        const floatWave=pauseProg*Math.PI*4;
+        secondaryMotion=secondaryMotion*(1-pauseBlend)
+          +Math.sin(floatWave*.75)*.65*pauseBlend;
+        offsetX=offsetX*(1-.70*pauseBlend)
+          +Math.sin(floatWave*.75)*8*pauseBlend;
+        offsetY+=(-4+Math.sin(floatWave)*7)*pauseBlend;
+        pitch=pitch*(1-pauseBlend)
+          +(-.12+Math.sin(floatWave+.4)*.17)*pauseBlend;
       }
     } else {
       // Suspending Twitchbait
@@ -1043,9 +1068,17 @@ button{white-space:normal;max-width:100%;overflow-wrap:anywhere}
         pitch = .04-state.twitchImpulse * 0.14;
         secondaryMotion = Math.sin(state.twitchTimer * Math.PI * 4) * state.twitchImpulse * 0.6;
       } else if (state.mode === 'pause') {
-        offsetY = offsetY*(1-pauseBlend) + Math.sin(now*0.003)*1.2*pauseBlend;
-        pitch = pitch*(1-pauseBlend)+0.02*pauseBlend;
-        secondaryMotion = secondaryMotion*(1-pauseBlend)+Math.sin(now*0.002)*0.1*pauseBlend;
+        // Twitchbait suspends instead of dropping like a spoon: a short
+        // settling glide, followed by visible side flash and gentle flutter.
+        const flutterPhase=pauseProg*Math.PI*5;
+        offsetX=offsetX*(1-pauseBlend)
+          +Math.sin(flutterPhase*.75)*5*pauseBlend;
+        offsetY=offsetY*(1-pauseBlend)
+          +(8*smooth(pauseProg)+Math.sin(flutterPhase)*5)*pauseBlend;
+        pitch=pitch*(1-pauseBlend)
+          +(.035+Math.sin(flutterPhase+.5)*.16)*pauseBlend;
+        secondaryMotion=secondaryMotion*(1-pauseBlend)
+          +Math.sin(flutterPhase*1.5)*.68*pauseBlend;
       }
     }
 
@@ -1058,6 +1091,8 @@ button{white-space:normal;max-width:100%;overflow-wrap:anywhere}
       if (state.speed > 0 && now - lastRippleTime > (state.mode === 'pause' && state.pauseCycle >= 0.42 ? 850 : 280 / state.speed)) {
         lastRippleTime = now;
         spawnRipple(lureX - 18, waterlineY, 44);
+        if(state.mode==='pause' && pauseBlend>.2)
+          spawnRipple(lureX + 19, waterlineY, 29); // bobbing plug ring
       }
     } else if (state.speed > 0 && Math.abs(secondaryMotion) > 0.86 && now - lastGlintTime > 320 / state.speed) {
       lastGlintTime = now;
