@@ -244,6 +244,9 @@ button{white-space:normal;max-width:100%;overflow-wrap:anywhere}
         <button class="btn-opt active" data-fly="fishskin">Green Fishskin</button>
         <button class="btn-opt" data-fly="pink">Pink Shrimp Foil</button>
         <button class="btn-opt" data-fly="gold">Gold Hook &amp; Chartreuse</button>
+        <button class="btn-opt" data-fly="silver">Pearl / Silver Flash</button>
+        <button class="btn-opt" data-fly="redwhite">Red / White Shrimp</button>
+        <button class="btn-opt" data-fly="blue">Blue / Silver Herring</button>
       </div>
     </div>
     <div class="ctrl-cluster">
@@ -499,19 +502,20 @@ function cp061Metal(ctx,gold=false){const g=ctx.createLinearGradient(-12,-22,25,
 
     // 1. Glow bead at head of hook
     const beadGrad = ctx.createRadialGradient(-1, -1, 0.5, 0, 0, 4.2);
-    if (flyType === 'pink') {
-      beadGrad.addColorStop(0, '#ffffff');
-      beadGrad.addColorStop(0.5, '#f472b6');
-      beadGrad.addColorStop(1, '#be185d');
-    } else if (flyType === 'gold') {
-      beadGrad.addColorStop(0, '#ffffff');
-      beadGrad.addColorStop(0.5, '#facc15');
-      beadGrad.addColorStop(1, '#ca8a04');
-    } else {
-      beadGrad.addColorStop(0, '#ffffff');
-      beadGrad.addColorStop(0.5, '#a3e635');
-      beadGrad.addColorStop(1, '#3f6212');
-    }
+    // US-wide baitfish forage dressings: green fishskin, pink, gold,
+    // pearl/silver, red/white and blue/silver.
+    const SABIKI_DRESSINGS={
+      fishskin:{mid:'#a3e635',edge:'#3f6212',tint:'188,231,211'},
+      pink:{mid:'#f472b6',edge:'#be185d',tint:'255,174,207'},
+      gold:{mid:'#facc15',edge:'#ca8a04',tint:'211,234,135'},
+      silver:{mid:'#e5e7eb',edge:'#94a3b8',tint:'223,236,248'},
+      redwhite:{mid:'#ef4444',edge:'#991b1b',tint:'245,245,242'},
+      blue:{mid:'#60a5fa',edge:'#1e40af',tint:'155,203,247'}
+    };
+    const dressing=SABIKI_DRESSINGS[flyType]||SABIKI_DRESSINGS.fishskin;
+    beadGrad.addColorStop(0,'#ffffff');
+    beadGrad.addColorStop(.5,dressing.mid);
+    beadGrad.addColorStop(1,dressing.edge);
     ctx.fillStyle = beadGrad;
     ctx.beginPath();
     ctx.arc(0, 0, 3.6, 0, Math.PI * 2);
@@ -529,7 +533,7 @@ function cp061Metal(ctx,gold=false){const g=ctx.createLinearGradient(-12,-22,25,
     ctx.stroke();
 
     // Fine individual fibers and iridescent flash, retaining selected dressing color.
-    const tint=flyType==='pink'?'255,174,207':flyType==='gold'?'211,234,135':'188,231,211';
+    const tint=dressing.tint;
     for(let i=0;i<25;i++){
       const spread=Math.sin(i*2.399)* (3.2+i%5*.55), len=17+(i*7%11);
       ctx.strokeStyle=i%3===0?'rgba(242,247,244,.78)':'rgba('+tint+','+(.38+i%4*.13)+')';
@@ -937,7 +941,10 @@ function cp061Metal(ctx,gold=false){const g=ctx.createLinearGradient(-12,-22,25,
       const flyNames = {
         fishskin: `Green Fishskin Fly (${state.hooks}x)`,
         pink: `Pink Shrimp Foil Fly (${state.hooks}x)`,
-        gold: `Gold Hook & Chartreuse (${state.hooks}x)`
+        gold: `Gold Hook & Chartreuse (${state.hooks}x)`,
+        silver: `Pearl / Silver Flash (${state.hooks}x)`,
+        redwhite: `Red / White Shrimp (${state.hooks}x)`,
+        blue: `Blue / Silver Herring (${state.hooks}x)`
       };
       drawCallout(
         midFlyX + 18,
