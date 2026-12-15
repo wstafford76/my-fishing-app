@@ -24,5 +24,15 @@
    if(options.eye!==false){c.beginPath();c.arc(0,0,3*size,0,Math.PI*2);c.strokeStyle='#11171b';c.lineWidth=2.5*size;c.stroke();c.strokeStyle=steel;c.lineWidth=1.1*size;c.stroke();}
    c.restore();
  }
- window.ModusCastArt=Object.freeze({version:'CP061-master-1',bait:Object.freeze({shrimp}),traceHook,paintHook});
+
+ function paintTreble(c,options={}){
+   const scale=options.scale||1;c.save();c.scale(scale,scale);c.lineCap='round';c.lineJoin='round';
+   const outline='#17212a',metal='#cbd5e1';
+   function wire(draw){c.beginPath();draw();c.strokeStyle=outline;c.lineWidth=3.4;c.stroke();c.strokeStyle=metal;c.lineWidth=2.1;c.stroke();}
+   wire(()=>{c.moveTo(0,0);c.lineTo(14,0);c.bezierCurveTo(21,0,22,-10,14,-10);c.lineTo(11,-8);});
+   wire(()=>{c.moveTo(14,0);c.bezierCurveTo(21,0,22,10,14,10);c.lineTo(11,8);});
+   wire(()=>{c.moveTo(13,0);c.bezierCurveTo(19,1,19,5,13,5);c.lineTo(11.5,3.8);});
+   c.restore();
+ }
+ window.ModusCastArt=Object.freeze({version:'CP061-master-1',bait:Object.freeze({shrimp}),traceHook,paintHook,paintTreble});
 })();
