@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ModusCast — Soft-Plastic Lure Rigging</title>
+<style>
+:root{font-family:system-ui,-apple-system,Segoe UI,Arial,sans-serif;color-scheme:dark;color:#eaf3fa;background:#071521;--border:#29475d;--accent:#39bdf8}
+*{box-sizing:border-box}body{margin:0;background:#071521}header{padding:11px 15px;background:#0c1f30;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}h1{font-size:17px;margin:0}header p{font-size:12px;color:#9bb8ca;margin:4px 0 0}#status{font-size:11px;color:#b9eaff;border:1px solid #31536a;border-radius:20px;padding:5px 10px}.stage{height:clamp(310px,51vw,500px);position:relative;overflow:hidden}canvas{width:100%;height:100%;display:block}#loading{position:absolute;inset:0;display:grid;place-items:center;color:#b7cfe3;font-size:13px;pointer-events:none}#loading[hidden]{display:none}.legend{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px 11px;padding:8px 13px;background:#081928;border-block:1px solid #1e3950}.legend span{font-size:11px;color:#d4e6f5;display:flex;align-items:center;gap:7px}.legend b{display:inline-grid;place-items:center;flex:none;width:19px;height:19px;border-radius:50%;color:white;background:#1478bb;font-size:10px}.controls{padding:11px 12px;display:grid;gap:10px;background:#0d2131}.control{display:flex;align-items:center;flex-wrap:wrap;gap:6px}.label{font-size:11px;font-weight:700;color:#a9c8dc;text-transform:uppercase;letter-spacing:.04em;min-width:75px}button,select{font:inherit;font-size:12px;background:#142c40;color:#e2f2fb;border:1px solid #33526a;border-radius:7px;padding:7px 9px;cursor:pointer;min-height:32px}button.active,button[aria-pressed="true"]{color:#051320;background:#6cd2fc;border-color:#8edafa;font-weight:700}button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid #e0f2fe;outline-offset:2px}select{max-width:min(100%,320px)}.sliders{display:flex;gap:13px;align-items:center;flex-wrap:wrap}.sliders label{font-size:12px;display:flex;gap:7px;align-items:center}.sliders input{accent-color:#38bdf8;width:100px}.swatch{display:inline-block;width:12px;height:12px;border-radius:50%;border:1px solid #d6e4ee;vertical-align:-2px;margin-right:3px}.note{color:#a7c4d5;font-size:11px;margin:0;padding:0 0 4px}.footer{border-top:1px solid #234057;color:#88a7bc;font-size:11px;padding:7px 12px}#assetFail{color:#ffcb97}#assetFail[hidden]{display:none}
+@media(max-width:700px){.stage{height:clamp(320px,91vw,410px)}.legend{grid-template-columns:repeat(2,minmax(0,1fr))}.control{gap:5px}.label{min-width:100%;font-size:10px}.controls{padding:9px}button,select{font-size:11px;padding:6px 7px}.sliders{gap:8px}.sliders input{width:86px}h1{font-size:15px}}@media(prefers-reduced-motion:reduce){canvas{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header><div><h1>Soft-Plastic Lure Rigging</h1><p>Four realistic bait profiles · Freshwater and saltwater</p></div><span id="status">Steady Retrieve · Paddle Tail</span></header>
+<div class="stage"><canvas id="scene" role="img" aria-label="Interactive underwater fishing animation showing soft plastic, correctly positioned hook and jighead, moving line and optional fish strike"></canvas><div id="loading">Loading approved lure artwork…</div></div>
+<div class="legend" id="legend"><span><b>1</b>Leader / knot</span><span><b>2</b>Jighead / weight</span><span><b>3</b>Soft plastic body</span><span><b>4</b>Hook placement</span><span><b>5</b>Moving tail</span><span><b>6</b>Fish response</span></div>
+<div class="controls">
+  <div class="control"><span class="label">Lure Profile</span>
+    <button type="button" data-lure="paddle" class="active">Paddle Tail</button>
+    <button type="button" data-lure="jerk">Jerk Shad / Fluke</button>
+    <button type="button" data-lure="shrimp">Shrimp Imitation</button>
+    <button type="button" data-lure="grub">Curly-Tail Grub</button>
+  </div>
+  <div class="control"><label class="label" for="color">Lure Color</label><select id="color"></select><span class="note">Colors change with the selected lure</span></div>
+  <div class="control"><label class="label" for="hook">Hook / Weight</label><select id="hook"><option value="jig">Exposed Jighead</option><option value="weighted">Weighted Weedless Hook</option><option value="unweighted">Unweighted Weedless Hook</option></select></div>
+  <div class="control"><span class="label">Action</span>
+    <button type="button" data-mode="steady" class="active">Steady Retrieve</button>
+    <button type="button" data-mode="hop">Bottom Hop</button>
+    <button type="button" data-mode="pause">Pause &amp; Fall</button>
+    <button type="button" data-mode="twitch">Twitch / Dart</button>
+    <button type="button" data-mode="strike">Fish Strike</button>
+  </div>
+  <div class="sliders"><label>Retrieve speed <input id="speed" type="range" min="0.1" max="2.4" step=".1" value=".8"><output id="speedOut">0.8×</output></label><label>Current <input id="current" type="range" min="0" max="1.5" step=".1" value=".4"><output id="currentOut">0.4 kt</output></label><button type="button" id="labels" aria-pressed="true">Numbered labels: ON</button></div>
+  <p class="note" id="description">Paddle tail: steady swimming makes the tail vibrate. Use depth and current to select weight.</p>
+  <p class="note" id="assetFail" hidden>Artwork file could not be loaded. Try refreshing the app after updating the cache.</p>
+</div>
+<div class="footer">ModusCast CP-061 · Nationwide bait profiles · Illustrative rigging and fish interaction</div>
+<script>
+(()=>{
+'use strict';
+const canvas=document.getElementById('scene'),ctx=canvas.getContext('2d'),root=document.body;
+const colors={
+paddle:[['Pearl White','#e0e8e8','#ffffff','#c5d4d8'],['Natural Shad','#526c7b','#d4e5ea','#a2b7c4'],['Chartreuse / Pearl','#91b52e','#f5f6e1','#cde92e'],['Ayu / Smelt','#536b54','#e1d8b2','#b4c19a'],['Bluegill','#526e64','#c6b57f','#98ac56'],['Pink / Chartreuse','#e34b9b','#fbd5e7','#b4f033']],
+jerk:[['Pearl / Silver','#becbd5','#f7f8f3','#d2e2eb'],['Smokin Shad','#4b627b','#aabcc7','#8c9baf'],['Arkansas Shiner','#5480a9','#e4ecf0','#6ac7e8'],['Baby Bass','#597751','#d6e2b3','#91ab78'],['Black / Gold','#252c33','#d5a655','#565052'],['Chartreuse / Pearl','#c2de40','#f8f9e6','#cedd57']],
+shrimp:[['Natural Shrimp','#a77b54','#e4cd9e','#a2b37d'],['New Penny','#ad5f33','#e3ae68','#d47734'],['Root Beer / Gold','#62422d','#b8925a','#b68553'],['Glow White','#e1e9df','#ffffff','#d3efdc'],['Pink Shrimp','#db789d','#f6bfd0','#ec91aa'],['Chartreuse','#87b62e','#e4f2a4','#bedb42']],
+grub:[['Pearl White','#cbd9df','#fcf8ed','#f2f4eb'],['Chartreuse','#9ecb28','#e2f390','#c2f22c'],['Smoke / Silver','#5c7186','#c1d0dc','#98a8b8'],['Pumpkinseed','#9e633c','#d6ae6d','#bf8952'],['Black / Blue','#1a233b','#4e72aa','#2451ba'],['Firetiger','#66a747','#f5cd3b','#eb752b']]
+};
+const kinds={paddle:{row:0,name:'Paddle Tail',depth:'Tail vibration on a steady retrieve; heavier head for depth or current.'},jerk:{row:1,name:'Jerk Shad',depth:'Short twitches produce darts, followed by a controlled glide.'},shrimp:{row:2,name:'Shrimp Imitation',depth:'Gentle flutter and backward kick imitate a retreating shrimp.'},grub:{row:3,name:'Curly-Tail Grub',depth:'Slow roll, bottom hop and a fluttering curly tail.'}};
+const state={lure:'paddle',color:0,hook:'jig',mode:'steady',speed:.8,current:.4,labels:true,t:0,cycle:0,strikeClock:0};
+let W=920,H=490,DPR=1,prev=0,frame=0,rockX=0,rockY=0,markers=null,fishMotion=0,fishLoaded=false;
+const art=new Image();art.decoding='async';art.src='../lures/soft-plastic-approved.webp?v=413';
+art.onload=()=>{document.getElementById('loading').hidden=true;document.getElementById('assetFail').hidden=true;artCache.clear();};
+art.onerror=()=>{document.getElementById('loading').hidden=true;document.getElementById('assetFail').hidden=false;};
+const fish=new Image();fish.decoding='async';fish.src='data:image/webp;base64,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';fish.onload=()=>{fishLoaded=true;};
+const artCache=new Map();
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),smooth=v=>{const t=clamp(v,0,1);return t*t*(3-2*t);};
+function coloredArt(){
+ if(!art.complete||!art.naturalWidth)return null;
+ const key=state.lure+':'+state.color;
+ if(artCache.has(key))return artCache.get(key);
+ const row=kinds[state.lure].row,sw=art.naturalWidth,sh=art.naturalHeight/4;
+ const c=document.createElement('canvas');c.width=sw;c.height=Math.round(sh);
+ const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(art,0,row*sh,sw,sh,0,0,sw,sh);
+ const data=g.getImageData(0,0,sw,c.height),pal=colors[state.lure][state.color];
+ const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+ const top=rgb(pal[1]),bottom=rgb(pal[2]),trim=rgb(pal[3]);
+ for(let i=0;i<data.data.length;i+=4){
+   if(data.data[i+3]<8)continue;
+   const x=(i/4)%sw,y=Math.floor(i/4/sw),lum=(data.data[i]*.22+data.data[i+1]*.68+data.data[i+2]*.10)/255;
+   const band=clamp((y/c.height-.28)*1.65,0,1),shine=clamp((lum-.76)*.62,0,.22);
+   const tail=x>sw*.74, scale=.48+lum*.70;
+   for(let j=0;j<3;j++){
+     const hue=(tail?trim[j]:top[j]*(1-band)+bottom[j]*band);
+     data.data[i+j]=Math.round(clamp(hue*scale+(255-hue)*shine,0,255));
+   }
+ }
+ g.putImageData(data,0,0);artCache.set(key,c);return c;
+}
+function refreshColors(){
+ const sel=document.getElementById('color');sel.replaceChildren(...colors[state.lure].map((p,i)=>new Option(p[0],String(i))));
+ sel.value=String(state.color);
+ sel.style.borderColor=colors[state.lure][state.color][1];
+ document.getElementById('status').textContent=({steady:'Steady Retrieve',hop:'Bottom Hop',pause:'Pause & Fall',twitch:'Twitch / Dart',strike:'Fish Strike'})[state.mode]+' · '+kinds[state.lure].name;
+ document.getElementById('description').textContent=kinds[state.lure].depth;
+ markers=null;
+}
+function resize(){
+ const box=canvas.parentElement.getBoundingClientRect();
+ W=Math.max(320,box.width);H=Math.max(300,box.height);DPR=Math.min(2,window.devicePixelRatio||1);
+ canvas.width=Math.round(W*DPR);canvas.height=Math.round(H*DPR);
+ ctx.setTransform(DPR,0,0,DPR,0,0);markers=null;
+}
+function background(){
+ const water=ctx.createLinearGradient(0,0,0,H);
+ water.addColorStop(0,'#123a54');water.addColorStop(.6,'#092336');water.addColorStop(1,'#061521');
+ ctx.fillStyle=water;ctx.fillRect(0,0,W,H);
+ ctx.fillStyle='rgba(139,210,236,.035)';
+ for(let i=0;i<5;i++){const x=W*(.12+i*.20)+Math.sin(state.t*.12+i)*9;ctx.beginPath();ctx.moveTo(x-30,0);ctx.lineTo(x+40,0);ctx.lineTo(x+110,H*.8);ctx.lineTo(x+10,H*.8);ctx.fill();}
+ const bed=H*.83,ground=ctx.createLinearGradient(0,bed,0,H);
+ ground.addColorStop(0,'#394338');ground.addColorStop(1,'#15201d');
+ ctx.fillStyle=ground;ctx.beginPath();ctx.moveTo(0,bed);
+ for(let x=0;x<=W;x+=20)ctx.lineTo(x,bed+Math.sin(x*.023)*3);
+ ctx.lineTo(W,H);ctx.lineTo(0,H);ctx.fill();
+ ctx.fillStyle='#7a816e';
+ for(let i=0;i<38;i++){const x=(i*137.3)%W,y=bed+9+(i*43)%(H-bed-14);ctx.beginPath();ctx.ellipse(x,y,2+i%4,1.2+i%2,0,0,Math.PI*2);ctx.fill();}
+ for(let i=0;i<48;i++){const x=(i*101.3+state.t*14*(.2+state.current))%W,y=20+(i*47.2)%(bed-30);ctx.fillStyle='rgba(185,232,252,.13)';ctx.beginPath();ctx.arc(x,y,.55+(i%3)*.35,0,Math.PI*2);ctx.fill();}
+}
+function action(){
+ const s=state,cycle=s.cycle;
+ let y=H*.46,x=0,pitch=0,tail=clamp(s.speed*.8+s.current*.3,.12,1.8),dart=0;
+ if(s.mode==='steady'){y+=Math.sin(s.t*2.2)*3;pitch=Math.sin(s.t*2.4)*.026;}
+ else if(s.mode==='hop'){const u=cycle%3.8,p=smooth(u/.85),q=smooth((u-.85)/1.6);y=H*.79-38-(u<.85?85*p:u<2.45?85*(1-q):0);pitch=u<.85?-.14*Math.sin(p*Math.PI):u<2.45?.15*Math.sin(q*Math.PI):.03;tail*=u>2.45?.25:.85;}
+ else if(s.mode==='pause'){const u=cycle%4.8,p=smooth((u-1.15)/2.15),q=smooth((u-3.65)/1.15);const fall=clamp(p,0,1);y=H*.34+fall*H*.33-(u>3.65?q*H*.33:0);pitch=u<1.15?0:fall*.15-(u>3.65?q*.26:0);tail*=u>1.15&&u<3.65?.35:1;}
+ else if(s.mode==='twitch'||s.mode==='strike'){const u=cycle%2.35;
+ const pulse=(t,a,r,d)=>t<a?0:t<a+r?smooth((t-a)/r):t<a+r+d?1-smooth((t-a-r)/d):0;
+ dart=pulse(u,.18,.14,.26)+.82*pulse(u,.72,.15,.3);
+ x=-24*dart;y=H*.47-10*dart+Math.sin(s.t*2.4)*2;pitch=-dart*.12+(s.lure==='shrimp'?dart*.19:0);tail*=.5+dart*1.1;
+ }
+ if(s.lure==='shrimp')tail*=.65;
+ if(s.lure==='jerk'&&s.mode!=='twitch'&&s.mode!=='strike')tail*=.25;
+ return {x,y,pitch,tail,dart};
+}
+function line(a,b,c,d,width=1,col='#b8e9fc'){ctx.strokeStyle=col;ctx.lineWidth=width;ctx.beginPath();ctx.moveTo(a,b);ctx.lineTo(c,d);ctx.stroke();}
+function hookHardware(left,top){
+ // The connection ring and metal hook occupy the lure nose and upper third.
+ ctx.save();ctx.strokeStyle='#dde8ed';ctx.lineWidth=2.3;ctx.lineCap='round';ctx.lineJoin='round';
+ ctx.beginPath();ctx.moveTo(-81,2);ctx.lineTo(-45,2);ctx.lineTo(10,4);ctx.quadraticCurveTo(28,5,27,-12);ctx.stroke();
+ ctx.beginPath();ctx.moveTo(27,-12);ctx.lineTo(22,-8);ctx.stroke();
+ if(state.hook==='weighted'){const g=ctx.createLinearGradient(-28,9,-28,27);g.addColorStop(0,'#eef1ed');g.addColorStop(.5,'#8b9da5');g.addColorStop(1,'#3f535e');ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(-26,19,17,7,-.1,0,Math.PI*2);ctx.fill();}
+ ctx.strokeStyle='#d8eef7';ctx.lineWidth=2;ctx.beginPath();ctx.arc(-87,-4,4,0,Math.PI*2);ctx.stroke();
+ if(state.hook==='jig'){
+  const g=ctx.createRadialGradient(-91,-14,2,-88,-3,15);g.addColorStop(0,'#f0f4f5');g.addColorStop(.35,'#97a7b1');g.addColorStop(1,'#455461');
+  ctx.fillStyle=g;ctx.beginPath();ctx.arc(-87,1,11.5,0,Math.PI*2);ctx.fill();
+  ctx.strokeStyle='#dcecf5';ctx.lineWidth=2;ctx.beginPath();ctx.arc(-88,-15,3.6,0,Math.PI*2);ctx.stroke();
+ }
+ ctx.restore();
+}
+function drawBait(k){
+ const photo=coloredArt();const X=W*.50+k.x,Y=k.y;
+ const scale=clamp(W/850,.64,1.08),width=196*scale,height=(state.lure==='grub'?78:state.lure==='shrimp'?68:62)*scale;
+ // Dragging through current causes the tail to lag behind the jighead.
+ ctx.save();ctx.translate(X,Y);ctx.rotate(k.pitch);
+ const nose=-width*.47, tail=width*.46;
+ line(-W*.56,-H*.22/scale,nose-4,-18*scale,1.2,'rgba(190,234,250,.75)');
+ ctx.save();ctx.scale(scale,scale);
+ // Draw genuine raster artwork in curved source-image strips; do not draw lure bodies with canvas paths.
+ if(photo){
+  const pw=photo.width,ph=photo.height;
+  for(let i=0;i<pw;i++){
+    const u=i/pw,amount=state.lure==='jerk'?3:state.lure==='shrimp'?2:10;
+    const bend=Math.pow(clamp((u-.42)/.58,0,1),1.8);
+    const flutter=Math.sin(state.t*(state.lure==='paddle'?10:state.lure==='grub'?8:6)-u*4)*amount*bend*k.tail;
+    ctx.drawImage(photo,i,0,1,ph,-98+i*196/pw,-ph*.5+flutter,196/pw+.4,ph);
+  }
+ }
+ // The hardware is drawn on top of the body only where the hook point and jighead remain exposed.
+ hookHardware(nose,0);
+ ctx.restore();
+ ctx.restore();
+ return {X,Y,scale,noseX:X+Math.cos(k.pitch)*nose,eyeY:Y-13*scale,tailX:X+Math.cos(k.pitch)*tail,tailY:Y+Math.sin(k.pitch)*tail};
+}
+function drawStrike(a){
+ if(state.mode!=='strike')return null;
+ const u=(state.cycle%5.4)/5.4;
+ const toward=smooth((u-.10)/.55),back=smooth((u-.70)/.18),x=W+110-(W*.48)*toward+(W*.13)*back;
+ const y=a.Y+Math.sin(u*9)*7+15;
+ const size=clamp(W*.19,92,162);
+ if(fishLoaded)ctx.drawImage(fish,x-size/2,y-size*.34,size,size*.68);
+ else {ctx.fillStyle='rgba(177,207,213,.42)';ctx.beginPath();ctx.ellipse(x,y,size*.37,size*.12,-.08,0,Math.PI*2);ctx.fill();}
+ return {x,y};
+}
+function renderMarkers(a,fishAnchor){
+ if(!state.labels)return;
+ const base=W*.5,space=clamp(W*.10,36,94);
+ // Fixed badge locations: labels do not chase the lure or jump on each frame.
+ const pts=[
+ {x:base-space*1.8,y:H*.24,ax:a.noseX-85,ay:a.Y-60,name:'Leader / knot'},
+ {x:base-space*.5,y:H*.25,ax:a.noseX,ay:a.eyeY,name:'Jighead / weight'},
+ {x:base+space*.9,y:H*.25,ax:a.X,ay:a.Y,name:'Soft plastic body'},
+ {x:base-space*.9,y:H*.70,ax:a.X+16,ay:a.Y-13,name:'Hook placement'},
+ {x:base+space*.6,y:H*.70,ax:a.tailX,ay:a.tailY,name:'Moving tail'},
+ {x:base+space*1.8,y:H*.68,ax:fishAnchor?.x??a.tailX+42,ay:fishAnchor?.y??a.Y,name:'Fish response'}
+ ];
+ for(let i=0;i<pts.length;i++){
+ const p=pts[i]; if(i===5&&state.mode!=='strike')continue;
+ const x=clamp(p.x,13,W-13),y=clamp(p.y,13,H-13);
+ ctx.strokeStyle='rgba(197,230,245,.62)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(p.ax,p.ay);ctx.lineTo(x,y);ctx.stroke();
+ ctx.fillStyle='#137bb8';ctx.strokeStyle='#e5f6ff';ctx.lineWidth=1.3;ctx.beginPath();ctx.arc(x,y,10,0,Math.PI*2);ctx.fill();ctx.stroke();
+ ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='700 11px system-ui';ctx.fillStyle='#fff';ctx.fillText(String(i+1),x,y+.2);
+ }
+}
+function frameDraw(now){
+ const dt=clamp((now-(prev||now))/1000,0,.045);prev=now;
+ const rate=.58+state.speed*.60+state.current*.10;
+ state.t+=dt*rate;state.cycle+=dt*rate;
+ ctx.clearRect(0,0,W,H);background();
+ const k=action(),a=drawBait(k),f=drawStrike(a);
+ renderMarkers(a,f);
+ frame=requestAnimationFrame(frameDraw);
+}
+function activate(type,value){
+ state[type]=value;
+ const nodes=document.querySelectorAll('[data-'+type+']');
+ nodes.forEach(b=>{const yes=b.dataset[type]===value;b.classList.toggle('active',yes);b.setAttribute('aria-pressed',String(yes));});
+ if(type==='lure'){state.color=0;state.cycle=0;refreshColors();}
+ if(type==='mode'){state.cycle=0;refreshColors();}
+}
+document.querySelectorAll('[data-lure]').forEach(b=>b.addEventListener('click',()=>activate('lure',b.dataset.lure)));
+document.querySelectorAll('[data-mode]').forEach(b=>b.addEventListener('click',()=>activate('mode',b.dataset.mode)));
+document.getElementById('color').addEventListener('change',e=>{state.color=Number(e.target.value);refreshColors();});
+document.getElementById('hook').addEventListener('change',e=>{state.hook=e.target.value;});
+for(const [id,key,suffix] of [['speed','speed','×'],['current','current',' kt']]){
+ const node=document.getElementById(id);
+ node.addEventListener('input',()=>{state[key]=Number(node.value);document.getElementById(id+'Out').textContent=state[key].toFixed(1)+suffix;});
+}
+document.getElementById('labels').addEventListener('click',e=>{state.labels=!state.labels;e.target.textContent='Numbered labels: '+(state.labels?'ON':'OFF');e.target.setAttribute('aria-pressed',String(state.labels));});
+resize();refreshColors();
+const observer=typeof ResizeObserver!=='undefined'?new ResizeObserver(resize):null;
+observer?.observe(canvas.parentElement);
+function resizeFrame(){
+ try{const f=window.frameElement;if(f){const h=Math.ceil(document.body.getBoundingClientRect().height);if(Math.abs(f.clientHeight-h)>5)f.style.height=h+'px';}}catch(e){}
+}
+window.addEventListener('resize',resizeFrame);resizeFrame();
+frame=requestAnimationFrame(frameDraw);
+window.addEventListener('pagehide',()=>{cancelAnimationFrame(frame);observer?.disconnect();});
+})();
+</script>
+</body>
+</html>
