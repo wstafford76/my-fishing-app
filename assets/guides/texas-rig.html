@@ -111,6 +111,7 @@ button{white-space:normal;max-width:100%;overflow-wrap:anywhere}
   </div>
 </footer>
 
+<script src="../moduscast-art.js"></script>
 <script>
 (function() {
   const RIG_ID = 'texas-rig';
@@ -331,6 +332,7 @@ button{white-space:normal;max-width:100%;overflow-wrap:anywhere}
   }
   function drawEWGAndBait(hx, hy, angle, phase, strikeProgress) {
     ctx.save(); ctx.translate(hx,hy); ctx.rotate(angle);
+    ctx.save();ctx.translate(3,0);ModusCastArt.paintEWG(ctx,{scale:.92});ctx.restore();
     const key = state.bait === 'craw' ? 'craw' : state.bait === 'stick' ? 'stick' : 'ribbon';
     const img = texasTintArt(key,state.color);
     const w = key === 'craw' ? 86 : key === 'stick' ? 92 : 112;
@@ -345,7 +347,7 @@ button{white-space:normal;max-width:100%;overflow-wrap:anywhere}
         ctx.drawImage(img,x,0,1,ih,5+dx,top+dy,w/iw+.25,h);
       }
     }
-    ctx.strokeStyle='#cbd5e1'; ctx.lineWidth=1.7; ctx.beginPath();ctx.arc(3,0,3,0,Math.PI*2);ctx.stroke();
+    // Bait body occludes the embedded shank; the same master hook eye is tied at (3,0).
     if(strikeProgress>.45){ctx.beginPath();ctx.moveTo(44,-4);ctx.lineTo(44,-12);ctx.lineTo(41,-8);ctx.stroke();}
     ctx.restore();
   }
@@ -413,56 +415,7 @@ button{white-space:normal;max-width:100%;overflow-wrap:anywhere}
   }
 
   function drawBass(fx, fy, biteScale) {
-    ctx.save();
-    ctx.translate(fx, fy);
-    ctx.scale(biteScale, biteScale);
-
-    const fGrad = ctx.createLinearGradient(0, -34, 0, 30);
-    fGrad.addColorStop(0, 'rgba(34, 68, 52, 0.92)');
-    fGrad.addColorStop(0.55, 'rgba(63, 108, 78, 0.88)');
-    fGrad.addColorStop(1, 'rgba(186, 210, 192, 0.85)');
-
-    ctx.fillStyle = fGrad;
-    ctx.strokeStyle = 'rgba(148, 184, 218, 0.45)';
-    ctx.lineWidth = 1.3;
-
-    // Bass silhouette facing left
-    ctx.beginPath();
-    ctx.moveTo(0, -4);
-    ctx.quadraticCurveTo(28, -32, 82, -26);
-    ctx.quadraticCurveTo(118, -20, 145, -8);
-    ctx.lineTo(175, -24);
-    ctx.lineTo(168, 0);
-    ctx.lineTo(175, 24);
-    ctx.lineTo(145, 8);
-    ctx.quadraticCurveTo(110, 26, 62, 24);
-    ctx.quadraticCurveTo(24, 22, 4, 8);
-    ctx.lineTo(18, 2);
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
-
-    // Lateral stripe
-    ctx.strokeStyle = 'rgba(15, 23, 42, 0.5)';
-    ctx.lineWidth = 4;
-    ctx.setLineDash([7, 4]);
-    ctx.beginPath();
-    ctx.moveTo(28, -2);
-    ctx.quadraticCurveTo(85, -5, 138, 0);
-    ctx.stroke();
-    ctx.setLineDash([]);
-
-    // Eye
-    ctx.fillStyle = '#fbbf24';
-    ctx.beginPath();
-    ctx.arc(22, -9, 4.2, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = '#090d16';
-    ctx.beginPath();
-    ctx.arc(21, -9, 2.1, 0, Math.PI * 2);
-    ctx.fill();
-
-    ctx.restore();
+    ModusCastArt.drawBass(ctx,fx,fy,175*biteScale,{mouth:.85,time:t});
   }
 
   let t = 0;
