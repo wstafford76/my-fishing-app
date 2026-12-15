@@ -1011,10 +1011,14 @@ button{white-space:normal;max-width:100%;overflow-wrap:anywhere}
 
     // Advance phase according to retrieve mode
     let effectiveSpeed = state.speed;
+    let pauseBlend = 0, pauseProg = 0;
+    const smooth = x => { x = Math.max(0, Math.min(1, x)); return x*x*(3-2*x); };
     if (state.mode === 'pause') {
       state.pauseCycle = (state.pauseCycle + dt * 0.42 * state.speed) % 1;
       // 0..0.42 retrieve, 0.42..1.0 pause & flutter
-      effectiveSpeed = state.pauseCycle < 0.42 ? state.speed * 1.15 : 0.12;
+      pauseProg = Math.max(0, (state.pauseCycle - 0.36) / 0.64);
+      pauseBlend = smooth((state.pauseCycle - 0.36)/0.12) * (1-smooth((state.pauseCycle-0.82)/0.18));
+      effectiveSpeed = state.speed * (1.15*(1-pauseBlend)+0.10*pauseBlend);
     } else if (state.mode === 'twitch') {
       state.twitchTimer += dt * state.speed;
       if (state.twitchTimer > 1.05) {
@@ -1139,12 +1143,9 @@ button{white-space:normal;max-width:100%;overflow-wrap:anywhere}
         offsetY += -state.twitchImpulse * 16;
         pitch += -state.twitchImpulse * 0.25;
       } else if (state.mode === 'pause') {
-        if (state.pauseCycle >= 0.42) {
-          const pauseProg = (state.pauseCycle - 0.42) / 0.58;
-          offsetY += Math.sin(pauseProg * Math.PI) * 58;
-          pitch = Math.cos(pauseProg * Math.PI * 3) * 0.22;
-          secondaryMotion = Math.sin(pauseProg * Math.PI * 6);
-        }
+        offsetY = offsetY*(1-pauseBlend) + 58*smooth(pauseProg/0.7)*pauseBlend;
+        pitch = pitch*(1-pauseBlend) + Math.sin(pauseProg*Math.PI*6)*0.22*pauseBlend;
+        secondaryMotion = secondaryMotion*(1-pauseBlend) + Math.sin(pauseProg*Math.PI*8)*pauseBlend;
       }
     } else if (state.lure === 'topwater') {
       // Walk-the-dog side-to-side glide along the surface
@@ -1156,10 +1157,10 @@ button{white-space:normal;max-width:100%;overflow-wrap:anywhere}
       offsetY = Math.abs(Math.sin(walkPhase)) * 2.5;
       pitch = -0.06 + Math.sin(walkPhase * 2) * 0.05;
 
-      if (state.mode === 'pause' && state.pauseCycle >= 0.42) {
-        secondaryMotion *= 0.15;
-        offsetX *= 0.2;
-        pitch = -0.14; // Tail-down resting posture on surface
+      if (state.mode === 'pause') {
+        secondaryMotion *= 1-0.85*pauseBlend;
+        offsetX *= 1-0.8*pauseBlend;
+        pitch = pitch*(1-pauseBlend) + (-0.14+Math.sin(now*0.003)*0.015)*pauseBlend;
       }
     } else {
       // Suspending Twitchbait
@@ -1173,12 +1174,9 @@ button{white-space:normal;max-width:100%;overflow-wrap:anywhere}
         pitch = -state.twitchImpulse * 0.22;
         secondaryMotion = Math.sin(state.twitchImpulse * Math.PI * 2) * 0.9;
       } else if (state.mode === 'pause') {
-        if (state.pauseCycle >= 0.42) {
-          // Neutral suspension in water column with subtle breathing hover
-          offsetY = 12 + Math.sin(now * 0.003) * 2.2;
-          pitch = 0.02;
-          secondaryMotion = Math.sin(now * 0.002) * 0.1;
-        }
+        offsetY = offsetY*(1-pauseBlend) + Math.sin(now*0.003)*1.2*pauseBlend;
+        pitch = pitch*(1-pauseBlend)+0.02*pauseBlend;
+        secondaryMotion = secondaryMotion*(1-pauseBlend)+Math.sin(now*0.002)*0.1*pauseBlend;
       }
     }
 
@@ -1228,7 +1226,7 @@ button{white-space:normal;max-width:100%;overflow-wrap:anywhere}
 
     // Leader-to-Braid knot positioned 38% back toward rod tip
     const knotT = 0.44;
-    const sag = (state.mode === 'pause' && state.pauseCycle >= 0.42) ? 16 : 4;
+    const sag = 4 + 12*pauseBlend;
     const knotX = rodX + (connX - rodX) * knotT;
     const knotY = rodY + (connY - rodY) * knotT + sag * 0.65;
 
