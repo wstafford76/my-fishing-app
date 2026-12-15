@@ -50,5 +50,15 @@
    }
    c.restore();return true;
  }
- window.ModusCastArt=Object.freeze({version:'CP061-master-1',bait:Object.freeze({shrimp}),traceHook,paintHook,paintTreble,fish,drawStrikeFish});
+
+ function paintEWG(c,options={}){
+   const s=options.scale||1;c.save();c.scale(s,s);c.lineCap='round';c.lineJoin='round';
+   const gradient=c.createLinearGradient(5,-8,55,16);gradient.addColorStop(0,'#d6dee3');gradient.addColorStop(.4,'#414b53');gradient.addColorStop(.7,'#a8b5bf');gradient.addColorStop(1,'#303b45');
+   c.beginPath();c.moveTo(3,0);c.lineTo(10,0);c.lineTo(15,11);c.quadraticCurveTo(38,13,52,8);c.quadraticCurveTo(60,4,57,-4);c.lineTo(48,-6);
+   c.strokeStyle='#16212b';c.lineWidth=3.5;c.stroke();c.strokeStyle=gradient;c.lineWidth=2.1;c.stroke();
+   c.beginPath();c.moveTo(48,-6);c.lineTo(52,-3);c.strokeStyle='#303b45';c.lineWidth=1.2;c.stroke();
+   c.beginPath();c.arc(0,0,2.5,0,Math.PI*2);c.strokeStyle='#16212b';c.lineWidth=2.5;c.stroke();c.strokeStyle=gradient;c.lineWidth=1.1;c.stroke();
+   c.restore();
+ }
+ window.ModusCastArt=Object.freeze({version:'CP061-master-1',bait:Object.freeze({shrimp}),traceHook,paintHook,paintTreble,paintEWG,fish,drawStrikeFish});
 })();
