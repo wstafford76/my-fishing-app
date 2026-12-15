@@ -619,6 +619,7 @@ function drawBait(x, y, type, sway) {
     ctx.save();
     ctx.translate(x, y);
     ctx.rotate(sway * 0.06);
+    if(type==='shrimp'){ModusCastArt.drawLipHookBait(ctx,'shrimp','circle',{scale:.78,width:52,time:sway});ctx.restore();return;}
 
     // Shared circle hook, with the barb rendered after the bait for proper overlap.
     ModusCastArt.paintHook(ctx,'circle',{scale:.78,part:'back'});

@@ -878,8 +878,8 @@ function cp061Metal(ctx,gold=false){const g=ctx.createLinearGradient(-12,-22,25,
       // Foreground Baitfish striking or hanging hooked on the active dropper hooks
       if (isHookedSlot && (strikeAmt > 0.04 || liftAmt > 0.04)) {
         // Attach the baitfish mouth to the actual hook point in rotated fly coordinates.
-        const fishX = flyX + 8.5 * Math.cos(flyAngle) - 8.2 * Math.sin(flyAngle);
-        const fishY = flyY + 8.5 * Math.sin(flyAngle) + 8.2 * Math.cos(flyAngle);
+        const fishX = flyX + 4.6 * Math.cos(flyAngle) - 8.84 * Math.sin(flyAngle);
+        const fishY = flyY + 4.6 * Math.sin(flyAngle) + 8.84 * Math.cos(flyAngle);
         const thrashAngle = liftAmt > 0.2
           ? 0.42 + Math.sin(t * 14 + i * 2) * 0.24
           : Math.sin(t * 9 + i) * 0.14;

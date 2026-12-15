@@ -709,8 +709,8 @@ const cp061Shrimp = new Image(); cp061Shrimp.src=ModusCastArt.bait.shrimp;
     ctx.translate(x, y);
     ctx.rotate(angle);
 
-    if(state.bait==='mullet'){
-      ModusCastArt.drawLipHookBait(ctx,'mullet','circle',{scale:.72,width:48,time:t});ctx.restore();return;
+    if(state.bait==='mullet'||state.bait==='shrimp'){
+      ModusCastArt.drawLipHookBait(ctx,state.bait,'circle',{scale:.72,width:state.bait==='shrimp'?52:48,time:t});ctx.restore();return;
     }
 
 
