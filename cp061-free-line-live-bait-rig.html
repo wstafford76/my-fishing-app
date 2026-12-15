@@ -689,6 +689,7 @@ function drawHookAndLiveBait(x, y, angle, baitType, hookType, timeVal, strikeVal
   }
 
   function drawPredatorFish(baitX, baitY, strikeVal, timeVal) {
+    if (strikeVal>0.02) { const e=Math.min(1,strikeVal*1.15),bite=Math.max(0,Math.min(1,(strikeVal-.55)/.4)); const fx=baitX+44+(1-e)*240,fy=baitY+8+(1-e)*34+bite*Math.sin(timeVal*18)*5; if(ModusCastArt.drawStrikeFish(ctx,'coastal',fx-65,fy,242,Math.min(1,strikeVal*2.5),timeVal))return; }
     if (strikeVal <= 0.02) return;
 
     const ease = Math.min(1, strikeVal * 1.15);
