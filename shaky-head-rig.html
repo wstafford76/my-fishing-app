@@ -1061,8 +1061,12 @@ function cp061Metal(ctx,gold=false){const g=ctx.createLinearGradient(-12,-22,25,
 
     }
     // 4. Shared weedless profile aligned with the rigid front of the worm.
-    ctx.save();ctx.translate(-4,-5);ctx.rotate(kin.bodyPitch*.45);
-    ModusCastArt.paintEWG(ctx,{scale:.83,eye:false});ctx.restore();
+    const hookScale=.83,hookAngle=kin.bodyPitch*.45;
+    // Master EWG point is (48,-6), in its unscaled eye-origin coordinates.
+    const hookExitPt={x:-4+hookScale*(48*Math.cos(hookAngle)+6*Math.sin(hookAngle)),
+      y:-5+hookScale*(48*Math.sin(hookAngle)-6*Math.cos(hookAngle))};
+    ctx.save();ctx.translate(-4,-5);ctx.rotate(hookAngle);
+    ModusCastArt.paintEWG(ctx,{scale:hookScale,eye:false});ctx.restore();
 
     // 5. Stand-up Lead Jighead (Round Flat-Bottom vs Football Head)
     ctx.save();
