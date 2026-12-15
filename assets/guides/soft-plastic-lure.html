@@ -47,13 +47,13 @@ grub:[['Pearl White','#cbd9df','#fcf8ed','#f2f4eb'],['Chartreuse','#9ecb28','#e2
 const kinds={paddle:{row:0,name:'Paddle Tail',depth:'Tail vibration on a steady retrieve; heavier head for depth or current.'},jerk:{row:1,name:'Jerk Shad',depth:'Short twitches produce darts, followed by a controlled glide.'},shrimp:{row:2,name:'Shrimp Imitation',depth:'Gentle flutter and backward kick imitate a retreating shrimp.'},grub:{row:3,name:'Curly-Tail Grub',depth:'Slow roll, bottom hop and a fluttering curly tail.'}};
 const state={lure:'paddle',color:0,hook:'jig',mode:'steady',speed:.8,current:.4,labels:true,t:0,cycle:0,strikeClock:0};
 let W=920,H=490,DPR=1,prev=0,frame=0,rockX=0,rockY=0,markers=null,fishMotion=0,fishLoaded=false;
-const art=new Image();art.decoding='async';art.src='../lures/soft-plastic-approved.webp?v=415';
+const art=new Image();art.decoding='async';art.src='../lures/soft-plastic-approved.webp?v=416';
 art.onload=()=>{document.getElementById('loading').hidden=true;document.getElementById('assetFail').hidden=true;artCache.clear();};
 art.onerror=()=>{document.getElementById('loading').hidden=true;document.getElementById('assetFail').hidden=false;};
 // Reuse the EXACT approved shrimp photograph from free-line-live-bait-rig.html.
 // The original artwork is not redrawn: this is the same embedded CP-061 WebP.
 const shrimpArt=new Image();shrimpArt.decoding='async';
-shrimpArt.src='../lures/soft-plastic-shrimp-reused.webp?v=415';
+shrimpArt.src='../lures/soft-plastic-shrimp-reused.webp?v=416';
 shrimpArt.onload=()=>{artCache.clear();document.getElementById('assetFail').hidden=true;};
 shrimpArt.onerror=()=>{document.getElementById('assetFail').hidden=false;};
 const fish=new Image();fish.decoding='async';fish.src='data:image/webp;base64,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';fish.onload=()=>{fishLoaded=true;};
@@ -184,52 +184,74 @@ function action(){
 }
 function line(a,b,c,d,width=1,col='#b8e9fc'){ctx.strokeStyle=col;ctx.lineWidth=width;ctx.beginPath();ctx.moveTo(a,b);ctx.lineTo(c,d);ctx.stroke();}
 function hookHardware(){
+ // Open J bend: no closed oval or oversized loop. The existing routing
+ // between jighead and lure is intentionally retained for separate review.
  ctx.save();ctx.lineCap='round';ctx.lineJoin='round';
  const exposed=state.hook==='jig';
- const metal=ctx.createLinearGradient(0,-29,0,27);
- metal.addColorStop(0,'#222f39');metal.addColorStop(.35,'#657681');
- metal.addColorStop(.53,'#293640');metal.addColorStop(1,'#111e28');
- // Draw the actual offset/J hook silhouette: shank, gap, rounded bend,
- // upward-facing sharpened point, and small retaining barb.
- const path=()=>{
-   ctx.beginPath();
-   ctx.moveTo(-87,1);
-   ctx.lineTo(exposed?-10:-31,2);
-   if(!exposed){ctx.lineTo(-21,-6);ctx.lineTo(8,-4);}
-   ctx.lineTo(22,3);
-   ctx.bezierCurveTo(43,4,52,18,44,23);
-   ctx.bezierCurveTo(35,29,28,21,30,12);
-   ctx.quadraticCurveTo(32,-9,38,exposed?-28:-22);
+ const body=ctx.createLinearGradient(2,-28,40,25);
+ body.addColorStop(0,'#8b9aa2');body.addColorStop(.24,'#566773');
+ body.addColorStop(.57,'#27343e');body.addColorStop(1,'#101b24');
+ const wire=(draw,width)=>{
+   ctx.beginPath();draw();ctx.strokeStyle='#061019';ctx.lineWidth=width+1.5;ctx.stroke();
+   ctx.beginPath();draw();ctx.strokeStyle=body;ctx.lineWidth=width;ctx.stroke();
  };
- ctx.strokeStyle='#07141d';ctx.lineWidth=6.4;path();ctx.stroke();
- ctx.strokeStyle=metal;ctx.lineWidth=3.6;path();ctx.stroke();
- // Distinct sharpened hook point and inward barb.
- ctx.strokeStyle='#101d26';ctx.lineWidth=2.8;ctx.beginPath();
- ctx.moveTo(38,exposed?-28:-22);ctx.lineTo(31,exposed?-21:-16);ctx.stroke();
- ctx.strokeStyle='#748b97';ctx.lineWidth=1.0;ctx.beginPath();ctx.moveTo(38,-25);ctx.lineTo(35,-19);ctx.stroke();
- // Weighted swimbait hook has its keel weight BELOW the body's belly.
- if(state.hook==='weighted'){
-  const keel=ctx.createLinearGradient(-37,13,-37,31);
-  keel.addColorStop(0,'#6f808a');keel.addColorStop(.55,'#485863');keel.addColorStop(1,'#1e303d');
-  ctx.fillStyle=keel;ctx.strokeStyle='#111b22';ctx.lineWidth=1.4;
-  ctx.beginPath();ctx.ellipse(-29,20,18,8,-.12,0,Math.PI*2);ctx.fill();ctx.stroke();
- }
- // Jighead is attached at the lure's nose, not floating over the bait.
+ // Separate actual hook profiles, with a visible OPEN throat and needle point.
  if(exposed){
-   const g=ctx.createRadialGradient(-93,-6,2,-90,0,12);
-   g.addColorStop(0,'#aebfc6');g.addColorStop(.42,'#71818c');g.addColorStop(1,'#273641');
-   ctx.fillStyle=g;ctx.strokeStyle='#19252e';ctx.lineWidth=2;
+   wire(()=>{
+     ctx.moveTo(-86,1);ctx.lineTo(12,1);
+     ctx.bezierCurveTo(30,1,41,8,39,16);
+     ctx.bezierCurveTo(38,24,27,26,23,19);
+     ctx.bezierCurveTo(20,13,23,-6,24,-27);
+   },2.8);
+   // The sharpened needle and inward barb can be seen above the lure.
+   ctx.fillStyle='#a5b2b9';ctx.beginPath();
+   ctx.moveTo(24,-27);ctx.lineTo(21.5,-20);ctx.lineTo(25.5,-19.5);ctx.closePath();ctx.fill();
+   ctx.strokeStyle='#192a35';ctx.lineWidth=1.5;ctx.beginPath();
+   ctx.moveTo(24,-20);ctx.lineTo(18,-16);ctx.stroke();
+ }else{
+   // EWG/weedless hook: offset shank, deep open bend, texposed point.
+   wire(()=>{
+     ctx.moveTo(-85,1);ctx.lineTo(-72,1);ctx.lineTo(-66,7);
+     ctx.lineTo(12,7);ctx.bezierCurveTo(30,7,37,15,35,23);
+     ctx.bezierCurveTo(32,30,19,29,18,19);
+     ctx.quadraticCurveTo(20,7,26,-17);
+   },2.7);
+   ctx.fillStyle='#b2bec4';ctx.beginPath();
+   ctx.moveTo(26,-17);ctx.lineTo(22,-10);ctx.lineTo(27,-9);ctx.closePath();ctx.fill();
+   ctx.strokeStyle='#1a2b37';ctx.lineWidth=1.3;
+   ctx.beginPath();ctx.moveTo(25,-11);ctx.lineTo(19,-7);ctx.stroke();
+ }
+ if(state.hook==='weighted'){
+   const weight=ctx.createLinearGradient(-28,10,-28,31);
+   weight.addColorStop(0,'#93a2aa');weight.addColorStop(.45,'#566672');weight.addColorStop(1,'#273640');
+   ctx.fillStyle=weight;ctx.strokeStyle='#111e27';ctx.lineWidth=1.8;
+   ctx.beginPath();ctx.ellipse(-29,21,16,6.8,-.10,0,Math.PI*2);
+   ctx.fill();ctx.stroke();
+   ctx.strokeStyle='rgba(202,218,226,.5)';ctx.lineWidth=1.0;
+   ctx.beginPath();ctx.ellipse(-30,19,12,3.2,-.10,Math.PI*1.1,Math.PI*1.9);ctx.stroke();
+ }
+ if(exposed){
+   // Lead jighead remains at its existing nose position.
+   const lead=ctx.createRadialGradient(-93,-8,1,-90,0,12);
+   lead.addColorStop(0,'#c3cdd2');lead.addColorStop(.38,'#82919a');lead.addColorStop(1,'#374953');
+   ctx.fillStyle=lead;ctx.strokeStyle='#1d2c36';ctx.lineWidth=1.6;
    ctx.beginPath();ctx.arc(-91,0,11,0,Math.PI*2);ctx.fill();ctx.stroke();
  }
- // Actual closed ring, not a horizontal white mark.
- ctx.fillStyle='#07141c';ctx.strokeStyle='#4e6978';ctx.lineWidth=2.9;
- ctx.beginPath();ctx.ellipse(-95,-14,4.6,5.3,-.17,0,Math.PI*2);ctx.fill();ctx.stroke();
- ctx.strokeStyle='#a6bbc3';ctx.lineWidth=.8;ctx.beginPath();ctx.arc(-95,-14,3.5,-.9,.9);ctx.stroke();
+ // Distinct round closed line tie eye at the jighead, not another hook loop.
+ ctx.fillStyle='#0f1d27';ctx.strokeStyle='#738c9a';ctx.lineWidth=2.0;
+ ctx.beginPath();ctx.ellipse(-95,-14,3.8,4.8,-.17,0,Math.PI*2);
+ ctx.fill();ctx.stroke();
  ctx.restore();
+}
+function strikeFishWidth(){return clamp(W*.66,180,780);}
+function strikeLureScale(){
+ // A realistic 3-5 inch bait against an ~18-25 inch predator.
+ // Both scale together across desktop and small mobile viewports.
+ return strikeFishWidth()/(196*4.15);
 }
 function drawBait(k){
  const photo=coloredArt();const X=W*.5+k.x,Y=k.y;
- const scale=clamp(W/850,.64,1.08),width=196*scale;
+ const scale=state.mode==='strike'?strikeLureScale():clamp(W/850,.64,1.08),width=196*scale;
  ctx.save();ctx.translate(X,Y);ctx.rotate(k.pitch);
  const nose=-width*.48,tail=width*.49;
  const rodX=-W*.56,rodY=-H*.22/scale,eyeX=-95*scale,eyeY=-14*scale;
@@ -295,17 +317,41 @@ function drawBait(k){
 function drawStrike(a){
  if(state.mode!=='strike')return null;
  const u=(state.cycle%5.4)/5.4;
- const toward=smooth((u-.10)/.55),back=smooth((u-.70)/.18),x=W+110-(W*.48)*toward+(W*.13)*back;
- const y=a.Y+Math.sin(u*9)*7+15;
- // A predatory fish must be substantially larger than its soft-plastic lure.
- const size=clamp(W*.38,235,380);
- const targetX=a.X+size*.48+16;
- const fishX=(W+size/2)*(1-toward)+targetX*toward+size*.16*back;
- const aspect=fishLoaded&&fish.naturalWidth>0?fish.naturalHeight/fish.naturalWidth:.36;
- const fishHeight=size*aspect;
- if(fishLoaded)ctx.drawImage(fish,fishX-size/2,y-fishHeight/2,size,fishHeight);
- else {ctx.fillStyle='rgba(177,207,213,.42)';ctx.beginPath();ctx.ellipse(fishX,y,size*.37,size*.12,-.08,0,Math.PI*2);ctx.fill();}
- return {x:fishX-size*.38,y};
+ // Head-first approach from offscreen, brief hold at the lure, then retreat.
+ const approach=smooth((u-.08)/.50),retreat=smooth((u-.77)/.20);
+ const width=strikeFishWidth();
+ const aspect=fishLoaded && fish.naturalWidth>0
+   ?fish.naturalHeight/fish.naturalWidth:.35;
+ const height=width*aspect;
+ // The approved trout faces LEFT; its mouth is ~6% into the source image.
+ // Bring that mouth to the bait tail rather than lining up image centers.
+ const mouthOffset=width*.44;
+ const targetCenter=a.tailX+mouthOffset+6;
+ const offscreenCenter=W+width*.58;
+ const cx=offscreenCenter+(targetCenter-offscreenCenter)*approach
+          +(offscreenCenter-targetCenter)*retreat;
+ const cy=a.Y+Math.sin(state.t*3.4)*5+7;
+ const pitch=Math.sin(u*Math.PI*3)*.025-approach*(1-retreat)*.015;
+ ctx.save();ctx.translate(cx,cy);ctx.rotate(pitch);
+ if(fishLoaded){
+   ctx.drawImage(fish,-width/2,-height/2,width,height);
+ }else{
+   ctx.fillStyle='rgba(156,190,199,.55)';ctx.strokeStyle='#6e8794';
+   ctx.lineWidth=1.5;ctx.beginPath();ctx.ellipse(0,0,width*.4,height*.37,0,0,Math.PI*2);ctx.fill();ctx.stroke();
+ }
+ ctx.restore();
+ const mouthX=cx-mouthOffset*Math.cos(pitch),mouthY=cy-mouthOffset*Math.sin(pitch);
+ // Brief physical-water response only when mouth arrives at the lure.
+ const contact=(approach> .97 && retreat<.12)
+   ?Math.sin(Math.PI*smooth((u-.56)/.19)):0;
+ if(contact>0){
+   ctx.strokeStyle='rgba(202,229,241,'+(.42*contact)+')';
+   ctx.lineWidth=1.2;
+   for(let j=0;j<2;j++){
+     ctx.beginPath();ctx.arc(mouthX,mouthY,4+j*7+contact*4,0,Math.PI*2);ctx.stroke();
+   }
+ }
+ return {x:mouthX,y:mouthY};
 }
 function renderMarkers(a,fishAnchor){
  if(!state.labels)return;
