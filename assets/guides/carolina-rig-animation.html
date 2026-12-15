@@ -837,70 +837,9 @@ ctx.save();ctx.translate(12,3);const sw=cp061Mullet.naturalWidth,sh=cp061Mullet.
     ctx.restore();
   }
 
-  const carolinaRedfishArt=new Image();carolinaRedfishArt.src=ModusCastArt.fish.redfish;
   function drawStrikingRedfish(x, y, angle) {
-    if(carolinaRedfishArt.naturalWidth){ctx.save();ctx.translate(x,y);ctx.rotate(angle);const w=148,hh=w*carolinaRedfishArt.height/carolinaRedfishArt.width;for(let k=0;k<carolinaRedfishArt.width;k++){const u=k/carolinaRedfishArt.width;ctx.drawImage(carolinaRedfishArt,k,0,1,carolinaRedfishArt.height,u*w-8,-hh*.84+Math.sin(state.t*11-u*4)*Math.max(0,u-.55)*10,w/carolinaRedfishArt.width+.3,hh);}ctx.restore();return;}
-    ctx.save();
-    ctx.translate(x, y);
-    ctx.rotate(angle);
-
-    const tailSwish = Math.sin(state.t * 11) * 7;
-
-    // Redfish / Channel Bass body facing left toward the bait
-    const bodyGrad = ctx.createLinearGradient(0, -24, 0, 24);
-    bodyGrad.addColorStop(0, '#9e5d38');
-    bodyGrad.addColorStop(0.45, '#cf8e63');
-    bodyGrad.addColorStop(1, '#e8dfd5');
-    ctx.fillStyle = bodyGrad;
-
-    ctx.beginPath();
-    ctx.moveTo(0, 0); // mouth clamped on hook
-    ctx.quadraticCurveTo(26, -24, 76, -18);
-    ctx.quadraticCurveTo(106, -12, 126, -5);
-    ctx.lineTo(148, -16 + tailSwish);
-    ctx.lineTo(144, tailSwish * 0.5);
-    ctx.lineTo(148, 15 + tailSwish);
-    ctx.lineTo(126, 6);
-    ctx.quadraticCurveTo(96, 20, 52, 21);
-    ctx.quadraticCurveTo(20, 18, 0, 2);
-    ctx.closePath();
-    ctx.fill();
-    ctx.strokeStyle = 'rgba(245, 216, 193, 0.45)';
-    ctx.lineWidth = 1.2;
-    ctx.stroke();
-
-    // Fine scale texture and lateral line
-    ctx.save();ctx.clip();ctx.strokeStyle='rgba(75,53,39,.20)';ctx.lineWidth=.55;for(let xx=30;xx<126;xx+=5){for(let yy=-18;yy<20;yy+=4){ctx.beginPath();ctx.arc(xx+(yy%8===0?2:0),yy,3,-1,1);ctx.stroke();}}ctx.strokeStyle='rgba(95,65,42,.38)';ctx.beginPath();ctx.moveTo(28,1);ctx.quadraticCurveTo(75,-4,124,0);ctx.stroke();ctx.restore();
-    // Dorsal fin
-    ctx.fillStyle = 'rgba(176, 108, 68, 0.78)';
-    ctx.beginPath();
-    ctx.moveTo(46, -19);
-    ctx.lineTo(66, -33);
-    ctx.lineTo(88, -17);
-    ctx.closePath();
-    ctx.fill();
-
-    ctx.fillStyle='rgba(151,91,59,.75)';ctx.beginPath();ctx.moveTo(36,5);ctx.quadraticCurveTo(52,9,63,19);ctx.quadraticCurveTo(43,17,36,5);ctx.fill();ctx.beginPath();ctx.moveTo(77,18);ctx.lineTo(93,29);ctx.lineTo(106,14);ctx.fill();
-    // Signature black tail spot
-    ctx.fillStyle = '#14191f';
-    ctx.beginPath();
-    ctx.arc(124, -2, 4.2, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.strokeStyle = 'rgba(255,255,255,0.45)';
-    ctx.lineWidth = 0.8;
-    ctx.stroke();
-
-    // Eye & gill plate
-    ctx.fillStyle = '#121820';
-    ctx.beginPath();
-    ctx.arc(16, -4, 3.2, 0, Math.PI * 2);
-    ctx.fill();ctx.strokeStyle='#bba36d';ctx.lineWidth=1;ctx.stroke();ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(15,-5,0.8,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#66442e';ctx.beginPath();ctx.moveTo(1,1);ctx.quadraticCurveTo(8,4,13,2);ctx.stroke();
-    ctx.strokeStyle = 'rgba(110, 62, 34, 0.6)';
-    ctx.lineWidth = 1.4;
-    ctx.beginPath();
-    ctx.arc(28, 0, 12, -0.75, 0.75);
-    ctx.stroke();
-
+    ctx.save();ctx.translate(x,y);ctx.rotate(angle);
+    ModusCastArt.drawStrikeFish(ctx,'redfish',-8,0,148,1,state.t);
     ctx.restore();
   }
 
