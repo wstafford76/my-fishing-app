@@ -1097,26 +1097,19 @@ ctx.save();ctx.translate(15,3);const sw=cp061Mullet.naturalWidth,sh=cp061Mullet.
     const lenScale = state.leaderLen === 12 ? 0.72 : (state.leaderLen === 36 ? 1.32 : 1.0);
     const leaderSpan = mobileRig ? Math.max(45,Math.min(w*.34*lenScale,w-swivelX-76)) : Math.min(w * 0.34, 185 * lenScale);
 
-    const baitLag = state.mode === 'drag' ? 9*(pulse(state.dragPhase,.04,.24)-pulse(state.dragPhase,.25,.52)) : 0;
-    const hookX = swivelX + leaderSpan + baitLag;
-    const groundAtHook = Math.min(sandYAt(hookX, w, h),sandYAt(hookX+45,w,h));
-
-    // Realistic Carolina low hover (16-26px off sand) vs. Santee Cooper Peg Float lift (65-95px off sand)
-    const bob = Math.sin(state.t * 2.4) * (3 + state.current * 1.4);
-    let hoverHeight;
-    if (state.pegFloat === 'on') {
-      hoverHeight = (62 + (state.leaderLen - 12) * 1.15) + bob;
-    } else {
-      hoverHeight = (29 + (state.leaderLen - 12) * 0.28) + bob * 0.65 + (state.mode === 'drag' ? 6*(pulse(state.dragPhase,.04,.24)-pulse(state.dragPhase,.42,.75)) : 0);
-    }
-
-    const hookY = groundAtHook - hoverHeight;
-
-    // Leader control point: sags slightly downward in Standard Carolina, arcs upward when Peg Float is on
-    const ctrlX = swivelX + leaderSpan * 0.56;
-    const ctrlY = state.pegFloat === 'on'
-      ? Math.min(swivelY, hookY) - 14 + bob * 0.5
-      : Math.max(swivelY, hookY) + 7 + bob * 0.4;
+    const flow=Math.max(0,Math.min(1,(state.current-.2)/2.3));
+    const liftProfiles={shrimp:[38,15],mullet:[55,20],paddletail:[24,10],worm:[14,7],creature:[18,8]};
+    const profile=state.pegFloat==='on'?[86,27]:liftProfiles[state.bait];
+    const bob=Math.sin(state.t*(2.1+flow*2))*(state.bait==='mullet'?5:state.bait==='shrimp'?3:1.5)*(1+flow*.45);
+    const lift=(profile[0]+(profile[1]-profile[0])*Math.pow(flow,.85))*lenScale;
+    const baitLag=state.mode==='drag'?9*(pulse(state.dragPhase,.04,.24)-pulse(state.dragPhase,.25,.52)):0;
+    const rise=Math.min(leaderSpan*.68,Math.max(0,lift-12));
+    const hookX=swivelX+Math.sqrt(Math.max(leaderSpan*leaderSpan*.35,leaderSpan*leaderSpan-rise*rise))+baitLag;
+    const groundAtHook=Math.min(sandYAt(hookX,w,h),sandYAt(hookX+45,w,h));
+    const hoverHeight=Math.max(7,lift+bob+(state.mode==='drag'?6*(pulse(state.dragPhase,.04,.24)-pulse(state.dragPhase,.42,.75)):0));
+    const hookY=groundAtHook-hoverHeight;
+    const ctrlX=(swivelX+12)+(hookX-swivelX-12)*.56;
+    const ctrlY=swivelY+(hookY-swivelY)*.56+(state.pegFloat==='on'?-12:8)*(1-flow)+bob*.3;
 
     ctx.save();
     ctx.strokeStyle = 'rgba(186, 228, 255, 0.72)';
@@ -1139,7 +1132,7 @@ ctx.save();ctx.translate(15,3);const sw=cp061Mullet.naturalWidth,sh=cp061Mullet.
     }
 
     // 5. Hook & Bait
-    const baitAngle = Math.sin(state.t * 2.8) * 0.07;
+    const baitAngle = Math.sin(state.t * (2.8+flow*2)) * (state.bait==='mullet'?.12:state.bait==='shrimp'?.09:.05)*(1+flow*.7);
     drawHookAndBait(hookX, hookY, baitAngle, state.t);
 
     // 6. Striking Redfish during Fish Strike mode
@@ -1212,7 +1205,7 @@ ctx.save();ctx.translate(15,3);const sw=cp061Mullet.naturalWidth,sh=cp061Mullet.
     const baitNames = {
       shrimp: 'Live Shrimp',
       mullet: 'Finger Mullet',
-      paddletail: 'Soft Plastic Paddle-Tail · Unweighted EWG Hook',
+      paddletail: 'Soft Plastic Paddle-Tail · Unweighted J-Hook',
       worm: 'Soft Plastic Worm · Unweighted EWG Hook',
       creature: 'Creature Bait · Unweighted EWG Hook'
     };
@@ -1222,7 +1215,7 @@ ctx.save();ctx.translate(15,3);const sw=cp061Mullet.naturalWidth,sh=cp061Mullet.
       hookX + 42,
       hookY - 54,
       baitNames[state.bait],
-      state.pegFloat === 'on' ? 'Suspended in strike zone' : '2–8" off sandy bottom'
+      state.pegFloat === 'on' ? 'Suspended in strike zone' : 'Height varies with bait and current'
     );
 
     cp060Finish();
