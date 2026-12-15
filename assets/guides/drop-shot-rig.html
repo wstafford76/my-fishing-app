@@ -715,7 +715,8 @@ function cp061Metal(ctx,gold=false){const g=ctx.createLinearGradient(-12,-22,25,
       ctx.save();ctx.translate(5,0);ctx.scale(1,-1);ModusCastArt.paintFinesse(ctx,{scale:.84,eye:false,part:'back'});ctx.restore();
       ctx.save();ctx.translate(12,-7);ctx.rotate(quiverAngle);
       const kind=state.bait==='nose-worm'?'straight':'jerk';
-      ModusCastArt.drawPlastic(ctx,kind,0,0,kind==='straight'?118:78,kind==='straight'?10:19,{color:baitColor.light,time:state.time,curve:u=>Math.sin(state.time*(5.6+state.current*3.5)-u*7.2)*u*10.5+quiverY*u*1.25+u*currentPush*2.5});
+      // The jerkbait atlas row includes transparent padding. A 19px tile compressed the visible fish profile; retain its length and give the fluke its full body depth.
+      ModusCastArt.drawPlastic(ctx,kind,0,0,kind==='straight'?118:78,kind==='straight'?10:36,{color:baitColor.light,time:state.time,curve:u=>Math.sin(state.time*(5.6+state.current*3.5)-u*7.2)*u*10.5+quiverY*u*1.25+u*currentPush*2.5});
       ctx.restore();
       ctx.save();ctx.translate(5,0);ctx.scale(1,-1);ModusCastArt.paintFinesse(ctx,{scale:.84,eye:false,part:'front'});ctx.restore();
       ctx.save();
