@@ -621,40 +621,12 @@ function drawHookAndLiveBait(x, y, angle, baitType, hookType, timeVal) {
 
     ModusCastArt.paintHook(ctx,hookType,{scale:.78,part:'back'});
 
-    if (['cricket','cut','dough'].includes(baitType)) {
-ctx.save();ctx.translate(15,7);
-if(baitType==='cricket'){
-ctx.save();ctx.scale(1.25,1.25);
-const oval=(x,y,rx,ry,rot,c1,c2)=>{const g=ctx.createRadialGradient(x-rx*.25,y-ry*.4,.2,x,y,Math.max(rx,ry));g.addColorStop(0,c1);g.addColorStop(1,c2);ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(x,y,rx,ry,rot,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#39291e';ctx.lineWidth=.55;ctx.stroke();};
-for(const side of [-1,1]){ctx.strokeStyle='#82623e';ctx.lineCap='round';for(let j=0;j<2;j++){ctx.lineWidth=1.1;ctx.beginPath();ctx.moveTo(5+j*5,side*2);ctx.lineTo(1+j*7,side*7);ctx.lineTo(-3+j*8,side*11);ctx.stroke();}oval(17,side*5,8,2.5,side*.65,'#ad8755','#503822');ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(22,side*10);ctx.lineTo(10,side*(14+kick));ctx.lineTo(3,side*(13+kick));ctx.stroke();}
-oval(15,0,13,5,0,'#ad895b','#483326');for(let j=0;j<7;j++){ctx.strokeStyle='#59432d';ctx.beginPath();ctx.ellipse(12+j*2,0,1,4,0,-1.4,1.4);ctx.stroke();}
-oval(13,-1,12,3.4,.06,'#a98a60','#59402a');ctx.strokeStyle='#c0a17a';ctx.lineWidth=.5;for(let j=0;j<5;j++){ctx.beginPath();ctx.moveTo(5+j*3,-2);ctx.lineTo(11+j*3,1);ctx.stroke();}
-oval(3,0,5,4,0,'#b39769','#4d3826');oval(-3,0,4.5,4,0,'#98734c','#39271e');oval(-5,-2,1.5,1.5,0,'#b7a58a','#16110d');ctx.strokeStyle='#b99a70';ctx.lineWidth=.7;for(const side of [-1,1]){ctx.beginPath();ctx.moveTo(-6,side*2);ctx.quadraticCurveTo(-17,side*9,-29,side*(12+kick));ctx.stroke();}ctx.restore();
-}
-else if(baitType==='cut'){ctx.save();ctx.translate(-12,0);ctx.scale(.85,.85);if(cp061Mullet.complete && cp061Mullet.naturalWidth){
-      const sw=cp061Mullet.naturalWidth,sh=cp061Mullet.naturalHeight;
-      ctx.save();ctx.beginPath();ctx.moveTo(12,-11);ctx.quadraticCurveTo(26,-14,42,-10);ctx.lineTo(42,10);ctx.quadraticCurveTo(26,14,12,11);ctx.closePath();ctx.clip();
-      ctx.drawImage(cp061Mullet,sw*.28,sh*.20,sw*.27,sh*.60,12,-14,32,28);ctx.restore();
-      const flesh=ctx.createRadialGradient(41,0,1,42,0,11);flesh.addColorStop(0,'#f2d5c3');flesh.addColorStop(.3,'#a64e48');flesh.addColorStop(.75,'#d48c83');flesh.addColorStop(1,'#e8b5a4');
-      ctx.fillStyle=flesh;ctx.strokeStyle='#b5a7a0';ctx.lineWidth=1;ctx.beginPath();ctx.ellipse(42,0,4.5,10.5,0,0,Math.PI*2);ctx.fill();ctx.stroke();
-      ctx.strokeStyle='#a35d58';ctx.lineWidth=.6;for(const y of [-6,-3,3,6]){ctx.beginPath();ctx.moveTo(39,y);ctx.quadraticCurveTo(42,y*.6,45,y);ctx.stroke();}
-      ctx.fillStyle='#f4e7d9';ctx.beginPath();ctx.arc(42,0,1.5,0,Math.PI*2);ctx.fill();
-      }else{ctx.fillStyle='#aeb8b7';ctx.fillRect(12,-10,30,20);ctx.fillStyle='#c68a80';ctx.beginPath();ctx.ellipse(42,0,4,10,0,0,Math.PI*2);ctx.fill();}ctx.restore();}
-else {
-ctx.save();ctx.translate(4,4);
-const shape=()=>{ctx.beginPath();ctx.moveTo(-8,-2);ctx.bezierCurveTo(-9,-7,-3,-10,1,-8);ctx.bezierCurveTo(6,-10,10,-5,9,-1);ctx.bezierCurveTo(12,4,6,9,1,8);ctx.bezierCurveTo(-5,10,-10,5,-8,-2);ctx.closePath();};
-const g=ctx.createRadialGradient(-3,-4,1,1,2,12);g.addColorStop(0,'#ead5a5');g.addColorStop(.55,'#c5a16c');g.addColorStop(1,'#795634');shape();ctx.fillStyle=g;ctx.fill();ctx.strokeStyle='#8c6944';ctx.lineWidth=.65;ctx.stroke();ctx.save();shape();ctx.clip();
-for(let i=0;i<100;i++){const x=Math.sin(i*127.1)*9,y=Math.sin(i*311.7+2)*9;ctx.fillStyle=i%3===0?'rgba(255,238,196,.55)':'rgba(91,59,30,.25)';ctx.beginPath();ctx.ellipse(x,y,.25+(i%4)*.13,.25+(i%3)*.12,i,0,Math.PI*2);ctx.fill();}
-ctx.strokeStyle='rgba(103,70,40,.55)';ctx.lineWidth=.55;ctx.beginPath();ctx.moveTo(-6,-5);ctx.lineTo(-3,-3);ctx.lineTo(-4,0);ctx.moveTo(6,3);ctx.lineTo(3,4);ctx.lineTo(2,7);ctx.stroke();ctx.restore();ctx.restore();
-}
-ctx.restore();
-} else if (baitType === 'nightcrawler') {
-      // Flexible segmented live worm, anchored at the hook bend.
-      const pts=[];
-      for(let i=0;i<=64;i++){const u=i/64;pts.push({x:15+u*54,y:7+Math.sin(u*8-timeVal*3)*u*9+u*9,r:Math.max(.6,3.5*Math.pow(Math.sin(Math.PI*(.16+.84*u)),.45))});}
-      ctx.lineCap='round';
-      for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i],u=i/64;const band=u>.23&&u<.36;const g=ctx.createLinearGradient(b.x,b.y-b.r,b.x,b.y+b.r);g.addColorStop(0,band?'#e3a17b':'#b87869');g.addColorStop(.35,band?'#bf7651':'#89443c');g.addColorStop(1,'#502923');ctx.strokeStyle=g;ctx.lineWidth=2*b.r;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();}
-      for(let i=2;i<pts.length-2;i+=2){const p=pts[i],q=pts[i+1],a=Math.atan2(q.y-p.y,q.x-p.x)+Math.PI/2;ctx.strokeStyle='rgba(64,26,22,.35)';ctx.lineWidth=.55;ctx.beginPath();ctx.moveTo(p.x+Math.cos(a)*p.r*.8,p.y+Math.sin(a)*p.r*.8);ctx.lineTo(p.x-Math.cos(a)*p.r*.8,p.y-Math.sin(a)*p.r*.8);ctx.stroke();}
+    if (baitType==='cricket' || baitType==='dough') {
+      ModusCastArt.drawNaturalBait(ctx,baitType,13,9,baitType==='cricket'?47:21,{time:timeVal,angle:kick*.035});
+    } else if(baitType==='cut') {
+      if(cp061Mullet.complete&&cp061Mullet.naturalWidth){const sw=cp061Mullet.naturalWidth,sh=cp061Mullet.naturalHeight;ctx.save();ctx.translate(12,8);ctx.rotate(.08);ctx.drawImage(cp061Mullet,sw*.28,sh*.20,sw*.29,sh*.60,0,-12,30,24);ctx.restore();}
+    } else if (baitType==='nightcrawler') {
+      ModusCastArt.drawNaturalBait(ctx,'nightcrawler',10,9,61,{time:timeVal,angle:.10});
     } else if (baitType === 'shrimp' && cp061Shrimp.complete && cp061Shrimp.naturalWidth) {
  ctx.save();ctx.translate(15,7);
  const sw=cp061Shrimp.naturalWidth,sh=cp061Shrimp.naturalHeight;
@@ -836,71 +808,10 @@ ctx.save();ctx.translate(15,7);const sw=cp061Mullet.naturalWidth,sh=cp061Mullet.
   }
 
   function drawPredatorFish(x, y, mouthOpen, tailPhase, alphaVal) {
-    if (ModusCastArt.drawStrikeFish(ctx,'coastal',x,y,174,alphaVal,tailPhase)) return;
-    if (alphaVal <= 0.01) return;
-    ctx.save();
-    ctx.globalAlpha = Math.max(0, Math.min(1, alphaVal));
-    ctx.translate(x, y);
-
-    const wag = Math.sin(tailPhase * 15) * 9;
-
-    const bodyGrad = ctx.createLinearGradient(0, -34, 0, 32);
-    bodyGrad.addColorStop(0, '#78350f');
-    bodyGrad.addColorStop(0.35, '#d97706');
-    bodyGrad.addColorStop(0.68, '#fde68a');
-    bodyGrad.addColorStop(1, '#f8fafc');
-    ctx.fillStyle = bodyGrad;
-
-    ctx.beginPath();
-    ctx.moveTo(-2, -4 - mouthOpen * 10);
-    ctx.quadraticCurveTo(28, -32, 78, -28 + wag * 0.25);
-    ctx.quadraticCurveTo(116, -20 + wag * 0.5, 144, -10 + wag * 0.85);
-    ctx.lineTo(172, -24 + wag * 1.25);
-    ctx.lineTo(164, wag * 1.15);
-    ctx.lineTo(172, 24 + wag * 1.25);
-    ctx.lineTo(144, 10 + wag * 0.85);
-    ctx.quadraticCurveTo(114, 24 + wag * 0.5, 72, 28 + wag * 0.2);
-    ctx.quadraticCurveTo(30, 30, 2, 10 + mouthOpen * 12);
-    ctx.lineTo(24, 3);
-    ctx.closePath();
-    ctx.fill();
-
-    ctx.strokeStyle = '#92400e';
-    ctx.lineWidth = 1.4;
-    ctx.stroke();
-
-    ctx.fillStyle = 'rgba(217, 119, 6, 0.65)';
-    ctx.beginPath();
-    ctx.moveTo(46, -27);
-    ctx.lineTo(66, -44);
-    ctx.lineTo(96, -25 + wag * 0.3);
-    ctx.closePath();
-    ctx.fill();
-
-    ctx.fillStyle = '#090d16';
-    ctx.beginPath();
-    ctx.arc(146, -3 + wag * 0.85, 5.2, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.strokeStyle = '#fef3c7';
-    ctx.lineWidth = 1.2;
-    ctx.stroke();
-
-    ctx.strokeStyle = '#92400e';
-    ctx.lineWidth = 1.5;
-    ctx.beginPath();
-    ctx.arc(36, 0, 14, 2.3, 3.8);
-    ctx.stroke();
-
-    ctx.fillStyle = '#facc15';
-    ctx.beginPath();
-    ctx.arc(20, -10, 4.2, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = '#090d16';
-    ctx.beginPath();
-    ctx.arc(19.2, -10, 2.2, 0, Math.PI * 2);
-    ctx.fill();
-
-    ctx.restore();
+    if(alphaVal<=.01)return;
+    const freshwater=['nightcrawler','cricket','dough','minnow','shad'].includes(state.bait);
+    if(freshwater)ModusCastArt.drawBass(ctx,x,y,174,{mouth:mouthOpen,time:tailPhase,alpha:alphaVal});
+    else ModusCastArt.drawStrikeFish(ctx,'coastal',x,y,174,alphaVal,tailPhase);
   }
 
   function drawCallout(anchorX, anchorY, boxX, boxY, title, sub, accentColor) {
