@@ -265,6 +265,11 @@ button{white-space:normal;max-width:100%;overflow-wrap:anywhere}
     </div>
 
     <div class="control-group">
+      <label class="control-label" for="dropColorSelect">Bait Color</label>
+      <select id="dropColorSelect" aria-label="Color for chosen drop shot bait" style="background:#11283b;color:#eff6ff;border:1px solid #415b71;padding:6px;border-radius:5px"></select>
+    </div>
+
+    <div class="control-group">
       <span class="control-label">Weight Shape</span>
       <div class="btn-row" id="weightBtns">
         <button class="seg-btn active" data-weight="cylinder">Cylinder (Rocks)</button>
@@ -301,6 +306,7 @@ function cp061Metal(ctx,gold=false){const g=ctx.createLinearGradient(-12,-22,25,
   const state = {
     mode: 'hover',        // 'hover' | 'shake' | 'strike'
     bait: 'nose-worm',    // 'nose-worm' | 'ewg-worm' | 'fluke'
+    color: 'greenPumpkin',
     weight: 'cylinder',   // 'cylinder' | 'teardrop'
     dropInches: 14,       // 8 | 14 | 22
     current: 0.4,
@@ -336,6 +342,20 @@ function cp061Metal(ctx,gold=false){const g=ctx.createLinearGradient(-12,-22,25,
   window.addEventListener('resize', resize);
   resize();
 
+  const DROP_SHOT_NATIONAL_COLORS={worm:[["greenPumpkin","Green Pumpkin"],["morningDawn","Morning Dawn"],["oxblood","Oxblood"],["junebug","Junebug"],["watermelon","Watermelon Red"],["smokePurple","Smoke / Purple"]],fluke:[["pearl","Pearl White"],["shad","Natural Shad"],["smoke","Smokin Shad"],["babyBass","Baby Bass"],["chartreusePearl","Chartreuse / Pearl"],["pinkPearl","Pink / Pearl"]]};
+  const DROP_SHOT_COLORWAYS={"greenPumpkin":{"dark":"#36472b","light":"#7a8650","belly":"#7a8650","tail":"#7a8650","highlight":"rgba(160,180,122,.38)","stroke":"rgba(90,110,132,.55)"},"morningDawn":{"dark":"#b65382","light":"#efaccc","belly":"#daec6f","tail":"#daec6f","highlight":"rgba(255,235,250,.4)","stroke":"rgba(90,110,132,.55)"},"oxblood":{"dark":"#4d2330","light":"#985568","belly":"#754451","tail":"#754451","highlight":"rgba(205,147,160,.4)","stroke":"rgba(90,110,132,.55)"},"junebug":{"dark":"#26163d","light":"#6d4386","belly":"#47356c","tail":"#47356c","highlight":"rgba(126,182,132,.42)","stroke":"rgba(90,110,132,.55)"},"watermelon":{"dark":"#375b34","light":"#85ad64","belly":"#c93a3f","tail":"#c93a3f","highlight":"rgba(190,224,146,.4)","stroke":"rgba(90,110,132,.55)"},"smokePurple":{"dark":"#555b70","light":"#abaac0","belly":"#806b9a","tail":"#806b9a","highlight":"rgba(206,206,230,.45)","stroke":"rgba(90,110,132,.55)"},"pearl":{"dark":"#abbac4","light":"#eaf0ee","belly":"#ffffff","tail":"#ffffff","highlight":"rgba(255,255,255,.65)","stroke":"rgba(90,110,132,.55)"},"shad":{"dark":"#455d73","light":"#a9bdc9","belly":"#e9eef1","tail":"#e9eef1","highlight":"rgba(157,198,225,.6)","stroke":"rgba(90,110,132,.55)"},"smoke":{"dark":"#45566d","light":"#9ba8b9","belly":"#d8dfe5","tail":"#d8dfe5","highlight":"rgba(181,197,216,.55)","stroke":"rgba(90,110,132,.55)"},"babyBass":{"dark":"#406d45","light":"#9eb48e","belly":"#dfe7bf","tail":"#dfe7bf","highlight":"rgba(188,216,165,.55)","stroke":"rgba(90,110,132,.55)"},"chartreusePearl":{"dark":"#b0cf4f","light":"#e1e9c5","belly":"#fcfef0","tail":"#fcfef0","highlight":"rgba(224,251,124,.55)","stroke":"rgba(90,110,132,.55)"},"pinkPearl":{"dark":"#c9609a","light":"#f3c8db","belly":"#fff5fa","tail":"#fff5fa","highlight":"rgba(255,219,234,.6)","stroke":"rgba(90,110,132,.55)"}};
+  function refreshDropShotColors(){
+    const select=document.getElementById('dropColorSelect');
+    const group=state.bait==='fluke'?'fluke':'worm';
+    const options=DROP_SHOT_NATIONAL_COLORS[group];
+    if(!options.some(([id])=>id===state.color))state.color=options[0][0];
+    if(select.dataset.palette!==group){
+      select.replaceChildren(...options.map(([id,name])=>new Option(name,id)));
+      select.dataset.palette=group;
+    }
+    select.value=state.color;
+  }
+
   // UI Wire-up
   function bindGroup(containerId, attr, stateKey, onChange) {
     const container = document.getElementById(containerId);
@@ -355,7 +375,9 @@ function cp061Metal(ctx,gold=false){const g=ctx.createLinearGradient(-12,-22,25,
       state.strikeProgress = 0;
     }
   });
-  bindGroup('baitBtns', 'data-bait', 'bait');
+  bindGroup('baitBtns', 'data-bait', 'bait', refreshDropShotColors);
+  document.getElementById('dropColorSelect').addEventListener('change',e=>{state.color=e.target.value;postEvent('STATE_CHANGED');});
+  refreshDropShotColors();
   bindGroup('weightBtns', 'data-weight', 'weight');
   bindGroup('dropBtns', 'data-drop', 'dropInches');
 
@@ -376,7 +398,7 @@ function cp061Metal(ctx,gold=false){const g=ctx.createLinearGradient(-12,-22,25,
 
   // ModusCast parent-app messaging bridge (same protocol as Texas Rig).
   const RIG_ID = 'drop-shot-rig';
-  const OPTIONS_SCHEMA = {"mode":["hover","shake","strike"],"bait":["nose-worm","ewg-worm","fluke"],"weight":["cylinder","teardrop"],"dropInches":[8,14,22],"current":{"min":0.1,"max":2.5},"showLabels":[true,false]};
+  const OPTIONS_SCHEMA = {"mode":["hover","shake","strike"],"bait":["nose-worm","ewg-worm","fluke"],"color":["greenPumpkin","morningDawn","oxblood","junebug","watermelon","smokePurple","pearl","shad","smoke","babyBass","chartreusePearl","pinkPearl"],"weight":["cylinder","teardrop"],"dropInches":[8,14,22],"current":{"min":0.1,"max":2.5},"showLabels":[true,false]};
   function postEvent(type, extra = {}) {
     const payload = {};
     Object.keys(OPTIONS_SCHEMA).forEach(key => { payload[key] = state[key]; });
@@ -385,6 +407,7 @@ function cp061Metal(ctx,gold=false){const g=ctx.createLinearGradient(-12,-22,25,
     if (window.ReactNativeWebView && window.ReactNativeWebView.postMessage) window.ReactNativeWebView.postMessage(JSON.stringify(msg));
   }
   function syncBridgeUI() {
+    refreshDropShotColors();
     document.querySelectorAll('#modeBtns button').forEach(btn => btn.classList.toggle('active', String(btn.getAttribute('data-mode')) === String(state.mode)));
     document.querySelectorAll('#baitBtns button').forEach(btn => btn.classList.toggle('active', String(btn.getAttribute('data-bait')) === String(state.bait)));
     document.querySelectorAll('#weightBtns button').forEach(btn => btn.classList.toggle('active', String(btn.getAttribute('data-weight')) === String(state.weight)));
@@ -662,6 +685,7 @@ function cp061Metal(ctx,gold=false){const g=ctx.createLinearGradient(-12,-22,25,
   }
 
   function drawPalomarHookAndBait(hx, hy, quiverY, quiverAngle, currentPush) {
+    const baitColor=DROP_SHOT_COLORWAYS[state.color]||DROP_SHOT_COLORWAYS.greenPumpkin;
     ctx.save();
     ctx.translate(hx, hy);
 
@@ -713,7 +737,7 @@ function cp061Metal(ctx,gold=false){const g=ctx.createLinearGradient(-12,-22,25,
       for (let i = 0; i < pts.length - 1; i++) {
         const p1 = pts[i];
         const p2 = pts[i + 1];
-        ctx.strokeStyle = i % 2 === 0 ? '#3f6212' : '#4d7c0f';
+        ctx.strokeStyle = i % 2 === 0 ? baitColor.dark : baitColor.light;
         ctx.lineWidth = Math.max(1.8, p1.r * 2);
         ctx.lineCap = 'round';
         ctx.beginPath();
@@ -722,7 +746,7 @@ function cp061Metal(ctx,gold=false){const g=ctx.createLinearGradient(-12,-22,25,
         ctx.stroke();
 
         // Highlight belly
-        ctx.strokeStyle = 'rgba(192, 132, 252, 0.45)';
+        ctx.strokeStyle = baitColor.highlight;
         ctx.lineWidth = Math.max(0.9, p1.r * 0.7);
         ctx.beginPath();
         ctx.moveTo(p1.x, p1.y + p1.r * 0.35);
@@ -772,7 +796,7 @@ function cp061Metal(ctx,gold=false){const g=ctx.createLinearGradient(-12,-22,25,
           const p1 = pts[i];
           const p2 = pts[i + 1];
           // Classic Morning Dawn pink body with chartreuse tail tip
-          ctx.strokeStyle = p1.t > 0.78 ? '#a3e635' : (i % 2 === 0 ? '#f472b6' : '#ec4899');
+          ctx.strokeStyle = p1.t > 0.78 ? baitColor.tail : (i % 2 === 0 ? baitColor.light : baitColor.dark);
           ctx.lineWidth = Math.max(1.8, p1.r * 2);
           ctx.lineCap = 'round';
           ctx.beginPath();
@@ -791,12 +815,12 @@ function cp061Metal(ctx,gold=false){const g=ctx.createLinearGradient(-12,-22,25,
         // Finesse Fluke / Shad Minnow nose-hooked
         const tailWag = Math.sin(state.time * (6.2 + state.current * 3.5)) * 7 + quiverY * 0.9;
         const grad = ctx.createLinearGradient(0, -10, 0, 10);
-        grad.addColorStop(0, '#475569');
-        grad.addColorStop(0.45, '#e2e8f0');
-        grad.addColorStop(1, '#f8fafc');
+        grad.addColorStop(0, baitColor.dark);
+        grad.addColorStop(0.45, baitColor.light);
+        grad.addColorStop(1, baitColor.belly);
 
         ctx.fillStyle = grad;
-        ctx.strokeStyle = 'rgba(148, 163, 184, 0.65)';
+        ctx.strokeStyle = baitColor.stroke;
         ctx.lineWidth = 1;
         ctx.beginPath();
         ctx.moveTo(0, 0);
@@ -812,8 +836,8 @@ function cp061Metal(ctx,gold=false){const g=ctx.createLinearGradient(-12,-22,25,
         ctx.fill();
         ctx.stroke();
 
-        // Lateral silver flash line
-        ctx.strokeStyle = 'rgba(56, 189, 248, 0.55)';
+        // Baitfish lateral flash line, matched to this finish
+        ctx.strokeStyle = baitColor.highlight;
         ctx.lineWidth = 1.2;
         ctx.beginPath();
         ctx.moveTo(10, -1);
