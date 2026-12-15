@@ -1006,6 +1006,7 @@ function drawLiveShrimp(x, y, angle, t) {
 
 
   function drawStrikeTrout(x,y,scale,t,open) {
+      if(ModusCastArt.drawStrikeFish(ctx,'trout',x,y,116*scale,1,t))return;
       ctx.save();ctx.translate(x,y);ctx.scale(scale,scale);
       const wag=Math.sin(t*13)*5;
       ctx.fillStyle='#728c91';ctx.strokeStyle='#a9bec0';ctx.lineWidth=1;
