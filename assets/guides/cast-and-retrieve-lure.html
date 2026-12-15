@@ -687,9 +687,9 @@ button{white-space:normal;max-width:100%;overflow-wrap:anywhere}
     const rearX = 32;
     drawSplitRing(rearX, 0, 4.5);
     if (state.hook === 'treble') {
-      drawTrebleHook(rearX + 3, 0, wobble * 0.35, 1.05);
+      drawTrebleHook(rearX + 2, 4, Math.PI/2 - pitch + wobble * 0.22, 0.9);
     } else {
-      drawSingleInlineHook(rearX + 3, 0, wobble * 0.35, 1.1, true);
+      drawSingleInlineHook(rearX + 2, 4, Math.PI/2 - pitch + wobble * 0.22, 0.95, true);
     }
 
     // Spoon body with perspective foreshortening from wobble
@@ -759,18 +759,18 @@ button{white-space:normal;max-width:100%;overflow-wrap:anywhere}
     const bellyY = 10;
     drawSplitRing(bellyX, bellyY + 2, 3.5);
     if (state.hook === 'treble') {
-      drawTrebleHook(bellyX, bellyY + 4, Math.PI * 0.52 + yaw * 0.3, 0.92);
+      drawTrebleHook(bellyX, bellyY + 4, Math.PI/2 - pitch + yaw * 0.2, 0.92);
     } else {
-      drawSingleInlineHook(bellyX, bellyY + 4, Math.PI * 0.52 + yaw * 0.3, 0.98, false);
+      drawSingleInlineHook(bellyX, bellyY + 4, Math.PI/2 - pitch + yaw * 0.2, 0.98, false);
     }
 
     // Tail hook hanger & hook
     const tailX = 42;
     drawSplitRing(tailX + 2, 0, 3.8);
     if (state.hook === 'treble') {
-      drawTrebleHook(tailX + 4, 0, yaw * 0.4, 0.95);
+      drawTrebleHook(tailX + 2, 4, Math.PI/2 - pitch + yaw * 0.2, 0.95);
     } else {
-      drawSingleInlineHook(tailX + 4, 0, yaw * 0.4, 1.0, true);
+      drawSingleInlineHook(tailX + 2, 4, Math.PI/2 - pitch + yaw * 0.2, 1.0, true);
     }
 
     // Cigar / Zara Spook walk-the-dog silhouette
@@ -846,18 +846,18 @@ button{white-space:normal;max-width:100%;overflow-wrap:anywhere}
     const bellyY = 13;
     drawSplitRing(bellyX, bellyY + 2, 3.5);
     if (state.hook === 'treble') {
-      drawTrebleHook(bellyX, bellyY + 4, Math.PI * 0.52 + roll * 0.25, 0.92);
+      drawTrebleHook(bellyX, bellyY + 4, Math.PI/2 - pitch + roll * 0.2, 0.92);
     } else {
-      drawSingleInlineHook(bellyX, bellyY + 4, Math.PI * 0.52 + roll * 0.25, 0.98, false);
+      drawSingleInlineHook(bellyX, bellyY + 4, Math.PI/2 - pitch + roll * 0.2, 0.98, false);
     }
 
     // Tail hook
     const tailX = 42;
     drawSplitRing(tailX + 2, 0, 3.8);
     if (state.hook === 'treble') {
-      drawTrebleHook(tailX + 4, 0, roll * 0.3, 0.95);
+      drawTrebleHook(tailX + 2, 4, Math.PI/2 - pitch + roll * 0.2, 0.95);
     } else {
-      drawSingleInlineHook(tailX + 4, 0, roll * 0.3, 1.0, true);
+      drawSingleInlineHook(tailX + 2, 4, Math.PI/2 - pitch + roll * 0.2, 1.0, true);
     }
 
     // Deep-bodied mullet/shad twitchbait silhouette
@@ -986,9 +986,9 @@ button{white-space:normal;max-width:100%;overflow-wrap:anywhere}
       const ax=item.x/sx,ay=item.y/sy;
       if(!Number.isFinite(ax)||!Number.isFinite(ay))return;
       const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
-      const candidates=[[0,0],[0,-20],[20,0],[-20,0],[0,20],[20,-20],[-20,-20],[20,20],[-20,20],[0,-40],[40,0],[-40,0]];
+      const candidates=i%2===0?[[0,-46],[36,-46],[-36,-46],[0,-76],[64,-46],[-64,-46],[0,48]]:[[0,48],[36,48],[-36,48],[0,78],[64,48],[-64,48],[0,-46]];
       let x,y;
-      for(const [dx,dy] of candidates){x=clamp(ax+dx,10,c.clientWidth-10);y=clamp(ay+dy,10,c.clientHeight-10);if(used.every(p=>Math.hypot(p.x-x,p.y-y)>=19))break;}
+      for(const [dx,dy] of candidates){x=clamp(ax+dx,10,c.clientWidth-10);y=clamp(ay+dy,10,c.clientHeight-10);if(used.every(p=>Math.hypot(p.x-x,p.y-y) >=32))break;}
       used.push({x,y});
       if(Math.hypot(x-ax,y-ay)>2){ctx.strokeStyle='#bae6fd';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(ax,ay);ctx.lineTo(x,y);ctx.stroke();}
       ctx.fillStyle='#0284c7';ctx.strokeStyle='#e0f2fe';ctx.lineWidth=1.2;ctx.beginPath();ctx.arc(x,y,8.5,0,Math.PI*2);ctx.fill();ctx.stroke();
@@ -1374,7 +1374,7 @@ button{white-space:normal;max-width:100%;overflow-wrap:anywhere}
     );
 
     const hookTargetX = lureX + (state.lure === 'spoon' ? 44 : 50);
-    const hookTargetY = lureY + 2;
+    const hookTargetY = lureY + 17;
     drawCallout(
       hookTargetX,
       hookTargetY,
