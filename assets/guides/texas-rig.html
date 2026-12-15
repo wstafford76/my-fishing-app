@@ -334,14 +334,15 @@ button{white-space:normal;max-width:100%;overflow-wrap:anywhere}
     const key = state.bait === 'craw' ? 'craw' : state.bait === 'stick' ? 'stick' : 'ribbon';
     const img = texasTintArt(key,state.color);
     const w = key === 'craw' ? 86 : key === 'stick' ? 92 : 112;
-    if (img.complete && img.naturalWidth) {
-      const h = w * img.naturalHeight / img.naturalWidth;
+    const iw=img&&(img.naturalWidth||img.width),ih=img&&(img.naturalHeight||img.height);
+    if (iw>0 && ih>0) {
+      const h = w * ih / iw;
       const top = -h * (key === 'ribbon' ? .58 : key === 'stick' ? .30 : .54);
-      for(let x=0;x<img.naturalWidth;x++){
-        const f=x/img.naturalWidth, dx=f*w;
+      for(let x=0;x<iw;x++){
+        const f=x/iw, dx=f*w;
         const flex=Math.max(0,(f-.48)/.52);
         const dy=Math.sin(phase*(key==='stick'?2.2:3.2)-f*4)*flex*flex*(key==='stick'?5:8);
-        ctx.drawImage(img,x,0,1,img.naturalHeight,5+dx,top+dy,w/img.naturalWidth+.25,h);
+        ctx.drawImage(img,x,0,1,ih,5+dx,top+dy,w/iw+.25,h);
       }
     }
     ctx.strokeStyle='#cbd5e1'; ctx.lineWidth=1.7; ctx.beginPath();ctx.arc(3,0,3,0,Math.PI*2);ctx.stroke();
