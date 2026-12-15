@@ -708,126 +708,17 @@ function cp061Metal(ctx,gold=false){const g=ctx.createLinearGradient(-12,-22,25,
       ctx.save();ctx.rotate(quiverAngle * 0.5);
       ctx.save();ctx.translate(7.5,0);ModusCastArt.paintEWG(ctx,{scale:0.9});ctx.restore();
 
-      // Straight-tail finesse worm rigged weedless on EWG
-      const segs = 22;
-      const len = 116;
-      const pts = [];
-      for (let i = 0; i <= segs; i++) {
-        const t = i / segs;
-        const bx = 11 + t * len;
-        const wave = t < 0.42
-          ? Math.sin(t * Math.PI) * 1.5
-          : Math.sin(state.time * (5.2 + state.current * 3) - t * 6.5) * (t * 8.5) + quiverY * (t * 1.1);
-        const by = -2 + wave + t * currentPush * 3;
-        pts.push({ x: bx, y: by, r: t < 0.15 ? 4.8 : (t < 0.65 ? 4.4 - t * 1.4 : 3.2 - (t - 0.65) * 5.2) });
-      }
-
-      // Worm body gradient (Green Pumpkin / Purple Laminate)
-      for (let i = 0; i < pts.length - 1; i++) {
-        const p1 = pts[i];
-        const p2 = pts[i + 1];
-        ctx.strokeStyle = i % 2 === 0 ? baitColor.dark : baitColor.light;
-        ctx.lineWidth = Math.max(1.8, p1.r * 2);
-        ctx.lineCap = 'round';
-        ctx.beginPath();
-        ctx.moveTo(p1.x, p1.y);
-        ctx.lineTo(p2.x, p2.y);
-        ctx.stroke();
-
-        // Highlight belly
-        ctx.strokeStyle = baitColor.highlight;
-        ctx.lineWidth = Math.max(0.9, p1.r * 0.7);
-        ctx.beginPath();
-        ctx.moveTo(p1.x, p1.y + p1.r * 0.35);
-        ctx.lineTo(p2.x, p2.y + p2.r * 0.35);
-        ctx.stroke();
-      }
+      ModusCastArt.drawPlastic(ctx,'straight',11,-2,116,11,{color:baitColor.light,time:state.time,curve:u=>u<.42?Math.sin(u*Math.PI)*1.5:Math.sin(state.time*(5.2+state.current*3)-u*6.5)*u*8.5+quiverY*u*1.1+u*currentPush*3});
       ctx.restore();
     } else {
-      // Shared finesse hook; the point remains at the nose-hooked bait anchor.
-      ctx.save();ctx.translate(5,0);ctx.scale(1,-1);ModusCastArt.paintFinesse(ctx,{scale:.84,eye:false});ctx.restore();
-
+      // Align the bait nose to the canonical finesse point (8*0.84+5, -8*0.84).
+      ctx.save();ctx.translate(5,0);ctx.scale(1,-1);ModusCastArt.paintFinesse(ctx,{scale:.84,eye:false,part:'back'});ctx.restore();
+      ctx.save();ctx.translate(12,-7);ctx.rotate(quiverAngle);
+      const kind=state.bait==='nose-worm'?'straight':'jerk';
+      ModusCastArt.drawPlastic(ctx,kind,0,0,kind==='straight'?118:78,kind==='straight'?10:19,{color:baitColor.light,time:state.time,curve:u=>Math.sin(state.time*(5.6+state.current*3.5)-u*7.2)*u*10.5+quiverY*u*1.25+u*currentPush*2.5});
+      ctx.restore();
+      ctx.save();ctx.translate(5,0);ctx.scale(1,-1);ModusCastArt.paintFinesse(ctx,{scale:.84,eye:false,part:'front'});ctx.restore();
       ctx.save();
-      ctx.translate(21, -8);
-      ctx.rotate(quiverAngle);
-
-      if (state.bait === 'nose-worm') {
-        // Nose-hooked straight-tail finesse worm (Morning Dawn / Pink-Chartreuse tail)
-        const segs = 24;
-        const len = 118;
-        const pts = [];
-        for (let i = 0; i <= segs; i++) {
-          const t = i / segs;
-          const bx = t * len;
-          const wave = Math.sin(state.time * (5.6 + state.current * 3.5) - t * 7.2) * (t * 10.5)
-                     + quiverY * (t * 1.25);
-          const by = wave + t * currentPush * 2.5;
-          const radius = t < 0.55 ? 4.3 - t * 1.2 : Math.max(1.2, 3.6 - (t - 0.55) * 5.4);
-          pts.push({ x: bx, y: by, r: radius, t });
-        }
-
-        for (let i = 0; i < pts.length - 1; i++) {
-          const p1 = pts[i];
-          const p2 = pts[i + 1];
-          // Classic Morning Dawn pink body with chartreuse tail tip
-          ctx.strokeStyle = p1.t > 0.78 ? baitColor.tail : (i % 2 === 0 ? baitColor.light : baitColor.dark);
-          ctx.lineWidth = Math.max(1.8, p1.r * 2);
-          ctx.lineCap = 'round';
-          ctx.beginPath();
-          ctx.moveTo(p1.x, p1.y);
-          ctx.lineTo(p2.x, p2.y);
-          ctx.stroke();
-
-          ctx.strokeStyle = 'rgba(255, 255, 255, 0.28)';
-          ctx.lineWidth = Math.max(0.8, p1.r * 0.55);
-          ctx.beginPath();
-          ctx.moveTo(p1.x, p1.y - p1.r * 0.35);
-          ctx.lineTo(p2.x, p2.y - p2.r * 0.35);
-          ctx.stroke();
-        }
-      } else {
-        // Finesse Fluke / Shad Minnow nose-hooked
-        const tailWag = Math.sin(state.time * (6.2 + state.current * 3.5)) * 7 + quiverY * 0.9;
-        const grad = ctx.createLinearGradient(0, -10, 0, 10);
-        grad.addColorStop(0, baitColor.dark);
-        grad.addColorStop(0.45, baitColor.light);
-        grad.addColorStop(1, baitColor.belly);
-
-        ctx.fillStyle = grad;
-        ctx.strokeStyle = baitColor.stroke;
-        ctx.lineWidth = 1;
-        ctx.beginPath();
-        ctx.moveTo(0, 0);
-        ctx.quadraticCurveTo(22, -12, 54, -5 + tailWag * 0.35);
-        // Forked tail upper lobe
-        ctx.lineTo(78, -11 + tailWag);
-        ctx.lineTo(66, 0 + tailWag * 0.8);
-        // Forked tail lower lobe
-        ctx.lineTo(78, 11 + tailWag);
-        ctx.lineTo(54, 5 + tailWag * 0.35);
-        ctx.quadraticCurveTo(22, 11, 0, 0);
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
-
-        // Baitfish lateral flash line, matched to this finish
-        ctx.strokeStyle = baitColor.highlight;
-        ctx.lineWidth = 1.2;
-        ctx.beginPath();
-        ctx.moveTo(10, -1);
-        ctx.quadraticCurveTo(32, -2, 54, -1 + tailWag * 0.35);
-        ctx.stroke();
-
-        // Baitfish eye
-        ctx.fillStyle = '#0f172a';
-        ctx.beginPath();
-        ctx.arc(10, -2.5, 2.3, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = '#f8fafc';
-        ctx.beginPath();
-        ctx.arc(9.4, -3.1, 0.8, 0, Math.PI * 2);
-        ctx.fill();
-      }
       ctx.restore();
     }
 
@@ -1026,7 +917,7 @@ function cp061Metal(ctx,gold=false){const g=ctx.createLinearGradient(-12,-22,25,
 
     // 6. Striking Fish (when Fish Strike mode active)
     if (ease > 0.02) {
-      const baitMouthX = hookX + (state.bait === 'ewg-worm' ? 28 : 22);
+      const baitMouthX = hookX + (state.bait === 'ewg-worm' ? 28 : 12);
       const baitMouthY = hookY - (state.bait === 'ewg-worm' ? 2 : 8);
       const startFishX = baitMouthX + 180;
       const fx = startFishX + (baitMouthX - startFishX) * Math.min(1, ease * 1.45);
