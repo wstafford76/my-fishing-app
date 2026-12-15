@@ -641,27 +641,13 @@ ctx.save();ctx.translate(15,11);ctx.imageSmoothingEnabled=true;const im=cp061Cro
     ctx.restore();
   }
 
-  const realisticStrikeFish=new Image();realisticStrikeFish.src=ModusCastArt.fish.coastal;
   function drawPredatorFish(baitX, baitY, strikeVal, timeVal) {
-    if (strikeVal <= 0.02) return;
-
-    const ease = Math.min(1, strikeVal * 1.15);
-    const inv = 1 - ease;
-    const biteClamp = Math.max(0, Math.min(1, (strikeVal - 0.55) / 0.4));
-    const thrash = biteClamp * Math.sin(timeVal * 26) * 0.14;
-
-    const fishX = baitX + 44 + inv * 240;
-    const fishY = baitY + 8 + inv * 34 + biteClamp * Math.sin(timeVal * 18) * 5;
-    const pitch = -0.14 * inv + thrash;
-    const jawOpen = (1 - biteClamp * 0.82) * 0.42;
-    const tailBeat = Math.sin(timeVal * (12 + biteClamp * 14)) * (14 + biteClamp * 8);
-
-    ctx.save();
-    ctx.translate(fishX, fishY);
-    ctx.rotate(pitch);
-    ctx.globalAlpha = Math.min(1, strikeVal * 2.5);
-
-const w=242,phase=timeVal,amp=6+biteClamp*7,offset=-66;const im=realisticStrikeFish;if(im.naturalWidth){const hh=w*im.height/im.width;ctx.imageSmoothingEnabled=true;for(let k=0;k<im.width;k++){const u=k/im.width;ctx.drawImage(im,k,0,1,im.height,offset+u*w,-hh*.44+Math.sin(phase*10-u*4)*u*u*u*amp,w/im.width+.25,hh);}}ctx.restore();
+    if(strikeVal<=.02)return;
+    const ease=Math.min(1,strikeVal*1.15),inv=1-ease,biteClamp=Math.max(0,Math.min(1,(strikeVal-.55)/.4));
+    const fishX=baitX+44+inv*240,fishY=baitY+8+inv*34+biteClamp*Math.sin(timeVal*18)*5;
+    ctx.save();ctx.translate(fishX,fishY);ctx.rotate(-.14*inv+biteClamp*Math.sin(timeVal*26)*.14);
+    ModusCastArt.drawStrikeFish(ctx,'coastal',-66,0,242,Math.min(1,strikeVal*2.5),timeVal);
+    ctx.restore();
   }
 
   function drawCallout(anchorX, anchorY, boxX, boxY, title, sub, accentColor) {
