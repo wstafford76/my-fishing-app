@@ -259,6 +259,7 @@ button{white-space:normal;max-width:100%;overflow-wrap:anywhere}
   </div>
 </div>
 
+<script src="assets/moduscast-art.js"></script>
 <script>
 function cp061Metal(ctx,gold=false){const g=ctx.createLinearGradient(-12,-22,25,22);g.addColorStop(0,gold?'#fff2ad':'#f8fafc');g.addColorStop(.25,gold?'#a77922':'#64748b');g.addColorStop(.5,gold?'#ffe184':'#e2e8f0');g.addColorStop(.78,gold?'#92641c':'#475569');g.addColorStop(1,gold?'#facc15':'#cbd5e1');return g;}
 
@@ -924,21 +925,8 @@ function cp061Metal(ctx,gold=false){const g=ctx.createLinearGradient(-12,-22,25,
 
     const pal = PALETTES[state.color];
 
-    // 3/0 EWG Hook (sleek black nickel wire, texposed along back)
-    ctx.strokeStyle = cp061Metal(ctx);
-    ctx.lineWidth = 1.8;
-    ctx.beginPath();
-    // Eye at (-28, 0)
-    ctx.arc(-28, 0, 2.3, 0, Math.PI * 2);
-    // Z-bend neck & belly drop
-    ctx.moveTo(-25.5, 0);
-    ctx.lineTo(-21, 0);
-    ctx.lineTo(-21, 7.5);
-    ctx.quadraticCurveTo(-8, 9.5, 4, 6.5);
-    ctx.quadraticCurveTo(10, 4.5, 8, -2.2);
-    // Hook point tucked along dorsal back
-    ctx.lineTo(-2, -2.5);
-    ctx.stroke();
+    // 3/0 EWG: shared geometry with the line tied at the existing eye.
+    ctx.save();ctx.translate(-28,0);ModusCastArt.paintEWG(ctx,{scale:.65});ctx.restore();
 
     if(!(state.bait==='craw' && cp061Strip('craw',-22,-9,59,18,u=>Math.sin(state.t*5.5-u*3)*u*u*2.5,FREE_BAIT_FILTERS[state.color]||'none'))) {
     // Soft plastic body (slim, realistic finesse proportions)
@@ -1068,117 +1056,10 @@ function cp061Metal(ctx,gold=false){const g=ctx.createLinearGradient(-12,-22,25,
 
   function drawLargemouthBass() {
     if (!bass.visible) return;
-    ctx.save();
-    ctx.translate(bass.x, bass.y);
-    // Bass faces left by default when angle == Math.PI
-    const flipX = Math.cos(bass.angle) < 0 ? -1 : 1;
-    const rot = flipX === -1 ? (bass.angle - Math.PI) : bass.angle;
-    ctx.rotate(rot);
-    ctx.scale(flipX, 1);
-
-    // Full-size realistic largemouth bass (~230px long relative to 60px slim bait)
-    const tailWag = Math.sin(bass.tailPhase) * 11;
-    // Dorsal & Anal fins
-    ctx.fillStyle = 'rgba(42, 62, 38, 0.85)';
-    ctx.strokeStyle = '#1e2e1b';
-    ctx.lineWidth = 1.2;
-
-    // Spiny + Soft Dorsal Fin
-    ctx.beginPath();
-    ctx.moveTo(-25, -31);
-    ctx.quadraticCurveTo(-5, -52, 18, -33);
-    ctx.quadraticCurveTo(36, -54, 58, -24);
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
-
-    // Anal Fin
-    ctx.beginPath();
-    ctx.moveTo(28, 26);
-    ctx.quadraticCurveTo(44, 46, 62, 20);
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
-
-    // Caudal (Tail) Fin
-    ctx.beginPath();
-    ctx.moveTo(88, -11);
-    ctx.quadraticCurveTo(112, -26 + tailWag * 0.7, 128, -24 + tailWag);
-    ctx.quadraticCurveTo(120, tailWag * 0.8, 128, 24 + tailWag);
-    ctx.quadraticCurveTo(112, 26 + tailWag * 0.7, 88, 11);
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
-
-    // Main Torso Gradient (olive-bronze back, silver-cream belly)
-    const torsoGrad = ctx.createLinearGradient(0, -36, 0, 34);
-    torsoGrad.addColorStop(0, '#2a3d22');
-    torsoGrad.addColorStop(0.38, '#536e42');
-    torsoGrad.addColorStop(0.68, '#9cb089');
-    torsoGrad.addColorStop(1, '#dce5d3');
-
-    ctx.fillStyle = torsoGrad;
-    ctx.beginPath();
-    ctx.moveTo(-98, -2); // upper snout
-    ctx.quadraticCurveTo(-64, -34, -10, -35);
-    ctx.quadraticCurveTo(45, -34, 92, -11);
-    ctx.lineTo(92, 11);
-    ctx.quadraticCurveTo(45, 33, -12, 33);
-    ctx.quadraticCurveTo(-60, 31, -86, 12 + bass.mouthOpen * 14);
-    // Open lower jaw
-    ctx.lineTo(-96, 10 + bass.mouthOpen * 18);
-    ctx.lineTo(-74, 4 + bass.mouthOpen * 5);
-    ctx.closePath();
-    ctx.fill();
-    ctx.strokeStyle = '#1b2916';
-    ctx.lineWidth = 1.4;
-    ctx.stroke();
-
-    // Dark lateral blotch stripe (signature largemouth bass marking)
-    ctx.fillStyle = 'rgba(24, 36, 20, 0.62)';
-    for (let sx = -45; sx <= 72; sx += 15) {
-      const h = 7 + Math.sin(sx * 0.08) * 3;
-      ctx.beginPath();
-      ctx.ellipse(sx, -2 + Math.sin(sx * 0.05) * 2, 6.5, h, 0.15, 0, Math.PI * 2);
-      ctx.fill();
-    }
-
-    // Gill plate (operculum) with flare
-    ctx.strokeStyle = '#1d2b18';
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.moveTo(-54 - bass.gillFlare * 4, -22);
-    ctx.quadraticCurveTo(-42 - bass.gillFlare * 6, 2, -56 - bass.gillFlare * 4, 23);
-    ctx.stroke();
-
-    // Maxillary jaw line extending past eye
-    ctx.strokeStyle = '#182414';
-    ctx.lineWidth = 1.8;
-    ctx.beginPath();
-    ctx.moveTo(-96, 1);
-    ctx.lineTo(-66, 9 + bass.mouthOpen * 6);
-    ctx.stroke();
-
-    // Pectoral & Pelvic Fins
-    ctx.fillStyle = 'rgba(88, 112, 74, 0.78)';
-    ctx.beginPath();
-    ctx.moveTo(-48, 12);
-    ctx.quadraticCurveTo(-30, 32, -22, 18);
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
-
-    // Gold-amber predator eye
-    ctx.fillStyle = '#d4af37';
-    ctx.beginPath();
-    ctx.arc(-74, -11, 5.5, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = '#0a0f0a';
-    ctx.beginPath();
-    ctx.arc(-74.5, -11, 2.8, 0, Math.PI * 2);
-    ctx.fill();
-
-    ctx.restore();
+    // The simulation positions the fish center ~94px behind the bait.
+    const angle=bass.angle-Math.PI;
+    const mx=bass.x-Math.cos(angle)*98,my=bass.y-Math.sin(angle)*98;
+    ModusCastArt.drawBass(ctx,mx,my,226,{mouth:bass.mouthOpen,time:bass.tailPhase,angle});
   }
 
   function drawCallouts() {
