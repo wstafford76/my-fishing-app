@@ -685,7 +685,7 @@ const cp061Shrimp = new Image(); cp061Shrimp.src="data:image/webp;base64,UklGRpI
     ctx.arc(0, 0, 2.5, 0, Math.PI * 2);
     ctx.stroke();
 
-    if(state.bait==='mullet'){metallicHook(new Path2D('M2.5 0 L10 5 Q14 7 15 3 L15 -5 L12 -8 M15 -5 L12 -4'),1.15);}else liveHook();
+    if(state.bait==='mullet'){metallicHook(new Path2D('M2.5 0 L12 0 Q16 0 16 -4 L16 -7 L13 -9 M16 -7 L13 -6'),1.15);}else liveHook();
 
     }
 
@@ -753,7 +753,7 @@ const cp061Shrimp = new Image(); cp061Shrimp.src="data:image/webp;base64,UklGRpI
       ctx.restore();
 
     } else if (state.bait === 'mullet' && cp061Mullet.complete && cp061Mullet.naturalWidth) {
-ctx.save();ctx.translate(11,0);const sw=cp061Mullet.naturalWidth,sh=cp061Mullet.naturalHeight,w=48;for(let i=0;i<sw;i++){const u=i/sw;ctx.drawImage(cp061Mullet,i,0,1,sh,-2+u*w,-w*sh/sw/2+(Math.sin(t*7))*Math.pow(u,2)*6,w/sw+.2,w*sh/sw);}ctx.restore();metallicHook(new Path2D('M15 -3 L15 -5 L12 -8 M15 -5 L12 -4'),1.15);
+ctx.save();ctx.translate(12,-3);const sw=cp061Mullet.naturalWidth,sh=cp061Mullet.naturalHeight,w=48;for(let i=0;i<sw;i++){const u=i/sw;ctx.drawImage(cp061Mullet,i,0,1,sh,-2+u*w,-w*sh/sw/2+(Math.sin(t*7))*Math.pow(u,2)*6,w/sw+.2,w*sh/sw);}ctx.restore();metallicHook(new Path2D('M16 -4 L16 -7 L13 -9 M16 -7 L13 -6'),1.15);
 } else if (state.bait === 'mullet') {
       // Finger Mullet hooked through lips
       ctx.save();
