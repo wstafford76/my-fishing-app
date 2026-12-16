@@ -2341,6 +2341,24 @@ const pompanoRigDemoHTML="\u003c!DOCTYPE html>\n\u003chtml lang=\"en\">\n\u003ch
       quick.querySelector('.rig-mobile-cta').addEventListener('click',()=>toggle(true));
       details.querySelector('.rig-mobile-cta').addEventListener('click',()=>toggle(false));
     }
+    if(key==='slip-bobber-rig'){
+      const animation=rigGuideContent.querySelector('#slipBobberAnimation').closest('section');
+      const originalNodes=Array.from(rigGuideContent.children).filter(n=>n!==animation);
+      const details=document.createElement('div');
+      details.hidden=true;
+      details.className='rig-mobile-details';
+      originalNodes.forEach(n=>details.appendChild(n));
+      const quick=document.createElement('div');
+      quick.className='rig-mobile-quick';
+      quick.innerHTML='<span class="tag">QUICK REFERENCE · FLOAT FISHING</span><p class="rig-mobile-intro">Suspend bait at an adjustable depth while keeping the rig easy to cast.</p>';
+      const compact=document.createElement('section');compact.className='rig-mobile-visual';compact.innerHTML='<iframe title="Slip Bobber Rig quick animation" src="slip-bobber-rig.html?quick=1&amp;v=447"></iframe>';quick.appendChild(compact);details.insertBefore(animation,details.firstChild);rigGuideView.classList.add('rig-mobile-pilot');
+      quick.insertAdjacentHTML('beforeend','<section class="rig-guide-section"><h3>Quick setup</h3><p class="rig-mobile-intro">Main line → stop → bead → slip float → swivel → leader → weight → hook</p><dl class="rig-mobile-specs"><div><dt>Main line</dt><dd>Braid or mono · match tackle</dd></div><div><dt>Stop</dt><dd>Thread or compatible silicone stop and bead</dd></div><div><dt>Float</dt><dd>Hollow-core slip bobber</dd></div><div><dt>Leader</dt><dd>Mono or fluorocarbon</dd></div><div><dt>Weight</dt><dd>Split shot or egg sinker · balance float</dd></div><div><dt>Hook</dt><dd>Circle or J-hook · match bait and target</dd></div><div><dt>Bait</dt><dd>Live shrimp, minnows, shad, mullet or worms</dd></div><div><dt>Targets</dt><dd>Crappie, panfish, speckled trout, redfish</dd></div><div><dt>Where</dt><dd>Deeper water, grass edges and submerged structure</dd></div></dl></section><section class="rig-guide-section"><h3>How to fish it</h3><p><strong>Set stop → Cast → Let bait settle → Watch float</strong></p><p>Adjust the stop to suspend bait above the fish. Respond to a bite according to hook style.</p></section><button type="button" class="rig-mobile-cta">View detailed rig guide ›</button>');
+      details.insertAdjacentHTML('afterbegin','<button type="button" class="rig-mobile-cta">‹ Return to quick reference</button>');
+      rigGuideContent.append(quick,details);
+      const toggle=(show)=>{quick.hidden=show;details.hidden=!show;rigGuideView.scrollTop=0;};
+      quick.querySelector('.rig-mobile-cta').addEventListener('click',()=>toggle(true));
+      details.querySelector('.rig-mobile-cta').addEventListener('click',()=>toggle(false));
+    }
     if(key==='double-drop-pompano')initPompanoAnimation(rigGuideContent.querySelector('#pompanoRigAnimation'));
     if(key==='single-drop-knocker')initKnockerRigAnimation(rigGuideContent.querySelector('#knockerRigAnimation'));
     if(key==='popping-cork')initPoppingCorkAnimation(rigGuideContent.querySelector('#poppingCorkAnimation'));
