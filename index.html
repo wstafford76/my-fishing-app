@@ -1044,7 +1044,7 @@ data-search="castpoint lure selection field guide lures artificial bait lure cho
     <button type="button" class="action secondary guide-back" id="backFromFundamentals">← Fishing Guides</button>
     <h2>Fishing Fundamentals</h2><p class="small-note">Learn the basics. Refine your techniques. Find the right equipment.</p>
     <label for="fundamentalsSearch">Search fundamentals</label><input class="search" id="fundamentalsSearch" type="search" placeholder="Search topics…" style="width:100%;margin:8px 0 12px">
-    <p id="fundamentalsStatus" class="small-note" role="status">8 topics</p><div class="grid" id="fundamentalsTopics"><article class="card fundamental-topic" data-keywords="rod reel spinning baitcasting conventional drag spooling"><h3>Rods &amp; Reels</h3><p>Rod power, action, reel types and setup</p><button class="open" type="button" data-app-guide-url="assets/guides/fundamentals-rods-reels.html">Open guide</button><button class="open" type="button" data-app-guide-url="assets/guides/fundamentals-spooling-drag.html" style="margin-top:8px">Spooling &amp; drag</button></article>
+    <p id="fundamentalsStatus" class="small-note" role="status">10 topics</p><div class="grid" id="fundamentalsTopics"><article class="card fundamental-topic" data-keywords="rod reel spinning baitcasting conventional drag spooling"><h3>Rods &amp; Reels</h3><p>Rod power, action, reel types and setup</p><button class="open" type="button" data-app-guide-url="assets/guides/fundamentals-rods-reels.html">Open guide</button><button class="open" type="button" data-app-guide-url="assets/guides/fundamentals-spooling-drag.html" style="margin-top:8px">Spooling &amp; drag</button></article>
 <article class="card fundamental-topic" data-keywords="braid mono fluorocarbon wire leader"><h3>Line &amp; Leaders</h3><p>Line materials, strength and leader selection</p><button class="open" type="button" data-app-guide-url="assets/guides/fundamentals-line-leaders.html">Open guide</button></article>
 <article class="card fundamental-topic" data-keywords="circle j ewg treble jighead hook"><h3>Fishing Hooks</h3><p>Hook styles, sizes and applications</p><button class="open" type="button" data-app-guide-url="assets/guides/fundamentals-hooks.html">Open guide</button></article>
 <article class="card fundamental-topic" data-keywords="sinker pyramid sputnik egg bullet split shot"><h3>Weights &amp; Sinkers</h3><p>Weight types and matching conditions</p><button class="open" type="button" data-app-guide-url="assets/guides/fundamentals-sinkers.html">Open guide</button></article>
@@ -2494,13 +2494,25 @@ const pompanoRigDemoHTML="\u003c!DOCTYPE html>\n\u003chtml lang=\"en\">\n\u003ch
     if(key==='surf-fish-finder')initSurfFishFinderAnimation(rigGuideContent.querySelector('#surfFishFinderAnimation'));
     const showComponent=(i)=>{activeRigComponent=i;const d=rigGuideContent.querySelector('#rigInspect');d.innerHTML='<strong>'+(i+1)+'. '+g.components[i][0]+'</strong><p>'+x.details[i]+'</p>';rigGuideContent.querySelectorAll('[data-rig-component]').forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.rigComponent)===i)));};
     rigGuideContent.querySelectorAll('[data-rig-component]').forEach(b=>b.addEventListener('click',()=>showComponent(Number(b.dataset.rigComponent))));
+    const referenceTopics=[['Line & leaders','fundamentals-line-leaders.html'],['Hooks & sizing','fundamentals-hooks.html'],['Bite detection & hooksets','fundamentals-bite-hooksets.html']];
+    if(!['cast-retrieve-lure','wacky-rig','soft-plastic'].includes(key))referenceTopics.push(['Weights & sinkers','fundamentals-sinkers.html']);
+    if(['surf-fish-finder','free-line-live-bait','sabiki-rig','double-drop-pompano','single-drop-knocker','carolina-rig','fixed-bobber-rig','slip-bobber-rig','free-rig'].includes(key))referenceTopics.push(['Terminal tackle','fundamentals-terminal-tackle.html']);
+    if(['cast-retrieve-lure','soft-plastic','wacky-rig','free-rig','shaky-head-rig','ned-rig','texas-rig','drop-shot-rig','carolina-rig'].includes(key))referenceTopics.push(['Lure selection','moduscast-lure-selection.html']);
+    else referenceTopics.push(['Bait & lure fundamentals','fundamentals-bait-lures.html']);
+    referenceTopics.push(['Rods & reels','fundamentals-rods-reels.html'],['Casting & techniques','fundamentals-casting-techniques.html'],['Fighting, landing & handling','fundamentals-landing-handling.html']);
+    const referenceTargets=rigGuideContent.querySelectorAll('.rig-mobile-quick,.rig-mobile-details');
+    const targets=referenceTargets.length?Array.from(referenceTargets):[rigGuideContent];
+    // Attach a single compact reference panel to each visible guide layout.
+    const referencePanel=document.createElement('details');referencePanel.className='rig-guide-section';referencePanel.style.marginTop='12px';referencePanel.innerHTML='<summary style="cursor:pointer;font-weight:700">Related fishing fundamentals</summary><p>Optional references for choosing tackle and refining your technique.</p>';
+    referenceTopics.forEach(([title,file])=>{const button=document.createElement('button');button.type='button';button.className='rig-mobile-cta';button.style.margin='6px 0';button.textContent=title+' ›';button.addEventListener('click',()=>{appGuideFrame.src='assets/guides/'+file;appGuideViewer.querySelector('.pdf-toolbar strong').textContent=title;appGuideFrame.title=title;appGuideViewer.hidden=false;document.body.style.overflow='hidden';});referencePanel.appendChild(button);});
+    const knotButton=document.createElement('button');knotButton.type='button';knotButton.className='rig-mobile-cta';knotButton.textContent='Fishing knots ›';knotButton.addEventListener('click',()=>{knotGuideView.hidden=false;knotGuideView.style.zIndex='1300';knotGuideView.scrollTop=0;knotFromRig=true;document.body.style.overflow='hidden';});referencePanel.appendChild(knotButton);rigGuideContent.appendChild(referencePanel);
     rigGuideView.hidden=false;document.body.style.overflow='hidden';rigGuideView.scrollTop=0;
   }
   function closeRigGuide(){const activeAnimation=rigGuideContent.querySelector('#wackyRigAnimation, #sabikiRigAnimation, #slipBobberAnimation, #freeLineLiveBaitAnimation, #texasRigAnimation, #dropShotRigAnimation, #castRetrieveLureAnimation, #carolinaRigAnimation, #surfFishFinderAnimation, #softPlasticAnimation, #poppingCorkAnimation, #pompanoRigAnimation, #knockerRigAnimation');activeAnimation?._stopAnimation?.();if(activeAnimation)activeAnimation.dataset.ready='';rigGuideView.hidden=true;document.body.style.overflow='';activeRigKey=null;}
   document.querySelectorAll('[data-rig-guide]').forEach(btn=>btn.addEventListener('click',()=>openRigGuide(btn.dataset.rigGuide)));
   document.getElementById('rigGuideClose')?.addEventListener('click',closeRigGuide);
   const knotGuideView=document.getElementById('knotGuideView');
-  let knotReturnCategory=null;
+  let knotReturnCategory=null;let knotFromRig=false;
   function openKnotGuide(){
     knotReturnCategory=fundamentalsView.hidden?null:'fundamentals';
     fundamentalsView.hidden=true;
@@ -2513,6 +2525,7 @@ const pompanoRigDemoHTML="\u003c!DOCTYPE html>\n\u003chtml lang=\"en\">\n\u003ch
   }
   function closeKnotGuide(){
     knotGuideView.hidden=true;
+    if(knotFromRig){knotFromRig=false;knotGuideView.style.zIndex='';document.body.style.overflow='hidden';return;}
     showGuideCategory(knotReturnCategory);
     document.body.style.overflow='';
   }
@@ -4477,13 +4490,15 @@ const pompanoRigDemoHTML="\u003c!DOCTYPE html>\n\u003chtml lang=\"en\">\n\u003ch
   const appGuideFrame=document.getElementById('appGuideFrame');
   document.querySelectorAll('[data-app-guide-url]').forEach(button=>button.addEventListener('click',()=>{
     appGuideFrame.src=button.dataset.appGuideUrl;
+    appGuideViewer.querySelector('.pdf-toolbar strong').textContent=button.closest('article')?.querySelector('h3,h2')?.textContent||'Fishing guide';
+    appGuideFrame.title=appGuideViewer.querySelector('.pdf-toolbar strong').textContent;
     appGuideViewer.hidden=false;
     document.body.style.overflow='hidden';
   }));
   function closeAppGuide(){
     appGuideViewer.hidden=true;
     appGuideFrame.src='about:blank';
-    document.body.style.overflow='';
+    document.body.style.overflow=rigGuideView.hidden?'':'hidden';
   }
   document.getElementById('appGuideClose').addEventListener('click',closeAppGuide);
 
