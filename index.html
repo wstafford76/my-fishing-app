@@ -2192,7 +2192,7 @@ const pompanoRigDemoHTML="\u003c!DOCTYPE html>\n\u003chtml lang=\"en\">\n\u003ch
       const quick=document.createElement('div');
       quick.className='rig-mobile-quick';
       quick.innerHTML='<span class="tag">QUICK REFERENCE · SURF</span><p class="rig-mobile-intro">Anchor bait in heavy surf while allowing the main line to slide freely.</p>';
-      details.insertBefore(animation,details.firstChild);
+      quick.appendChild(animation);
       quick.insertAdjacentHTML('beforeend','<section class="rig-guide-section"><h3>Quick setup</h3><p class="rig-mobile-intro">Main line → sinker slide → bead → swivel → leader → hook</p><dl class="rig-mobile-specs"><div><dt>Sinker</dt><dd>4, 6 or 8 oz Sputnik · within rod rating</dd></div><div><dt>Leader</dt><dd>50–80 lb mono or fluorocarbon · 18–24 in</dd></div><div><dt>Hook</dt><dd>5/0–7/0 circle · match bait</dd></div><div><dt>Bait</dt><dd>Cut mullet, blue crab or shrimp</dd></div><div><dt>Targets</dt><dd>Redfish / bull drum</dd></div><div><dt>Where</dt><dd>Surf troughs, cuts and stronger current</dd></div></dl></section><section class="rig-guide-section"><h3>How to fish it</h3><p><strong>Cast → Set sinker → Wait → Reel into pressure</strong></p><p>Keep the slider free-running and the sinker anchored. Stay within the rod’s total casting rating.</p></section><button type="button" class="rig-mobile-cta">View detailed rig guide ›</button>');
       details.insertAdjacentHTML('afterbegin','<button type="button" class="rig-mobile-cta">‹ Return to quick reference</button>');
       rigGuideContent.append(quick,details);
