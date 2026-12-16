@@ -814,6 +814,12 @@ body,main.wrap,.app-header,#homePanel{min-width:0;max-width:100%}
 .main-tabs{min-width:0;max-width:100%;overscroll-behavior-x:contain}
 @media(min-width:621px){.main-tabs{margin-left:0;margin-right:0}}
 @media(max-width:620px){.main-tabs{width:auto;max-width:calc(100% - 20px)}}
+/* Mobile-first rig guide pilot */
+.rig-mobile-quick[hidden],.rig-mobile-details[hidden]{display:none!important}
+.rig-mobile-quick,.rig-mobile-details{min-width:0;max-width:680px;margin:auto}
+.rig-mobile-intro{font-size:.88rem;color:#b8cbd9;margin:8px 0}
+.rig-mobile-specs{margin:0}.rig-mobile-specs div{display:grid;grid-template-columns:minmax(76px,32%) minmax(0,1fr);gap:10px;padding:8px 0;border-bottom:1px solid #294052}.rig-mobile-specs div:last-child{border:0}.rig-mobile-specs dt{color:#a9bfd0;font-size:.82rem}.rig-mobile-specs dd{margin:0;font-size:.88rem;font-weight:600;overflow-wrap:anywhere}
+.rig-mobile-cta{display:block;width:100%;min-height:52px;padding:12px 16px;margin:12px 0;border:0;border-radius:12px;background:#f2c14e;color:#09111e;font:inherit;font-weight:750;cursor:pointer}
 </style>
 </head>
 
@@ -2175,6 +2181,25 @@ const pompanoRigDemoHTML="\u003c!DOCTYPE html>\n\u003chtml lang=\"en\">\n\u003ch
       (key==='single-drop-knocker'?'<section class="rig-guide-section"><h3>Interactive single-drop knocker rig</h3><div id="knockerRigAnimation" class="rig-pompano-embed" style="width:100%;overflow:hidden;border-radius:12px;background:#07111a"><iframe title="Interactive single-drop knocker rig animation" style="display:block;width:100%;height:760px;max-height:85vh;border:0;border-radius:12px;background:#07111a" loading="eager"></iframe></div></section>':'') +
       '<div class="rig-guide-tip"><strong>Key point:</strong> '+g.tip+'<p>'+x.inspect+'</p></div>'+
       '';
+    // Mobile-first guide rollout: Fish Finding Rig only, pending user verification.
+    if(key==='surf-fish-finder'){
+      const animation=rigGuideContent.querySelector('#surfFishFinderAnimation').closest('section');
+      const originalNodes=Array.from(rigGuideContent.children).filter(n=>n!==animation);
+      const details=document.createElement('div');
+      details.hidden=true;
+      details.className='rig-mobile-details';
+      originalNodes.forEach(n=>details.appendChild(n));
+      const quick=document.createElement('div');
+      quick.className='rig-mobile-quick';
+      quick.innerHTML='<span class="tag">QUICK REFERENCE · SURF</span><p class="rig-mobile-intro">Anchor bait in heavy surf while allowing the main line to slide freely.</p>';
+      quick.appendChild(animation);
+      quick.insertAdjacentHTML('beforeend','<section class="rig-guide-section"><h3>Quick setup</h3><p class="rig-mobile-intro">Main line → sinker slide → bead → swivel → leader → hook</p><dl class="rig-mobile-specs"><div><dt>Sinker</dt><dd>4, 6 or 8 oz Sputnik · within rod rating</dd></div><div><dt>Leader</dt><dd>50–80 lb mono or fluorocarbon · 18–24 in</dd></div><div><dt>Hook</dt><dd>5/0–7/0 circle · match bait</dd></div><div><dt>Bait</dt><dd>Cut mullet, blue crab or shrimp</dd></div><div><dt>Targets</dt><dd>Redfish / bull drum</dd></div><div><dt>Where</dt><dd>Surf troughs, cuts and stronger current</dd></div></dl></section><section class="rig-guide-section"><h3>How to fish it</h3><p><strong>Cast → Set sinker → Wait → Reel into pressure</strong></p><p>Keep the slider free-running and the sinker anchored. Stay within the rod’s total casting rating.</p></section><button type="button" class="rig-mobile-cta">View detailed rig guide ›</button>');
+      details.insertAdjacentHTML('afterbegin','<button type="button" class="rig-mobile-cta">‹ Return to quick reference</button>');
+      rigGuideContent.append(quick,details);
+      const toggle=(show)=>{quick.hidden=show;details.hidden=!show;rigGuideView.scrollTop=0;};
+      quick.querySelector('.rig-mobile-cta').addEventListener('click',()=>toggle(true));
+      details.querySelector('.rig-mobile-cta').addEventListener('click',()=>toggle(false));
+    }
     if(key==='double-drop-pompano')initPompanoAnimation(rigGuideContent.querySelector('#pompanoRigAnimation'));
     if(key==='single-drop-knocker')initKnockerRigAnimation(rigGuideContent.querySelector('#knockerRigAnimation'));
     if(key==='popping-cork')initPoppingCorkAnimation(rigGuideContent.querySelector('#poppingCorkAnimation'));
