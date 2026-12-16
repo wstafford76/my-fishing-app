@@ -2323,6 +2323,24 @@ const pompanoRigDemoHTML="\u003c!DOCTYPE html>\n\u003chtml lang=\"en\">\n\u003ch
       quick.querySelector('.rig-mobile-cta').addEventListener('click',()=>toggle(true));
       details.querySelector('.rig-mobile-cta').addEventListener('click',()=>toggle(false));
     }
+    if(key==='fixed-bobber-rig'){
+      const animation=rigGuideContent.querySelector('iframe[src^="fixed-bobber-rig.html"]').closest('section');
+      const originalNodes=Array.from(rigGuideContent.children).filter(n=>n!==animation);
+      const details=document.createElement('div');
+      details.hidden=true;
+      details.className='rig-mobile-details';
+      originalNodes.forEach(n=>details.appendChild(n));
+      const quick=document.createElement('div');
+      quick.className='rig-mobile-quick';
+      quick.innerHTML='<span class="tag">QUICK REFERENCE · FLOAT FISHING</span><p class="rig-mobile-intro">Suspend bait at a fixed depth and watch the float for bites.</p>';
+      const compact=document.createElement('section');compact.className='rig-mobile-visual';compact.innerHTML='<iframe title="Fixed Bobber Rig quick animation" src="fixed-bobber-rig.html?quick=1&amp;v=446"></iframe>';quick.appendChild(compact);details.insertBefore(animation,details.firstChild);rigGuideView.classList.add('rig-mobile-pilot');
+      quick.insertAdjacentHTML('beforeend','<section class="rig-guide-section"><h3>Quick setup</h3><p class="rig-mobile-intro">Main line → fixed bobber → optional split shot → hook</p><dl class="rig-mobile-specs"><div><dt>Main line</dt><dd>Mono or braid · optional leader</dd></div><div><dt>Float</dt><dd>Clip-on round bobber or pencil float</dd></div><div><dt>Weight</dt><dd>Optional split shot · balance float</dd></div><div><dt>Hook</dt><dd>Circle or J-hook · match bait and target</dd></div><div><dt>Bait</dt><dd>Worms, crickets, minnows or live shrimp</dd></div><div><dt>Targets</dt><dd>Panfish, crappie, bass, speckled trout, redfish</dd></div><div><dt>Where</dt><dd>Shallow ponds, lakes, bays and grass edges</dd></div></dl></section><section class="rig-guide-section"><h3>How to fish it</h3><p><strong>Set depth → Cast gently → Watch float → Respond</strong></p><p>Reel tight with a circle hook; use a controlled sweep with a J-hook. Adjust depth to keep bait above fish.</p></section><button type="button" class="rig-mobile-cta">View detailed rig guide ›</button>');
+      details.insertAdjacentHTML('afterbegin','<button type="button" class="rig-mobile-cta">‹ Return to quick reference</button>');
+      rigGuideContent.append(quick,details);
+      const toggle=(show)=>{quick.hidden=show;details.hidden=!show;rigGuideView.scrollTop=0;};
+      quick.querySelector('.rig-mobile-cta').addEventListener('click',()=>toggle(true));
+      details.querySelector('.rig-mobile-cta').addEventListener('click',()=>toggle(false));
+    }
     if(key==='double-drop-pompano')initPompanoAnimation(rigGuideContent.querySelector('#pompanoRigAnimation'));
     if(key==='single-drop-knocker')initKnockerRigAnimation(rigGuideContent.querySelector('#knockerRigAnimation'));
     if(key==='popping-cork')initPoppingCorkAnimation(rigGuideContent.querySelector('#poppingCorkAnimation'));
