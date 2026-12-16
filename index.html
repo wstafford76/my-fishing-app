@@ -1024,6 +1024,7 @@ body,main.wrap,.app-header,#homePanel{min-width:0;max-width:100%}
     <button type="button" class="action secondary guide-back" id="backToGuideCategoriesFromGuides">← Rigs and Guides</button>
     <h2 style="color:var(--navy);margin:12px 0">Fishing Guides</h2>
     <section id="guides" class="grid" aria-live="polite">
+<article class="card" data-category="reference" data-search="fishing fundamentals beginner rods reels line leaders hooks weights sinkers terminal tackle knots casting handling"><h2>Fishing Fundamentals</h2><p>Learn the basics and refine your techniques.</p><button class="open" type="button" id="openFundamentals">Open fundamentals</button></article>
 <article class="card" data-category="reference" data-search="fish species reference identification scientific names diet habitat safety rays skates stingrays sharks freshwater saltwater">
   <h2>Fish Species Reference</h2>
   <p>Look up species identification, natural diet, habitat, safety, and reference sources.</p>
@@ -1038,6 +1039,19 @@ data-search="castpoint lure selection field guide lures artificial bait lure cho
   <button class="open" type="button" data-app-guide-url="assets/guides/moduscast-lure-selection.html" data-pdf-title="Lure Selection">Open guide</button>
 </article>
     </section>
+  </div>
+  <div id="fundamentalsView" hidden>
+    <button type="button" class="action secondary guide-back" id="backFromFundamentals">← Fishing Guides</button>
+    <h2>Fishing Fundamentals</h2><p class="small-note">Learn the basics. Refine your techniques. Find the right equipment.</p>
+    <label for="fundamentalsSearch">Search fundamentals</label><input class="search" id="fundamentalsSearch" type="search" placeholder="Search topics…" style="width:100%;margin:8px 0 12px">
+    <p id="fundamentalsStatus" class="small-note" role="status">8 topics</p><div class="grid" id="fundamentalsTopics"><article class="card fundamental-topic" data-keywords="rod reel spinning baitcasting conventional drag spooling"><h3>Rods &amp; Reels</h3><p>Rod power, action, reel types and setup</p><p class="small-note">Guide in development</p></article>
+<article class="card fundamental-topic" data-keywords="braid mono fluorocarbon wire leader"><h3>Line &amp; Leaders</h3><p>Line materials, strength and leader selection</p><p class="small-note">Guide in development</p></article>
+<article class="card fundamental-topic" data-keywords="circle j ewg treble jighead hook"><h3>Fishing Hooks</h3><p>Hook styles, sizes and applications</p><p class="small-note">Guide in development</p></article>
+<article class="card fundamental-topic" data-keywords="sinker pyramid sputnik egg bullet split shot"><h3>Weights &amp; Sinkers</h3><p>Weight types and matching conditions</p><p class="small-note">Guide in development</p></article>
+<article class="card fundamental-topic" data-keywords="swivel snap bead split ring hardware"><h3>Terminal Tackle</h3><p>Swivels, snaps, beads and hardware</p><p class="small-note">Guide in development</p></article>
+<article class="card fundamental-topic" data-keywords="knot palomar fg uni albright snell"><h3>Fishing Knots</h3><p>Open the existing knot reference</p><button class="open" type="button" id="fundamentalsOpenKnots">Open knot reference</button></article>
+<article class="card fundamental-topic" data-keywords="casting bait lure retrieve technique"><h3>Fishing Techniques</h3><p>Casting, bait selection and presentation</p><p class="small-note">Guide in development</p></article>
+<article class="card fundamental-topic" data-keywords="bite hookset landing release fish handling"><h3>Landing &amp; Handling</h3><p>Bite detection, hooksets and fish handling</p><p class="small-note">Guide in development</p></article></div>
   </div>
   <div class="note">
     Tip: Open each guide once while online so your phone has a chance to save it for offline use. Use Safari on iPhone to add this app to your Home Screen.
@@ -2507,7 +2521,9 @@ const pompanoRigDemoHTML="\u003c!DOCTYPE html>\n\u003chtml lang=\"en\">\n\u003ch
   const rigsCategoryView = document.getElementById('rigsCategoryView');
   const guidesCategoryView = document.getElementById('guidesCategoryView');
   const speciesReferenceView=document.getElementById('speciesReferenceView');
+  const fundamentalsView=document.getElementById('fundamentalsView');
   function showGuideCategory(category){
+    fundamentalsView.hidden=category!=='fundamentals';
     guideCategorySelect.hidden=!!category;
     rigsCategoryView.hidden=category!=='rigs';
     guidesCategoryView.hidden=category!=='guides';
@@ -2518,10 +2534,15 @@ const pompanoRigDemoHTML="\u003c!DOCTYPE html>\n\u003chtml lang=\"en\">\n\u003ch
   document.getElementById('backToGuideCategories')?.addEventListener('click',()=>showGuideCategory(null));
   document.getElementById('backToGuideCategoriesFromGuides')?.addEventListener('click',()=>showGuideCategory(null));
 
+  document.getElementById('openFundamentals').addEventListener('click',()=>{showGuideCategory('fundamentals');document.getElementById('fundamentalsSearch').focus();});
+  document.getElementById('backFromFundamentals').addEventListener('click',()=>{showGuideCategory('guides');document.getElementById('openFundamentals').focus();});
+  document.getElementById('fundamentalsOpenKnots').addEventListener('click',openKnotGuide);
+  document.getElementById('fundamentalsSearch').addEventListener('input',e=>{const q=e.target.value.trim().toLowerCase();let count=0;document.querySelectorAll('.fundamental-topic').forEach(card=>{const match=(card.textContent+' '+card.dataset.keywords).toLowerCase().includes(q);card.hidden=!match;card.style.display=match?'':'none';if(match)count++;});document.getElementById('fundamentalsStatus').textContent=count?count+' topics':'No matching topics';});
   // Open the species reference as a dedicated guide view, not inline on the guides page.
   const openSpeciesReference=document.getElementById('openSpeciesReference');
   const closeSpeciesReference=document.getElementById('closeSpeciesReference');
   function showSpeciesReference(show){
+    fundamentalsView.hidden=true;
     speciesReferenceView.hidden=!show;
     guideCategorySelect.hidden=show;
     rigsCategoryView.hidden=true;
