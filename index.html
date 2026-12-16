@@ -2494,17 +2494,37 @@ const pompanoRigDemoHTML="\u003c!DOCTYPE html>\n\u003chtml lang=\"en\">\n\u003ch
     if(key==='surf-fish-finder')initSurfFishFinderAnimation(rigGuideContent.querySelector('#surfFishFinderAnimation'));
     const showComponent=(i)=>{activeRigComponent=i;const d=rigGuideContent.querySelector('#rigInspect');d.innerHTML='<strong>'+(i+1)+'. '+g.components[i][0]+'</strong><p>'+x.details[i]+'</p>';rigGuideContent.querySelectorAll('[data-rig-component]').forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.rigComponent)===i)));};
     rigGuideContent.querySelectorAll('[data-rig-component]').forEach(b=>b.addEventListener('click',()=>showComponent(Number(b.dataset.rigComponent))));
-    // Offer only a knot explicitly named in an assembly instruction.
-    const knownKnots=['Palomar','Improved Clinch','Double Uni','Non-Slip Loop','Dropper Loop','Perfection Loop','Alberto','Albright','Snell','FG','Blood','Arbor','Uni'];
-    function addKnotShortcut(container,name){const button=document.createElement('button');button.type='button';button.className='action secondary';button.style.cssText='display:block;margin:8px 0;max-width:100%;white-space:normal';button.textContent='How to tie the '+name+' knot';button.addEventListener('click',()=>{knotFromRig=true;knotGuideView.hidden=false;knotGuideView.style.zIndex='1300';document.getElementById('knotPurpose').value='all';document.getElementById('knotSearch').value=name+' Knot';filterKnots();knotGuideView.querySelectorAll('.knot-entry').forEach(entry=>{entry.open=entry.querySelector('summary').textContent.toLowerCase()===(name+' Knot').toLowerCase();});knotGuideView.scrollTop=0;document.body.style.overflow='hidden';});container.appendChild(button);}
-    rigGuideContent.querySelectorAll('.rig-step-body').forEach(body=>{const wording=body.textContent;const names=knownKnots.filter(name=>new RegExp('(?:^|[^a-z])'+name+'\\s+knot\\b','i').test(wording));names.filter(name=>name!=='Uni'||!names.includes('Double Uni')).forEach(name=>addKnotShortcut(body,name));});
+    // Keep knot recommendations local; tying instructions live in Fishing Knots.
+    const terminal='Palomar or Uni (match line and eye size); Improved Clinch for suitable mono or fluorocarbon';
+    const join='FG or Double Uni (when using a braid-to-leader connection)';
+    const knotRows={
+      'surf-fish-finder':[['Main line and leader to swivel',terminal],['Leader to circle hook','Palomar or suitable Snell, depending on hook design']],
+      'free-line-live-bait':[['Main line to leader, if used',join],['Hook or optional swivel',terminal]],
+      'sabiki-rig':[['Main line to top swivel',terminal]],
+      'double-drop-pompano':[['Dropper branches, if tying your own rig','Dropper Loop'],['Main line to swivel / tied terminal connections',terminal]],
+      'single-drop-knocker':[['Leader to hook / swivel where used',terminal],['Direct braid-to-leader connection, if used',join]],
+      'carolina-rig':[['Main line and leader to swivel',terminal],['Leader to hook',terminal]],
+      'cast-retrieve-lure':[['Main line to leader, if used',join],['Lure connection','Palomar or Uni; Non-Slip Loop for compatible plugs needing freer action']],
+      'soft-plastic':[['Main line to leader, if used',join],['Hook or jighead',terminal]],
+      'fixed-bobber-rig':[['Line to hook',terminal]],
+      'slip-bobber-rig':[['Line and leader to swivel',terminal],['Leader to hook',terminal]],
+      'wacky-rig':[['Main line to leader, if used',join],['Hook or optional swivel',terminal]],
+      'free-rig':[['Line to EWG hook',terminal],['Main line to leader, if used',join]],
+      'shaky-head-rig':[['Line to jighead',terminal],['Main line to leader, if used',join]],
+      'ned-rig':[['Line to jighead',terminal],['Main line to leader, if used',join]],
+      'texas-rig':[['Line to offset hook',terminal],['Main line to leader, if used',join]],
+      'drop-shot-rig':[['Main line to leader, if used',join],['Direct-tied hook','Palomar; leave a long tag end and route it through the eye so the hook faces upward']],
+      'popping-cork':[['Line to cork and leader to hook or jighead',terminal]]
+    };
+    const rows=knotRows[key];
+    if(rows){const section=document.createElement('section');section.className='rig-guide-section';section.innerHTML='<h3>Recommended Knots</h3><p>Choose a knot suited to the line material, diameter and connection.</p><dl class="rig-mobile-specs">'+rows.map(([connection,knot])=>'<div><dt>'+connection+'</dt><dd>'+knot+'</dd></div>').join('')+'</dl>';const step=rigGuideContent.querySelector('.rig-step-body');const assembly=step?.closest('section');if(assembly)assembly.after(section);else {const detail=Array.from(rigGuideContent.querySelectorAll('button')).find(el=>el.textContent.includes('Return to quick reference'))?.parentElement;(detail||rigGuideContent).appendChild(section);}}
     rigGuideView.hidden=false;document.body.style.overflow='hidden';rigGuideView.scrollTop=0;
   }
   function closeRigGuide(){const activeAnimation=rigGuideContent.querySelector('#wackyRigAnimation, #sabikiRigAnimation, #slipBobberAnimation, #freeLineLiveBaitAnimation, #texasRigAnimation, #dropShotRigAnimation, #castRetrieveLureAnimation, #carolinaRigAnimation, #surfFishFinderAnimation, #softPlasticAnimation, #poppingCorkAnimation, #pompanoRigAnimation, #knockerRigAnimation');activeAnimation?._stopAnimation?.();if(activeAnimation)activeAnimation.dataset.ready='';rigGuideView.hidden=true;document.body.style.overflow='';activeRigKey=null;}
   document.querySelectorAll('[data-rig-guide]').forEach(btn=>btn.addEventListener('click',()=>openRigGuide(btn.dataset.rigGuide)));
   document.getElementById('rigGuideClose')?.addEventListener('click',closeRigGuide);
   const knotGuideView=document.getElementById('knotGuideView');
-  let knotReturnCategory=null;let knotFromRig=false;
+  let knotReturnCategory=null;
   function openKnotGuide(){
     knotReturnCategory=fundamentalsView.hidden?null:'fundamentals';
     fundamentalsView.hidden=true;
@@ -2517,7 +2537,6 @@ const pompanoRigDemoHTML="\u003c!DOCTYPE html>\n\u003chtml lang=\"en\">\n\u003ch
   }
   function closeKnotGuide(){
     knotGuideView.hidden=true;
-    if(knotFromRig){knotFromRig=false;knotGuideView.style.zIndex='';document.getElementById('knotSearch').value='';document.getElementById('knotPurpose').value='all';filterKnots();document.body.style.overflow='hidden';return;}
     showGuideCategory(knotReturnCategory);
     document.body.style.overflow='';
   }
