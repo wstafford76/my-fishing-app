@@ -184,8 +184,8 @@ button{white-space:normal;max-width:100%;overflow-wrap:anywhere}
 .canvas-wrap{flex:none!important;height:auto!important;min-height:0!important} .canvas-wrap canvas{display:block;width:100%;height:auto!important}
 }
 </style>
-</head>
-<body>
+<style id="mobile-quick-presentation">body.quick-mode .header,body.quick-mode .cp060-key,body.quick-mode .controls>:not(:first-child){display:none!important}html:has(body.quick-mode),body.quick-mode{height:100%!important;min-height:0!important;overflow:hidden!important;padding:0!important}body.quick-mode .container{height:100%!important;display:flex!important;flex-direction:column!important;border:0!important;border-radius:0!important}body.quick-mode .canvas-wrap{flex:1 1 auto!important;height:auto!important;min-height:0!important;position:relative!important}body.quick-mode #simCanvas{width:100%!important;height:100%!important;object-fit:contain!important}body.quick-mode .controls{display:block!important;flex:0 0 auto!important;padding:6px 8px!important;gap:0!important}body.quick-mode .control-card:first-child{padding:4px!important}body.quick-mode #modeGroup{display:flex!important;flex-wrap:wrap!important;gap:5px}body.quick-mode #modeGroup button{min-height:32px!important;font-size:11px!important;padding:4px!important}</style></head>
+<body><script>if(new URLSearchParams(location.search).get('quick')==='1')document.body.classList.add('quick-mode');</script>
 
 <div class="container">
   <div class="header">
