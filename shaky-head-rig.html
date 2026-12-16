@@ -347,8 +347,8 @@ button{white-space:normal;max-width:100%;overflow-wrap:anywhere}
 .canvas-frame,body.embed-mode .canvas-frame{flex:none!important;height:clamp(300px,82vw,440px)!important;min-height:0!important} .canvas-frame canvas{width:100%;height:100%}
 }
 </style>
-</head>
-<body>
+<style id="mobile-quick-presentation">html:has(body.quick-mode),body.quick-mode{height:100%!important;min-height:0!important;overflow:hidden!important;padding:0!important}body.quick-mode .app-shell{height:100%!important;display:flex!important;flex-direction:column!important;gap:0!important}body.quick-mode .top-bar{order:2;flex:0 0 auto;padding:6px 8px;border-radius:0}body.quick-mode .title-group,body.quick-mode .hud-actions,body.quick-mode .cp060-key,body.quick-mode .controls-grid,body.quick-mode .rig-notes{display:none!important}body.quick-mode .canvas-frame{order:1;flex:1 1 0!important;height:auto!important;min-height:0!important;border:0;border-radius:0}body.quick-mode #rigCanvas{width:100%!important;height:100%!important}body.quick-mode #modeTabs{display:flex;width:100%;gap:5px}body.quick-mode #modeTabs button{flex:1;min-width:0;min-height:32px;font-size:11px;padding:4px}</style></head>
+<body><script>if(new URLSearchParams(location.search).get('quick')==='1')document.body.classList.add('quick-mode');</script>
 <div class="app-shell">
   <header class="top-bar">
     <div class="title-group">
@@ -417,8 +417,8 @@ button{white-space:normal;max-width:100%;overflow-wrap:anywhere}
       </div>
       <div class="slider-group">
         <div class="slider-row">
-          <div class="slider-header"><span>Rod-Tip Cadence</span><span id="cadenceVal">10%</span></div>
-          <input type="range" id="cadenceSlider" min="0" max="100" value="10">
+          <div class="slider-header"><span>Rod-Tip Cadence</span><span id="cadenceVal">0%</span></div>
+          <input type="range" id="cadenceSlider" min="0" max="100" value="0">
         </div>
         <div class="slider-row">
           <div class="slider-header"><span>Subsurface Current</span><span id="currentVal">30%</span></div>
@@ -458,7 +458,7 @@ function cp061Metal(ctx,gold=false){const g=ctx.createLinearGradient(-12,-22,25,
     color: 'greenPumpkin',
     head: 'round',       // 'round' | 'football'
     cover: 'rock',       // 'rock' | 'brush'
-    cadence: 0.10,
+    cadence: 0,
     current: 0.30,
     showLabels: true,
     paused: false,
@@ -1253,7 +1253,7 @@ function cp061Metal(ctx,gold=false){const g=ctx.createLinearGradient(-12,-22,25,
     });ctx.restore();
     try{
       const frame=window.frameElement;
-      if(frame){
+      if(frame&&!document.body.classList.contains("quick-mode")){
         if(cp060FrameStyle===null)cp060FrameStyle=frame.style.cssText;
         const height=Math.ceil(document.body.getBoundingClientRect().height+Math.max(0,document.body.offsetTop));
         if(height>0 && Math.abs(frame.clientHeight-height)>2){frame.style.setProperty('height',height+'px','important');frame.style.setProperty('min-height','0','important');frame.style.setProperty('max-height','none','important');}
