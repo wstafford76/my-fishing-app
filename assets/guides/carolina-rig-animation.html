@@ -185,8 +185,8 @@ button{white-space:normal;max-width:100%;overflow-wrap:anywhere}
 #canvas-wrap,body.embed-mode #canvas-wrap{flex:none!important;height:clamp(300px,82vw,440px)!important;min-height:0!important} #canvas-wrap canvas{width:100%;height:100%}
 }
 </style>
-</head>
-<body>
+<style id="mobile-quick-presentation">body.quick-mode header,body.quick-mode .cp060-key,body.quick-mode footer .control-row:not(:first-child),body.quick-mode footer .control-row:first-child>:not(:first-child){display:none!important}html:has(body.quick-mode),body.quick-mode,body.quick-mode #app{height:100%!important;min-height:0!important;overflow:hidden!important}body.quick-mode #canvas-wrap{flex:1 1 auto!important;height:auto!important;min-height:0!important}body.quick-mode footer{flex:0 0 auto!important;padding:6px 8px!important;gap:0!important}body.quick-mode .control-row:first-child .btn-group{display:flex!important;flex:1;flex-wrap:wrap!important;gap:5px}body.quick-mode .mode-btn{min-height:32px!important;font-size:11px!important;padding:4px!important;white-space:normal!important}</style></head>
+<body><script>if(new URLSearchParams(location.search).get('quick')==='1')document.body.classList.add('quick-mode');</script>
 <div id="app">
   <header>
     <div class="title-block">
