@@ -230,8 +230,8 @@ button{white-space:normal;max-width:100%;overflow-wrap:anywhere}
 #scene{flex:none!important;height:clamp(300px,82vw,440px)!important;position:relative!important}
 }
 </style>
-</head>
-<body>
+<style id="mobile-quick-presentation">html:has(body.quick-mode),body.quick-mode{height:100%!important;min-height:0!important;overflow:hidden!important;padding:0!important}body.quick-mode #app{height:100%!important;min-height:0!important;display:flex!important;flex-direction:column!important}body.quick-mode header,body.quick-mode .cp060-key,body.quick-mode .controls>:not(:first-child){display:none!important}body.quick-mode #scene{flex:1 1 0!important;height:0!important;min-height:0!important;width:100%!important}body.quick-mode .controls{display:block!important;position:relative!important;inset:auto!important;flex:0 0 auto!important;padding:6px 8px!important;gap:0!important;border-radius:0}body.quick-mode #modeBtns{display:flex!important;gap:5px}body.quick-mode #modeBtns button{flex:1;min-width:0;min-height:32px;font-size:11px;padding:4px;white-space:normal}</style></head>
+<body><script>if(new URLSearchParams(location.search).get('quick')==='1')document.body.classList.add('quick-mode');</script>
 <div id="app">
   <header>
     <div class="title-block">
@@ -333,8 +333,9 @@ function cp061Metal(ctx,gold=false){const g=ctx.createLinearGradient(-12,-22,25,
   }));
 
   function resize() {
-    width = window.innerWidth;
-    height = window.innerHeight;
+    const quick = document.body.classList.contains("quick-mode");
+    width = quick ? Math.max(1,canvas.clientWidth) : window.innerWidth;
+    height = quick ? Math.max(1,canvas.clientHeight) : window.innerHeight;
     dpr = Math.min(window.devicePixelRatio || 1, 2);
     canvas.width = Math.floor(width * dpr);
     canvas.height = Math.floor(height * dpr);
@@ -810,7 +811,7 @@ function cp061Metal(ctx,gold=false){const g=ctx.createLinearGradient(-12,-22,25,
     });ctx.restore();
     try{
       const frame=window.frameElement;
-      if(frame){
+      if(frame&&!document.body.classList.contains("quick-mode")){
         if(cp060FrameStyle===null)cp060FrameStyle=frame.style.cssText;
         const height=Math.ceil(document.body.getBoundingClientRect().height+Math.max(0,document.body.offsetTop));
         if(height>0 && Math.abs(frame.clientHeight-height)>2){frame.style.setProperty('height',height+'px','important');frame.style.setProperty('min-height','0','important');frame.style.setProperty('max-height','none','important');}
