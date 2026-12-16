@@ -2377,6 +2377,24 @@ const pompanoRigDemoHTML="\u003c!DOCTYPE html>\n\u003chtml lang=\"en\">\n\u003ch
       quick.querySelector('.rig-mobile-cta').addEventListener('click',()=>toggle(true));
       details.querySelector('.rig-mobile-cta').addEventListener('click',()=>toggle(false));
     }
+    if(key==='free-rig'){
+      const animation=rigGuideContent.querySelector('#freeRigAnimation').closest('section');
+      const originalNodes=Array.from(rigGuideContent.children).filter(n=>n!==animation);
+      const details=document.createElement('div');
+      details.hidden=true;
+      details.className='rig-mobile-details';
+      originalNodes.forEach(n=>details.appendChild(n));
+      const quick=document.createElement('div');
+      quick.className='rig-mobile-quick';
+      quick.innerHTML='<span class="tag">QUICK REFERENCE · BASS FISHING</span><p class="rig-mobile-intro">Let a free-sliding weight reach bottom before the soft plastic glides down.</p>';
+      const compact=document.createElement('section');compact.className='rig-mobile-visual';compact.innerHTML='<iframe title="Free Rig quick animation" src="free-rig.html?quick=1&amp;v=449"></iframe>';quick.appendChild(compact);details.insertBefore(animation,details.firstChild);rigGuideView.classList.add('rig-mobile-pilot');
+      quick.insertAdjacentHTML('beforeend','<section class="rig-guide-section"><h3>Quick setup</h3><p class="rig-mobile-intro">Line → free-sliding ring-eye weight → EWG hook → soft plastic</p><dl class="rig-mobile-specs"><div><dt>Line</dt><dd>Fluorocarbon or suitable main line</dd></div><div><dt>Weight</dt><dd>3/8 oz teardrop or 1/2 oz cylinder · unpegged</dd></div><div><dt>Hook</dt><dd>3/0 EWG · Texas-rigged and skin-hooked</dd></div><div><dt>Bait</dt><dd>3.5-inch craw, 4.5-inch minnow or 4-inch beaver</dd></div><div><dt>Targets</dt><dd>Bass</dd></div><div><dt>Where</dt><dd>Rock drop-offs, brush and timber</dd></div></dl></section><section class="rig-guide-section"><h3>How to fish it</h3><p><strong>Cast → Weight drops → Bait glides → Hop and pause</strong></p><p>Feed slack so the bait falls separately. Reel up slack and use a controlled sweep when a fish takes the bait.</p></section><button type="button" class="rig-mobile-cta">View detailed rig guide ›</button>');
+      details.insertAdjacentHTML('afterbegin','<button type="button" class="rig-mobile-cta">‹ Return to quick reference</button>');
+      rigGuideContent.append(quick,details);
+      const toggle=(show)=>{quick.hidden=show;details.hidden=!show;rigGuideView.scrollTop=0;};
+      quick.querySelector('.rig-mobile-cta').addEventListener('click',()=>toggle(true));
+      details.querySelector('.rig-mobile-cta').addEventListener('click',()=>toggle(false));
+    }
     if(key==='double-drop-pompano')initPompanoAnimation(rigGuideContent.querySelector('#pompanoRigAnimation'));
     if(key==='single-drop-knocker')initKnockerRigAnimation(rigGuideContent.querySelector('#knockerRigAnimation'));
     if(key==='popping-cork')initPoppingCorkAnimation(rigGuideContent.querySelector('#poppingCorkAnimation'));
