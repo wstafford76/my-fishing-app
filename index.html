@@ -820,6 +820,7 @@ body,main.wrap,.app-header,#homePanel{min-width:0;max-width:100%}
 .rig-mobile-intro{font-size:.88rem;color:#b8cbd9;margin:8px 0}
 .rig-mobile-specs{margin:0}.rig-mobile-specs div{display:grid;grid-template-columns:minmax(76px,32%) minmax(0,1fr);gap:10px;padding:8px 0;border-bottom:1px solid #294052}.rig-mobile-specs div:last-child{border:0}.rig-mobile-specs dt{color:#a9bfd0;font-size:.82rem}.rig-mobile-specs dd{margin:0;font-size:.88rem;font-weight:600;overflow-wrap:anywhere}
 .rig-mobile-cta{display:block;width:100%;min-height:52px;padding:12px 16px;margin:12px 0;border:0;border-radius:12px;background:#f2c14e;color:#09111e;font:inherit;font-weight:750;cursor:pointer}
+ .rig-mobile-pilot{background:#09111e;padding-bottom:24px;color:#e2e8f0}.rig-mobile-pilot .rig-guide-top{background:#09111e;border:0;max-width:680px;margin:auto;padding:12px;position:relative}.rig-mobile-pilot .rig-guide-top button{background:transparent;color:#f2c14e;border:1px solid #34516a;min-height:48px}.rig-mobile-pilot .rig-guide-content{max-width:680px;margin:auto;padding:0 12px 24px}.rig-mobile-pilot .rig-mobile-quick>.tag{background:transparent;color:#a9bfd0;padding:0;font-size:11px;letter-spacing:.08em}.rig-mobile-pilot .rig-mobile-quick .rig-guide-section{background:#102438;color:#e2e8f0;border:1px solid #25445a;border-radius:12px;padding:12px;margin:12px 0}.rig-mobile-pilot .rig-mobile-quick .rig-guide-section h3{color:#f2c14e;font-size:16px;margin:0 0 8px}.rig-mobile-pilot .rig-mobile-quick .rig-guide-section p{color:#e2e8f0}.rig-mobile-visual{padding:0;border:1px solid #25445a;border-radius:12px;overflow:hidden;margin:12px 0}.rig-mobile-visual iframe{display:block;width:100%;height:clamp(400px,112vw,540px);border:0;background:#09111e}.rig-mobile-pilot .rig-mobile-quick .rig-mobile-cta{text-align:left}
 </style>
 </head>
 
@@ -2150,7 +2151,7 @@ const pompanoRigDemoHTML="\u003c!DOCTYPE html>\n\u003chtml lang=\"en\">\n\u003ch
   let activeRigComponent=0;
   function openRigGuide(key){
     const g=rigGuideData[key],x=rigGuideEnhancements[key]; if(!g||!x)return;
-    activeRigKey=key;activeRigComponent=0;
+    activeRigKey=key;activeRigComponent=0;rigGuideView.classList.remove('rig-mobile-pilot');
     rigGuideBarTitle.textContent=g.title;
     const anatomy=g.components.map((item,i)=>'<button type="button" class="rig-anatomy-item" data-rig-component="'+i+'" aria-pressed="'+(i===0?'true':'false')+'"><span class="rig-anatomy-num">'+(i+1)+'</span><span><strong>'+item[0]+'</strong><small>Tap to inspect component</small></span></button>').join('');
     const steps=x.steps.map((step,i)=>'<details class="rig-accordion" '+(i===0?'open':'')+'><summary>Step '+(i+1)+': '+step[0]+'</summary><div class="rig-step-body"><p>'+step[1]+'</p><div class="rig-mini-illustration">'+step[2].split(' → ').map(v=>'<span>'+v+'</span>').join('<b>→</b>')+'</div></div></details>').join('');
@@ -2192,7 +2193,7 @@ const pompanoRigDemoHTML="\u003c!DOCTYPE html>\n\u003chtml lang=\"en\">\n\u003ch
       const quick=document.createElement('div');
       quick.className='rig-mobile-quick';
       quick.innerHTML='<span class="tag">QUICK REFERENCE · SURF</span><p class="rig-mobile-intro">Anchor bait in heavy surf while allowing the main line to slide freely.</p>';
-      quick.appendChild(animation);
+      const compact=document.createElement('section');compact.className='rig-mobile-visual';compact.innerHTML='<iframe title="Fish Finding Rig quick animation" src="./assets/guides/surf-claw-fish-finder-rig.html?embed=1&amp;quick=1&amp;v=436"></iframe>';quick.appendChild(compact);details.insertBefore(animation,details.firstChild);rigGuideView.classList.add('rig-mobile-pilot');
       quick.insertAdjacentHTML('beforeend','<section class="rig-guide-section"><h3>Quick setup</h3><p class="rig-mobile-intro">Main line → sinker slide → bead → swivel → leader → hook</p><dl class="rig-mobile-specs"><div><dt>Sinker</dt><dd>4, 6 or 8 oz Sputnik · within rod rating</dd></div><div><dt>Leader</dt><dd>50–80 lb mono or fluorocarbon · 18–24 in</dd></div><div><dt>Hook</dt><dd>5/0–7/0 circle · match bait</dd></div><div><dt>Bait</dt><dd>Cut mullet, blue crab or shrimp</dd></div><div><dt>Targets</dt><dd>Redfish / bull drum</dd></div><div><dt>Where</dt><dd>Surf troughs, cuts and stronger current</dd></div></dl></section><section class="rig-guide-section"><h3>How to fish it</h3><p><strong>Cast → Set sinker → Wait → Reel into pressure</strong></p><p>Keep the slider free-running and the sinker anchored. Stay within the rod’s total casting rating.</p></section><button type="button" class="rig-mobile-cta">View detailed rig guide ›</button>');
       details.insertAdjacentHTML('afterbegin','<button type="button" class="rig-mobile-cta">‹ Return to quick reference</button>');
       rigGuideContent.append(quick,details);
