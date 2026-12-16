@@ -2305,6 +2305,24 @@ const pompanoRigDemoHTML="\u003c!DOCTYPE html>\n\u003chtml lang=\"en\">\n\u003ch
       quick.querySelector('.rig-mobile-cta').addEventListener('click',()=>toggle(true));
       details.querySelector('.rig-mobile-cta').addEventListener('click',()=>toggle(false));
     }
+    if(key==='soft-plastic'){
+      const animation=rigGuideContent.querySelector('#softPlasticAnimation').closest('section');
+      const originalNodes=Array.from(rigGuideContent.children).filter(n=>n!==animation);
+      const details=document.createElement('div');
+      details.hidden=true;
+      details.className='rig-mobile-details';
+      originalNodes.forEach(n=>details.appendChild(n));
+      const quick=document.createElement('div');
+      quick.className='rig-mobile-quick';
+      quick.innerHTML='<span class="tag">QUICK REFERENCE · ARTIFICIAL LURES</span><p class="rig-mobile-intro">Match soft-plastic profiles to forage and fish them at the right depth.</p>';
+      const compact=document.createElement('section');compact.className='rig-mobile-visual';compact.innerHTML='<iframe title="Soft-Plastic Lure Rigging quick animation" src="./assets/guides/soft-plastic-lure.html?quick=1&amp;v=445"></iframe>';quick.appendChild(compact);details.insertBefore(animation,details.firstChild);rigGuideView.classList.add('rig-mobile-pilot');
+      quick.insertAdjacentHTML('beforeend','<section class="rig-guide-section"><h3>Quick setup</h3><p class="rig-mobile-intro">Main line → leader → jighead or weighted hook → soft plastic</p><dl class="rig-mobile-specs"><div><dt>Main line</dt><dd>Braid or mono · match tackle</dd></div><div><dt>Leader</dt><dd>Mono or fluorocarbon · match cover</dd></div><div><dt>Hook</dt><dd>Exposed jighead or weedless hook · match lure</dd></div><div><dt>Weight</dt><dd>Match depth, current and rod rating</dd></div><div><dt>Lures</dt><dd>Paddle tail, jerk shad, shrimp, curly-tail grub</dd></div><div><dt>Targets</dt><dd>Speckled trout, redfish, flounder, bass</dd></div><div><dt>Where</dt><dd>Surf troughs, flats, shorelines and structure</dd></div></dl></section><section class="rig-guide-section"><h3>How to fish it</h3><p><strong>Cast → Sink → Swim → Twitch or pause</strong></p><p>Rig the plastic straight and keep it at the intended depth. Adjust weight and retrieve to conditions.</p></section><button type="button" class="rig-mobile-cta">View detailed rig guide ›</button>');
+      details.insertAdjacentHTML('afterbegin','<button type="button" class="rig-mobile-cta">‹ Return to quick reference</button>');
+      rigGuideContent.append(quick,details);
+      const toggle=(show)=>{quick.hidden=show;details.hidden=!show;rigGuideView.scrollTop=0;};
+      quick.querySelector('.rig-mobile-cta').addEventListener('click',()=>toggle(true));
+      details.querySelector('.rig-mobile-cta').addEventListener('click',()=>toggle(false));
+    }
     if(key==='double-drop-pompano')initPompanoAnimation(rigGuideContent.querySelector('#pompanoRigAnimation'));
     if(key==='single-drop-knocker')initKnockerRigAnimation(rigGuideContent.querySelector('#knockerRigAnimation'));
     if(key==='popping-cork')initPoppingCorkAnimation(rigGuideContent.querySelector('#poppingCorkAnimation'));
