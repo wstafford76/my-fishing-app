@@ -229,8 +229,8 @@ button{white-space:normal;max-width:100%;overflow-wrap:anywhere}
 .canvas-stage,body.embed-mode .canvas-stage{flex:none!important;height:clamp(300px,82vw,440px)!important;min-height:0!important} .canvas-stage canvas{width:100%;height:100%}
 }
 </style>
-</head>
-<body>
+<style id="mobile-quick-presentation">html:has(body.quick-mode),body.quick-mode{height:100%!important;min-height:0!important;overflow:hidden!important;padding:0!important}body.quick-mode .app-shell{height:100%!important;display:flex!important;flex-direction:column!important;gap:0!important}body.quick-mode .header-bar,body.quick-mode .cp060-key,body.quick-mode .rig-notes,body.quick-mode .controls-grid>:not(:first-child){display:none!important}body.quick-mode .canvas-stage{flex:1 1 0!important;height:auto!important;min-height:0!important;border:0;border-radius:0}body.quick-mode #rigCanvas{width:100%!important;height:100%!important}body.quick-mode .controls-grid{display:block!important;flex:0 0 auto!important;padding:6px 8px!important;gap:0!important}body.quick-mode .control-card:first-child{padding:4px!important}body.quick-mode #actionGroup{display:flex!important;gap:5px}body.quick-mode #actionGroup button{flex:1;min-width:0;min-height:32px;font-size:11px;padding:4px}</style></head>
+<body><script>if(new URLSearchParams(location.search).get('quick')==='1')document.body.classList.add('quick-mode');</script>
 <div class="app-shell">
   <div class="header-bar">
     <div class="title-group">
@@ -297,8 +297,8 @@ button{white-space:normal;max-width:100%;overflow-wrap:anywhere}
     </div>
 
     <div class="control-card">
-      <div class="control-label">Cadence &amp; Current <span class="val" id="sliderReadout">Cadence 10% &bull; Current 35%</span></div>
-      <input type="range" id="cadenceSlider" min="0" max="100" value="10" title="Retrieve Cadence">
+      <div class="control-label">Cadence &amp; Current <span class="val" id="sliderReadout">Cadence 0% &bull; Current 35%</span></div>
+      <input type="range" id="cadenceSlider" min="0" max="100" value="0" title="Retrieve Cadence">
       <input type="range" id="currentSlider" min="0" max="100" value="35" title="Water Current">
     </div>
   </div>
@@ -323,7 +323,7 @@ function cp061Metal(ctx,gold=false){const g=ctx.createLinearGradient(-12,-22,25,
     color: 'gp',
     head: 'exposed',
     cover: 'gravel',
-    cadence: 0.10,
+    cadence: 0,
     current: 0.35,
     labels: true,
     paused: false,
@@ -1035,7 +1035,7 @@ function cp061Metal(ctx,gold=false){const g=ctx.createLinearGradient(-12,-22,25,
     });ctx.restore();
     try{
       const frame=window.frameElement;
-      if(frame){
+      if(frame&&!document.body.classList.contains("quick-mode")){
         if(cp060FrameStyle===null)cp060FrameStyle=frame.style.cssText;
         const height=Math.ceil(document.body.getBoundingClientRect().height+Math.max(0,document.body.offsetTop));
         if(height>0 && Math.abs(frame.clientHeight-height)>2){frame.style.setProperty('height',height+'px','important');frame.style.setProperty('min-height','0','important');frame.style.setProperty('max-height','none','important');}
