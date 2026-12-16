@@ -70,8 +70,8 @@ button{white-space:normal;max-width:100%;overflow-wrap:anywhere}
 #stage,body.embed-mode #stage{flex:none!important;height:clamp(300px,82vw,440px)!important;min-height:0!important} #stage canvas{width:100%;height:100%}
 }
 </style>
-</head>
-<body>
+<style id="mobile-quick-presentation">html:has(body.quick-mode),body.quick-mode{height:100%!important;min-height:0!important;overflow:hidden!important;padding:0!important}body.quick-mode header,body.quick-mode .cp060-key,body.quick-mode footer>:not(#modeGroup){display:none!important}body.quick-mode #stage{flex:1 1 0!important;height:auto!important;min-height:0!important}body.quick-mode #rigCanvas{width:100%!important;height:100%!important}body.quick-mode footer{display:block!important;flex:0 0 auto!important;padding:6px 8px!important;gap:0!important}body.quick-mode #modeGroup{display:flex!important;gap:5px;width:100%}body.quick-mode #modeGroup .ctrl-label{display:none}body.quick-mode #modeGroup button{flex:1;min-width:0;min-height:32px;font-size:11px;padding:4px}</style></head>
+<body><script>if(new URLSearchParams(location.search).get('quick')==='1')document.body.classList.add('quick-mode');</script>
 <header>
   <div class="title-block">
     <h1>Texas Rig — Weedless Soft Plastic</h1>
@@ -499,7 +499,7 @@ button{white-space:normal;max-width:100%;overflow-wrap:anywhere}
     });ctx.restore();
     try{
       const frame=window.frameElement;
-      if(frame){
+      if(frame&&!document.body.classList.contains("quick-mode")){
         if(cp060FrameStyle===null)cp060FrameStyle=frame.style.cssText;
         const height=Math.ceil(document.body.getBoundingClientRect().height+Math.max(0,document.body.offsetTop));
         if(height>0 && Math.abs(frame.clientHeight-height)>2){frame.style.setProperty('height',height+'px','important');frame.style.setProperty('min-height','0','important');frame.style.setProperty('max-height','none','important');}
