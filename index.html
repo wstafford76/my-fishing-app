@@ -2233,6 +2233,24 @@ const pompanoRigDemoHTML="\u003c!DOCTYPE html>\n\u003chtml lang=\"en\">\n\u003ch
       quick.querySelector('.rig-mobile-cta').addEventListener('click',()=>toggle(true));
       details.querySelector('.rig-mobile-cta').addEventListener('click',()=>toggle(false));
     }
+    if(key==='double-drop-pompano'){
+      const animation=rigGuideContent.querySelector('#pompanoRigAnimation').closest('section');
+      const originalNodes=Array.from(rigGuideContent.children).filter(n=>n!==animation);
+      const details=document.createElement('div');
+      details.hidden=true;
+      details.className='rig-mobile-details';
+      originalNodes.forEach(n=>details.appendChild(n));
+      const quick=document.createElement('div');
+      quick.className='rig-mobile-quick';
+      quick.innerHTML='<span class="tag">QUICK REFERENCE · SURF</span><p class="rig-mobile-intro">Present two baits above a bottom sinker in the surf.</p>';
+      const compact=document.createElement('section');compact.className='rig-mobile-visual';compact.innerHTML='<iframe title="Double-Drop Pompano Rig quick animation"></iframe>';quick.appendChild(compact);compact.querySelector('iframe').srcdoc=pompanoRigDemoHTML.replace('</head>',"<style>header,.cp060-key,.controls>.control-group:not(:first-child){display:none!important}html,body{height:100%!important;min-height:0!important;overflow:hidden!important}#canvas-container{flex:1 1 auto!important;height:auto!important;min-height:0!important}.controls{flex:0 0 auto!important;padding:6px 8px!important;gap:0!important}.controls>.control-group:first-child{display:flex!important;flex:1;gap:5px}.controls .btn-group{display:flex!important;flex:1;flex-wrap:wrap!important}.controls button{min-height:32px!important;font-size:11px!important;padding:4px!important}</style>"+'</head>');details.insertBefore(animation,details.firstChild);rigGuideView.classList.add('rig-mobile-pilot');
+      quick.insertAdjacentHTML('beforeend','<section class="rig-guide-section"><h3>Quick setup</h3><p class="rig-mobile-intro">Main line → swivel → two dropper branches → bottom sinker</p><dl class="rig-mobile-specs"><div><dt>Main line</dt><dd>Braid or mono · match surf tackle</dd></div><div><dt>Rig</dt><dd>Two spaced dropper branches with floats and beads</dd></div><div><dt>Hooks</dt><dd>Small hooks matched to bait size</dd></div><div><dt>Sinker</dt><dd>Match surf, current and rod rating</dd></div><div><dt>Bait</dt><dd>Sand fleas or shrimp</dd></div><div><dt>Targets</dt><dd>Pompano, whiting</dd></div><div><dt>Where</dt><dd>Sandy beaches, troughs and cuts</dd></div></dl></section><section class="rig-guide-section"><h3>How to fish it</h3><p><strong>Bait → Cast → Settle → Wait</strong></p><p>Keep the line controlled. Recast if the sinker drifts out of the feeding zone.</p></section><button type="button" class="rig-mobile-cta">View detailed rig guide ›</button>');
+      details.insertAdjacentHTML('afterbegin','<button type="button" class="rig-mobile-cta">‹ Return to quick reference</button>');
+      rigGuideContent.append(quick,details);
+      const toggle=(show)=>{quick.hidden=show;details.hidden=!show;rigGuideView.scrollTop=0;};
+      quick.querySelector('.rig-mobile-cta').addEventListener('click',()=>toggle(true));
+      details.querySelector('.rig-mobile-cta').addEventListener('click',()=>toggle(false));
+    }
     if(key==='double-drop-pompano')initPompanoAnimation(rigGuideContent.querySelector('#pompanoRigAnimation'));
     if(key==='single-drop-knocker')initKnockerRigAnimation(rigGuideContent.querySelector('#knockerRigAnimation'));
     if(key==='popping-cork')initPoppingCorkAnimation(rigGuideContent.querySelector('#poppingCorkAnimation'));
