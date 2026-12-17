@@ -2697,7 +2697,14 @@ const pompanoRigDemoHTML="\u003c!DOCTYPE html>\n\u003chtml lang=\"en\">\n\u003ch
         <label>Quantity<input name="quantity" placeholder="e.g. 5, 1 package, TBD"></label>
         <label class="wide">Details<textarea name="details" rows="3"></textarea></label>
         <label class="wide">Status<input name="status" placeholder="Confirmed, needs verification…"></label>
-        <label class="wide">Gear photo<input name="gearPhoto" id="gearPhoto" type="file" accept="image/*"><small class="small-note">Optional photo of this item. Stored on this device.</small></label>
+        <div class="wide">
+          <label for="gearPhoto">Gear photo</label>
+          <input name="gearPhoto" id="gearPhoto" type="file" accept="image/*">
+          <small class="small-note">Optional photo of this item. Stored on this device.</small>
+          <img id="gearPhotoPreview" alt="Gear photo preview" hidden style="display:none;max-width:100%;max-height:180px;object-fit:contain;margin:8px 0;border-radius:8px">
+          <p id="gearPhotoStatus" class="small-note" role="status" style="margin:6px 0"></p>
+          <button id="removeGearPhoto" type="button" class="action secondary" hidden>Remove photo</button>
+        </div>
       </div>
       <div class="inventory-actions" style="justify-content:flex-end;margin-bottom:0">
         <button class="action secondary" value="cancel" formnovalidate>Cancel</button>
@@ -2751,29 +2758,69 @@ const pompanoRigDemoHTML="\u003c!DOCTYPE html>\n\u003chtml lang=\"en\">\n\u003ch
       });
     }
   }
+  let removeGearPhotoOnSave=false,gearPhotoPreviewURL='',gearPhotoPreviewToken=0;
+  const gearPhotoInput=dialog.querySelector('#gearPhoto'),gearPhotoPreview=dialog.querySelector('#gearPhotoPreview'),gearPhotoStatus=dialog.querySelector('#gearPhotoStatus'),removeGearPhotoButton=dialog.querySelector('#removeGearPhoto');
+  function clearGearPhotoPreview(){
+    if(gearPhotoPreviewURL)URL.revokeObjectURL(gearPhotoPreviewURL);
+    gearPhotoPreviewURL='';gearPhotoPreview.removeAttribute('src');gearPhotoPreview.hidden=true;gearPhotoPreview.style.display='none';
+  }
+  async function refreshGearPhotoEditor(){
+    const token=++gearPhotoPreviewToken;clearGearPhotoPreview();
+    const file=gearPhotoInput.files?.[0],savedId=editingIndex>=0?inventory[editingIndex]?.photoId:null;
+    removeGearPhotoButton.hidden=!(file||(savedId&&!removeGearPhotoOnSave));
+    gearPhotoStatus.textContent=file?'New photo selected. Save item to apply.':removeGearPhotoOnSave&&savedId?'Photo will be removed when you save.':savedId?'Current saved photo.':'No photo attached.';
+    if(!file&&(!savedId||removeGearPhotoOnSave))return;
+    try{
+      const blob=file||await photoGet(savedId);
+      if(token!==gearPhotoPreviewToken)return;
+      if(!blob){gearPhotoStatus.textContent='Saved photo is unavailable. You can remove or replace it.';return;}
+      gearPhotoPreviewURL=URL.createObjectURL(blob);gearPhotoPreview.src=gearPhotoPreviewURL;gearPhotoPreview.hidden=false;gearPhotoPreview.style.display='block';
+    }catch(e){if(token===gearPhotoPreviewToken)gearPhotoStatus.textContent='Preview unavailable. You can remove or replace the photo.';}
+  }
+  gearPhotoInput.addEventListener('change',()=>{if(gearPhotoInput.files?.length)removeGearPhotoOnSave=false;refreshGearPhotoEditor();});
+  removeGearPhotoButton.addEventListener('click',()=>{gearPhotoInput.value='';removeGearPhotoOnSave=true;refreshGearPhotoEditor();});
+  dialog.addEventListener('close',()=>{++gearPhotoPreviewToken;clearGearPhotoPreview();});
   function openEditor(index=-1) {
     editingIndex = index;
     const form = dialog.querySelector('form');
-    form.reset();
+    form.reset();removeGearPhotoOnSave=false;
     dialog.querySelector('#dialogTitle').textContent = index < 0 ? 'Add inventory item' : 'Edit inventory item';
-    if (index >= 0) Object.entries(inventory[index]).forEach(([k,v]) => { if(form.elements[k] && k!=='photoId' && k!=='id') form.elements[k].value = v ?? ''; });
-    dialog.showModal();
+    if (index >= 0) Object.entries(inventory[index]).forEach(([k,v]) => { if(form.elements[k] && k!=='photoId' && k!=='id' && k!=='gearPhoto') form.elements[k].value = v ?? ''; });
+    dialog.showModal();refreshGearPhotoEditor();
+  }
+  function buildGearPhotoRecord(previous,fields,removePhoto,newPhotoId){
+    const updated={...previous,...fields};
+    if(newPhotoId)updated.photoId=newPhotoId;
+    else if(removePhoto)delete updated.photoId;
+    return updated;
   }
   dialog.querySelector('form').addEventListener('submit', async event => {
     if (event.submitter && event.submitter.value === 'cancel') return;
     event.preventDefault();
-    const form = event.currentTarget,saveButton=dialog.querySelector('#saveItem');
-    saveButton.disabled=true;
+    const form=event.currentTarget,saveButton=dialog.querySelector('#saveItem');
+    if(saveButton.disabled)return;
+    const index=editingIndex,previous=index>=0?inventory[index]:null,previousPhotoId=previous?.photoId;
+    const file=gearPhotoInput.files?.[0],removePhoto=removeGearPhotoOnSave;
+    let newPhotoId=null,committed=false;
+    saveButton.disabled=true;gearPhotoInput.disabled=true;removeGearPhotoButton.disabled=true;
+    const cancelButton=form.querySelector('[value="cancel"]');cancelButton.disabled=true;
+    const preventClose=e=>e.preventDefault();dialog.addEventListener('cancel',preventClose);
     try{
-      const item = Object.fromEntries(['box','compartment','name','category','quantity','details','status'].map(k => [k, form.elements[k].value.trim()]));
-      if (!item.name) return;
-      if(editingIndex>=0&&inventory[editingIndex].photoId)item.photoId=inventory[editingIndex].photoId;
-      const file=form.elements.gearPhoto.files?.[0];
-      if(file){const id='gear-'+(editingIndex>=0?(inventory[editingIndex].id||editingIndex):Date.now());const blob=await compressPhoto(file);await photoPut(id,blob);item.photoId=id;}
-      if(editingIndex < 0){item.id='gear-item-'+Date.now();inventory.push(item);}else inventory[editingIndex] = {...inventory[editingIndex],...item};
-      persist();renderInventory();dialog.close();
-    }catch(e){alert('Could not save the gear photo: '+e.message);}
-    finally{saveButton.disabled=false;}
+      const fields=Object.fromEntries(['box','compartment','name','category','quantity','details','status'].map(k=>[k,form.elements[k].value.trim()]));
+      if(!fields.name)return;
+      if(file){const blob=await compressPhoto(file);newPhotoId='gear-photo-'+Date.now()+'-'+Math.random().toString(36).slice(2);await photoPut(newPhotoId,blob);}
+      const updated=buildGearPhotoRecord(previous,fields,removePhoto,newPhotoId);
+      if(index<0)updated.id='gear-item-'+Date.now();
+      const next=inventory.slice();if(index<0)next.push(updated);else next[index]=updated;
+      localStorage.setItem(STORAGE_KEY,JSON.stringify(next));inventory=next;committed=true;
+      if(previousPhotoId&&previousPhotoId!==updated.photoId&&!inventory.some(x=>x.photoId===previousPhotoId)&&!catchEntries.some(x=>Array.isArray(x.photos)&&x.photos.includes(previousPhotoId))){
+        try{await photoDelete(previousPhotoId);}catch(e){console.warn('Could not clear unused gear photo',e);alert('The photo was removed from this item, but its unused stored copy could not be cleared.');}
+      }
+      renderInventory();dialog.close();
+    }catch(e){
+      if(!committed&&newPhotoId){try{await photoDelete(newPhotoId);}catch(cleanupError){console.warn(cleanupError);}}
+      alert('Could not save the inventory item: '+e.message);
+    }finally{saveButton.disabled=false;gearPhotoInput.disabled=false;removeGearPhotoButton.disabled=false;cancelButton.disabled=false;dialog.removeEventListener('cancel',preventClose);}
   });
   document.getElementById('addItem').addEventListener('click', () => openEditor());
   listEl.addEventListener('click', event => {
