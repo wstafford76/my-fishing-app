@@ -3814,6 +3814,559 @@ const pompanoRigDemoHTML="\u003c!DOCTYPE html>\n\u003chtml lang=\"en\">\n\u003ch
     const cutLimitations={"Largemouth Bass":"Cut fish is not a conventional first choice. Try soft-plastic worms, crankbaits or legal live minnows instead.","Smallmouth Bass":"Cut fish is not a conventional first choice. Try a crawfish imitation or legal live crayfish or minnows instead.","Spotted Bass":"Cut fish is not a standard targeted presentation. Consider a finesse worm, small swimbait or legal live minnow instead.","Guadalupe Bass":"Cut fish is not normally used. Consider a small crankbait, spinner or legal natural prey in stream current instead.","Crappie":"Cut fish is not a typical crappie bait. Try a small jig or legal live minnow instead.","White Crappie":"Cut fish is not a typical targeted presentation. Try a small minnow jig or legal live minnow around brush instead.","Black Crappie":"Cut fish is not a standard bait. Try a small jig or legal live minnow near vegetation instead.","Bluegill":"Cut fish is unnecessary for this insect-feeding panfish. Try a small worm piece or cricket instead.","Redear Sunfish":"Cut fish is not a conventional choice. Try a small worm piece near bottom instead.","Green Sunfish":"Cut fish is not a standard bait. Consider worms or small insect baits instead.","Rainbow Trout":"Cut fish is not a usual first choice. Where bait is permitted, try worms or prepared trout bait; otherwise use a permitted spinner or fly.","Brown Trout":"Cut fish is not a standard shore recommendation. Consider a permitted minnow imitation or spinner; check local bait restrictions.","Brook Trout":"Cut fish is not a routine choice. Consider a small permitted fly or spinner, or worms where bait is allowed.","Steelhead":"Fish chunks are not a routine river presentation. Consider permitted drifted eggs or a spoon; check water-specific rules.","Common Carp":"Cut fish is not a typical choice. Try legal corn, dough bait or worms instead.","Grass Carp":"Cut fish does not match the mainly herbivorous adult diet. Check protections and lawful plant-based presentations before targeting.","Gulf Killifish":"No standard cut-bait target presentation; this is not a routine sport fish. Check legal baitfish collection methods if collecting bait.","Panfish":"Cut fish is generally unnecessary. Consider small worms or crickets, and select an individual species for more specific guidance.","Mahi-Mahi":"No routine bank or surf cut-bait recommendation; this is primarily an offshore target. Select a locally accessible shore species instead.","Yellowfin Tuna":"No routine bank or surf cut-bait recommendation; this is primarily an offshore target. Select a locally accessible shore species instead.","Atlantic Sailfish":"No routine bank or surf cut-bait recommendation; this is primarily an offshore target. Select a locally accessible shore species instead."};
     Object.entries(lureLimitations).forEach(([name,body])=>{if(library[name])library[name].artificial=body;});
     Object.entries(cutLimitations).forEach(([name,body])=>{if(library[name])library[name].cut=body;});
+    // 2026-12-17 conservative evidence audit: all built-in target entries, including explicit limitations.
+    const auditedShoreBait={
+  "Speckled Trout": [
+    [
+      "https://tpwd.texas.gov/huntwild/wild/species/strout/",
+      "https://tpwd.texas.gov/fishboat/fish/didyouknow/coastal/baituse101.phtml"
+    ],
+    "Shrimp and fish; larger trout feed increasingly on fish.",
+    "Live shrimp or locally legal baitfish such as croaker or mullet; fish at feeding depth.",
+    "No dependable species-specific recommendation established by the reviewed sources. Try live shrimp or baitfish instead.",
+    "Soft-plastic shrimp or baitfish imitations; use a retrieve matching local feeding activity."
+  ],
+  "Red Drum (Redfish)": [
+    [
+      "https://tpwd.texas.gov/huntwild/wild/species/reddrum/",
+      "https://tpwd.texas.gov/fishboat/fish/didyouknow/coastal/baituse101.phtml"
+    ],
+    "Crabs, shrimp and fish.",
+    "Live shrimp or legal finger mullet; present on bottom or in shallow feeding areas.",
+    "Fresh cut mullet or crab; fish near bottom.",
+    "Spoons, surface plugs, shrimp and crab imitation flies; match local forage."
+  ],
+  "Bull Drum": [
+    [
+      "https://tpwd.texas.gov/huntwild/wild/species/reddrum/",
+      "https://tpwd.texas.gov/fishboat/fish/didyouknow/coastal/baituse101.phtml"
+    ],
+    "Adult red drum: fish and crustaceans; this is a size class, not a separate species.",
+    "Legal live fish or crab, matched to larger red drum.",
+    "Fresh cut mullet or crab on bottom; match the offering to the target.",
+    "Red drum take spoons, plugs and baitfish imitations. No separate bull-specific lure size established."
+  ],
+  "Southern Flounder": [
+    [
+      "https://tpwd.texas.gov/huntwild/wild/species/flounder/",
+      "https://tpwd.texas.gov/fishboat/fish/didyouknow/coastal/baituse101.phtml"
+    ],
+    "Small fish and crustaceans; ambushes prey near bottom.",
+    "Live finger mullet, mud minnows or shrimp; work near bottom.",
+    "Fresh shrimp or cut fish can be tried near bottom; live bait is a documented option.",
+    "Jigs and baitfish imitations worked close to bottom."
+  ],
+  "Flounder": [
+    [
+      "https://tpwd.texas.gov/huntwild/wild/species/flounder/"
+    ],
+    "Group entry: southern flounder eat small fish and crustaceans; other flatfish vary.",
+    "For southern flounder, live mud minnows or finger mullet near bottom; select the actual species for more detail.",
+    "No dependable species-specific recommendation established by the reviewed sources. Try live mud minnows for southern flounder instead.",
+    "For southern flounder, bottom-worked jigs; select the actual species for more detail."
+  ],
+  "Largemouth Bass": [
+    [
+      "https://tpwd.texas.gov/huntwild/wild/species/?o=lmb",
+      "https://mdc.mo.gov/fishing/get-started-fishing/bait-lures",
+      "https://myfwc.com/wildlifehabitats/habitat/freshwater/"
+    ],
+    "Fish, crayfish and other available animal prey.",
+    "Legal live shiners or minnows; nightcrawlers are another bass bait.",
+    "No dependable species-specific recommendation established by the reviewed sources. Try live minnows or plastic worms instead.",
+    "Plastic worms, crankbaits, jigs, spinnerbaits and topwater lures."
+  ],
+  "Smallmouth Bass": [
+    [
+      "https://mdc.mo.gov/discover-nature/field-guide/smallmouth-bass",
+      "https://mdc.mo.gov/fishing/get-started-fishing/bait-lures"
+    ],
+    "Crayfish, fish and insects.",
+    "Legal minnows or nightcrawlers; these are documented bass baits.",
+    "No dependable species-specific recommendation established by the reviewed sources. Try a jig or legal minnow instead.",
+    "Bass jigs, crankbaits and plastic worms; crawfish profiles match natural forage."
+  ],
+  "Spotted Bass": [
+    [
+      "https://mdc.mo.gov/discover-nature/field-guide/spotted-bass",
+      "https://mdc.mo.gov/fishing/get-started-fishing/bait-lures"
+    ],
+    "Fish, crayfish and aquatic insects.",
+    "Legal minnows or nightcrawlers; group-level bass guidance.",
+    "No dependable species-specific recommendation established by the reviewed sources. Try a jig or legal minnow instead.",
+    "Jigs, crankbaits and plastic worms are established bass lure categories; match local forage."
+  ],
+  "Guadalupe Bass": [
+    [
+      "https://tpwd.texas.gov/huntwild/wild/species/gdb/",
+      "https://content.govdelivery.com/accounts/TXPWD/bulletins/3170a7f"
+    ],
+    "Aquatic invertebrates and fish; prey varies with age.",
+    "Insects are documented prey; where legal, try insect bait as a forage-based option.",
+    "No dependable species-specific recommendation established by the reviewed sources. Try an insect imitation or fly instead.",
+    "Insect imitations and flies are documented fishing options; fish stream habitat."
+  ],
+  "White Bass": [
+    [
+      "https://mdc.mo.gov/discover-nature/field-guide/white-bass",
+      "https://tpwd.texas.gov/publications/pwdpubs/pwd_br_t3200_0022e/seasons.phtml",
+      "https://tpwd.texas.gov/fishboat/fish/recreational/lakes/bridgeport/"
+    ],
+    "Schooling small fish, especially shad.",
+    "Legal live minnows or shad.",
+    "No dependable species-specific recommendation established by the reviewed sources. Try live shad or a small spoon instead.",
+    "Small spoons, jigs, lipless crankbaits and surface plugs when schools are feeding."
+  ],
+  "Striped Bass": [
+    [
+      "https://mdc.mo.gov/discover-nature/field-guide/striped-bass",
+      "https://tpwd.texas.gov/fishboat/fish/recreational/lakes/texoma/index.phtml"
+    ],
+    "Fish, including schooling shad.",
+    "Legal live gizzard shad or other appropriate baitfish.",
+    "No dependable species-specific recommendation established by the reviewed sources. Try live shad or a heavy jig instead.",
+    "Heavy jigs, slabs, plastic shad and surface lures when fish are feeding near the surface."
+  ],
+  "Crappie": [
+    [
+      "https://mdc.mo.gov/fishing/get-started-fishing/bait-lures",
+      "https://mdc.mo.gov/fishing/species/crappie"
+    ],
+    "Group entry: small fish and aquatic invertebrates; varies by species.",
+    "Legal live minnows or worms.",
+    "No dependable species-specific recommendation established by the reviewed sources. Try live minnows or small jigs instead.",
+    "Small jigs, crankbaits and spinners; choose the actual crappie species for habitat details."
+  ],
+  "White Crappie": [
+    [
+      "https://mdc.mo.gov/discover-nature/field-guide/white-crappie",
+      "https://mdc.mo.gov/fishing/get-started-fishing/bait-lures"
+    ],
+    "Small fish including minnows and young shad; also insects and crustaceans.",
+    "Legal live minnows; suspend around fish-holding cover.",
+    "No dependable species-specific recommendation established by the reviewed sources. Try live minnows or a jig instead.",
+    "Small jigs, spinners or crankbaits; match small forage."
+  ],
+  "Black Crappie": [
+    [
+      "https://mdc.mo.gov/discover-nature/field-guide/black-crappie",
+      "https://mdc.mo.gov/fishing/get-started-fishing/bait-lures"
+    ],
+    "Small fish and aquatic invertebrates.",
+    "Legal live minnows or worms around submerged vegetation and timber.",
+    "No dependable species-specific recommendation established by the reviewed sources. Try a small jig or live minnow instead.",
+    "Small jigs, spinners or crankbaits near vegetation or submerged timber."
+  ],
+  "Bluegill": [
+    [
+      "https://mdc.mo.gov/discover-nature/field-guide/bluegill",
+      "https://mdc.mo.gov/fishing/species/sunfish/sunfish-tips-bluegill-fishing"
+    ],
+    "Small insects and other invertebrates.",
+    "Worms or small insects; use a slow or nearly stationary presentation.",
+    "No dependable species-specific recommendation established by the reviewed sources. Try a small worm or insect instead.",
+    "Small insect imitation flies or jigs; fish slowly."
+  ],
+  "Redear Sunfish": [
+    [
+      "https://mdc.mo.gov/discover-nature/field-guide/redear-sunfish",
+      "https://mdc.mo.gov/fishing/species/sunfish"
+    ],
+    "Snails and other mollusks, plus aquatic invertebrates.",
+    "Small worm bait near bottom is a practical sunfish option; match the bottom-feeding habitat.",
+    "No dependable species-specific recommendation established by the reviewed sources. Try a worm near bottom instead.",
+    "No dependable species-specific recommendation established by the reviewed sources. Try natural worm bait near bottom rather than assuming all sunfish lures work equally well."
+  ],
+  "Green Sunfish": [
+    [
+      "https://mdc.mo.gov/discover-nature/field-guide/green-sunfish",
+      "https://mdc.mo.gov/fishing/get-started-fishing/bait-lures"
+    ],
+    "Insects, small fish and other aquatic animals.",
+    "Worms or legal small minnows; fish near cover.",
+    "No dependable species-specific recommendation established by the reviewed sources. Try worms instead.",
+    "Small jigs or spinners are general sunfish choices; no species-specific size established."
+  ],
+  "Channel Catfish": [
+    [
+      "https://mdc.mo.gov/discover-nature/field-guide/channel-catfish",
+      "https://mdc.mo.gov/fishing/species/catfish/catfishing-without-pole-line",
+      "https://mdc.mo.gov/fishing/get-started-fishing/bait-lures"
+    ],
+    "Invertebrates and fish; opportunistic feeder.",
+    "Worms or legal live baitfish.",
+    "Fresh cut shad or prepared catfish bait.",
+    "Occasional catches on crankbaits or spoons are documented for catfish generally; natural bait is the better starting choice."
+  ],
+  "Blue Catfish": [
+    [
+      "https://mdc.mo.gov/discover-nature/field-guide/blue-catfish",
+      "https://mdc.mo.gov/fishing/species/catfish/catfishing-without-pole-line"
+    ],
+    "Fish and aquatic invertebrates.",
+    "Legal live fish bait.",
+    "Fresh cut shad or other legal fish bait.",
+    "No dependable species-specific recommendation established by the reviewed sources. Try fresh cut fish instead."
+  ],
+  "Flathead Catfish": [
+    [
+      "https://tpwd.texas.gov/huntwild/wild/species/catfish/",
+      "https://mdc.mo.gov/fishing/species/catfish/catfishing-without-pole-line"
+    ],
+    "Adults predominantly eat fish.",
+    "Legal live baitfish; check which species may be used locally.",
+    "No dependable species-specific recommendation established by the reviewed sources. Live baitfish are the better documented choice for this fish.",
+    "No dependable species-specific recommendation established by the reviewed sources. Try legal live baitfish instead."
+  ],
+  "Hardhead Catfish": [
+    [
+      "https://tpwd.texas.gov/huntwild/wild/species/hardhead/",
+      "https://tpwd.texas.gov/fishboat/fish/action/waterecords.php?WB_code=2180&print=false"
+    ],
+    "Bottom-associated animal prey; detailed diet is not established by these linked sources.",
+    "No dependable species-specific recommendation established by the reviewed sources. Cut mullet has documented catches.",
+    "Cut mullet has documented catches in Texas; this is not proof of comparative effectiveness.",
+    "No dependable species-specific recommendation established by the reviewed sources. Cut mullet is a documented natural-bait option."
+  ],
+  "Gafftopsail Catfish": [
+    [
+      "https://tpwd.texas.gov/huntwild/wild/species/gafftop/",
+      "https://tpwd.texas.gov/fishboat/fish/action/waterecords.php?WB_code=6130&print=false"
+    ],
+    "Fish and crustaceans.",
+    "Live shrimp, small crabs or legal small pinfish.",
+    "No dependable species-specific recommendation established by the reviewed sources. Try live shrimp or small crabs instead.",
+    "No dependable species-specific recommendation established by the reviewed sources. Try live shrimp or pinfish instead."
+  ],
+  "Rainbow Trout": [
+    [
+      "https://mdc.mo.gov/discover-nature/field-guide/rainbow-trout",
+      "https://www.pa.gov/agencies/fishandboat/fishing/all-about-fish/catch-pa-fish/trout"
+    ],
+    "Aquatic insects and other small prey.",
+    "Where permitted, worms, minnows or prepared trout bait.",
+    "No dependable species-specific recommendation established by the reviewed sources. Try permitted worms or prepared bait instead.",
+    "Spinners, spoons and flies; check water-specific tackle rules."
+  ],
+  "Brown Trout": [
+    [
+      "https://mdc.mo.gov/discover-nature/field-guide/brown-trout",
+      "https://www.pa.gov/agencies/fishandboat/fishing/all-about-fish/catch-pa-fish/trout"
+    ],
+    "Insects and other aquatic prey; larger fish may eat fish.",
+    "Where permitted, minnows or worms.",
+    "No dependable species-specific recommendation established by the reviewed sources. Try permitted minnows or a fly instead.",
+    "Spinners, spoons and flies; use only permitted tackle."
+  ],
+  "Brook Trout": [
+    [
+      "https://www.pa.gov/agencies/fishandboat/fishing/all-about-fish/catch-pa-fish/trout"
+    ],
+    "Aquatic insects and other small prey; trout-group guidance.",
+    "Where permitted, worms or other natural trout bait.",
+    "No dependable species-specific recommendation established by the reviewed sources. Try a permitted worm or fly instead.",
+    "Small spinners or flies; check stream-specific restrictions."
+  ],
+  "Lake Trout": [
+    [
+      "https://www.dnr.state.mn.us/gofishing/ice-fishing-lake-trout.html",
+      "https://www.dnr.state.mn.us/gofishing/lake-superior-trolling-trout.html"
+    ],
+    "Predatory fish that eat other fish and available animal prey.",
+    "Live or dead legal baitfish are documented; use only where accessible from shore.",
+    "Dead legal baitfish are documented; precise shore presentation is not established.",
+    "Jigs and spoons are documented lake trout lures; shore access depends on reachable habitat."
+  ],
+  "Steelhead": [
+    [
+      "https://www.pa.gov/agencies/fishandboat/fishing/all-about-fish/catch-pa-fish/trout"
+    ],
+    "Migratory rainbow trout; freshwater and marine diet varies.",
+    "Where permitted, worms, eggs or minnows; drift in river habitat.",
+    "No dependable species-specific recommendation established by the reviewed sources. Try permitted eggs or worms instead.",
+    "Spinners, spoons and flies; check local restrictions."
+  ],
+  "Red Snapper": [
+    [
+      "https://myfwc.com/wildlifehabitats/profiles/saltwater/snapper/red-snapper/"
+    ],
+    "Fish and crustaceans around deeper structure.",
+    "Natural fish or shrimp baits where suitable deep structure is accessible.",
+    "Fish or squid bait around reachable structure; shore access is limited.",
+    "Soft-bodied jigs, bucktails and spoons; shore access is limited."
+  ],
+  "Mangrove Snapper": [
+    [
+      "https://myfwc.com/wildlifehabitats/profiles/saltwater/snapper/gray-snapper/"
+    ],
+    "Fish and crustaceans around structure.",
+    "Live shrimp or legal small baitfish near structure.",
+    "No dependable species-specific recommendation established by the reviewed sources. Try live shrimp instead.",
+    "Jigs and small baitfish imitations where fish are reachable; no precise size established."
+  ],
+  "Spanish Mackerel": [
+    [
+      "https://myfwc.com/wildlifehabitats/profiles/saltwater/mackerel/spanish-mackerel/"
+    ],
+    "Schooling small fish.",
+    "Legal live baitfish near feeding schools.",
+    "No dependable species-specific recommendation established by the reviewed sources. Try live baitfish or a casting spoon instead.",
+    "Spoons and baitfish imitations; retrieve through feeding schools."
+  ],
+  "King Mackerel": [
+    [
+      "https://myfwc.com/wildlifehabitats/profiles/saltwater/mackerel/king-mackerel/",
+      "https://gis.myfwc.com/boating_guides/Duval/pages/sport_fish.html"
+    ],
+    "Fish and squid.",
+    "Legal natural fish bait from suitable deep-water pier access.",
+    "Natural dead fish bait is an option; no shore-specific cut size established.",
+    "Artificial baitfish lures; shore opportunities are limited to suitable access."
+  ],
+  "Sheepshead": [
+    [
+      "https://myfwc.com/wildlifehabitats/profiles/saltwater/porgy/sheepshead/"
+    ],
+    "Crustaceans, mollusks and other hard-shelled prey.",
+    "Live shrimp, sand fleas or fiddler crabs on a small hook near bottom.",
+    "No dependable species-specific recommendation established by the reviewed sources. Try live fiddler crabs or shrimp instead.",
+    "No dependable species-specific recommendation established by the reviewed sources. Try fiddler crabs or shrimp near structure; lack of lure evidence does not mean lures never work."
+  ],
+  "Atlantic Pompano": [
+    [
+      "https://myfwc.com/wildlifehabitats/profiles/saltwater/jacks/florida-pompano/",
+      "https://tpwd.texas.gov/faq/fishboat/fish/"
+    ],
+    "Small crustaceans and mollusks on sandy bottom.",
+    "Sand fleas or shrimp near sandy-bottom feeding areas.",
+    "Small pieces of shrimp are documented surf bait.",
+    "Small jigs are a documented option; no exact weight established here."
+  ],
+  "Cobia": [
+    [
+      "https://myfwc.com/wildlifehabitats/profiles/saltwater/cobia/"
+    ],
+    "Fish and crustaceans.",
+    "Live small fish or crab; use only enough weight to reach fish.",
+    "No dependable species-specific recommendation established by the reviewed sources. Try live fish or crab instead.",
+    "Jigs and artificial baits are options; no specific shore lure size established."
+  ],
+  "Tripletail": [
+    [
+      "https://myfwc.com/wildlifehabitats/profiles/saltwater/tripletail/",
+      "https://tpwd.texas.gov/huntwild/wild/species/tripletail/"
+    ],
+    "Fish and crustaceans.",
+    "Live shrimp or legal small baitfish near structure.",
+    "No dependable species-specific recommendation established by the reviewed sources. Try live shrimp near structure instead.",
+    "No dependable species-specific recommendation established by the reviewed sources. Try live shrimp near structure rather than relying on an unconfirmed lure pattern."
+  ],
+  "Jack Crevalle": [
+    [
+      "https://myfwc.com/wildlifehabitats/profiles/saltwater/jacks/crevalle-jack/"
+    ],
+    "Schooling fish; often attacks baitfish at the surface.",
+    "Legal live baitfish near feeding schools.",
+    "No dependable species-specific recommendation established by the reviewed sources. Try live baitfish or a surface lure instead.",
+    "Surface lures and baitfish imitations cast toward feeding schools."
+  ],
+  "Snook": [
+    [
+      "https://myfwc.com/wildlifehabitats/profiles/saltwater/snook/snook/"
+    ],
+    "Fish and large crustaceans.",
+    "Legal live fish or shrimp presented in moving water.",
+    "No dependable species-specific recommendation established by the reviewed sources. Try live fish or shrimp instead.",
+    "Artificial baitfish imitations and plugs worked in current; no exact size established."
+  ],
+  "Tarpon": [
+    [
+      "https://myfwc.com/wildlifehabitats/profiles/saltwater/tarpon/tarpon/",
+      "https://myfwc.com/fishing/saltwater/recreational/tarpon/"
+    ],
+    "Fish and crustaceans.",
+    "Legal live baitfish or shrimp; follow local tarpon rules.",
+    "Dead natural bait is documented; no universal cut size established.",
+    "Flies, streamers, floating or diving plugs and jigs; follow local gear rules."
+  ],
+  "Bull Shark": [
+    [
+      "https://www.floridamuseum.ufl.edu/discover-fish/species-profiles/bull-shark/",
+      "https://myfwc.com/fishing/saltwater/recreational/sharks/"
+    ],
+    "Primarily fish and smaller sharks; diet varies.",
+    "Natural fish bait matches prey; specialized lawful shark fishing and release equipment required.",
+    "Natural fish bait may be used where legal; do not assume prey species are legal bait.",
+    "No dependable species-specific recommendation established by the reviewed sources. Natural bait is the more appropriate starting point in a lawful specialized shark fishery."
+  ],
+  "Blacktip Shark": [
+    [
+      "https://www.floridamuseum.ufl.edu/discover-fish/species-profiles/blacktip-shark/",
+      "https://myfwc.com/wildlifehabitats/profiles/saltwater/sharks/blacktip-shark/"
+    ],
+    "Mainly fish, including schooling baitfish.",
+    "Natural legal fish bait matches prey; use appropriate shark gear and rules.",
+    "Natural fish bait may be used where lawful; no cut size established.",
+    "No dependable species-specific recommendation established by the reviewed sources. Consider lawful natural fish bait with appropriate shark tackle and release practices."
+  ],
+  "Bonnethead": [
+    [
+      "https://www.floridamuseum.ufl.edu/discover-fish/species-profiles/bonnethead/",
+      "https://myfwc.com/wildlifehabitats/profiles/saltwater/sharks/bonnethead-shark/"
+    ],
+    "Mainly crabs and other crustaceans.",
+    "Live shrimp or crab near shallow flats, where lawful.",
+    "Crab or cut natural bait is documented.",
+    "No dependable species-specific recommendation established by the reviewed sources. Try legal natural crab or shrimp; fly fishing is documented but a specific fly pattern is not established here."
+  ],
+  "Freshwater Drum": [
+    [
+      "https://mdc.mo.gov/discover-nature/field-guide/freshwater-drum",
+      "https://tpwd.texas.gov/huntwild/wild/species/fwd/"
+    ],
+    "Bottom invertebrates, mollusks and small fish.",
+    "Worms or other legal natural bait near bottom; match local prey.",
+    "No dependable species-specific recommendation established by the reviewed sources. Try worms near bottom instead.",
+    "No dependable species-specific recommendation established by the reviewed sources. Natural bait is a practical starting point; lure catches alone do not establish a reliable pattern."
+  ],
+  "Atlantic Croaker": [
+    [
+      "https://www.dnr.sc.gov/marine/species/atlanticcroaker.html"
+    ],
+    "Marine worms, shrimp, crabs, clams and some fish.",
+    "Natural worms or shrimp near bottom; matches documented prey.",
+    "Small pieces of natural bait near bottom; no exact size established.",
+    "No dependable species-specific recommendation established by the reviewed sources. Try worms or shrimp near bottom."
+  ],
+  "Black Drum": [
+    [
+      "https://tpwd.texas.gov/huntwild/wild/species/blackdrum/",
+      "https://tpwd.texas.gov/fishboat/fish/didyouknow/coastal/baituse101.phtml"
+    ],
+    "Mollusks, crabs and other bottom invertebrates.",
+    "Shrimp or crab on bottom.",
+    "Dead shrimp, crab or shellfish on bottom.",
+    "No dependable species-specific recommendation established by the reviewed sources. Use natural shrimp or crab; occasional lure catches do not establish a primary lure pattern."
+  ],
+  "Gulf Killifish": [
+    [
+      "https://tpwd.texas.gov/fishing/sea-center-texas/flora-fauna-guide/salt-marshes/animal-life-on-the-salt-marsh-1/gulf-killifish"
+    ],
+    "Marsh fish; detailed diet not established by the reviewed reference.",
+    "Not a routine sport target; check baitfish collection rules.",
+    "No routine cut-bait recommendation; check legal collection methods.",
+    "No routine lure recommendation; this is primarily a baitfish/reference entry."
+  ],
+  "Common Carp": [
+    [
+      "https://mdc.mo.gov/discover-nature/field-guide/common-carp",
+      "https://mdc.mo.gov/fishing/get-started-fishing/bait-lures"
+    ],
+    "Plant matter and bottom invertebrates.",
+    "Worms or legal plant-based bait; use local permitted methods.",
+    "No dependable species-specific recommendation established by the reviewed sources. Try worms or legal plant-based bait instead.",
+    "No dependable species-specific recommendation established by the reviewed sources. Try natural bait rather than a predator lure."
+  ],
+  "Grass Carp": [
+    [
+      "https://mdc.mo.gov/discover-nature/field-guide/grass-carp"
+    ],
+    "Adults primarily consume vegetation.",
+    "No reliable targeted bait recommendation established; check protections and permitted methods.",
+    "Cut fish does not match the adult plant-based diet; check legal methods.",
+    "Predator lures are not a natural prey match; check protections and lawful methods."
+  ],
+  "Walleye": [
+    [
+      "https://mdc.mo.gov/discover-nature/field-guide/walleye",
+      "https://mdc.mo.gov/fishing/get-started-fishing/bait-lures",
+      "https://www.dnr.state.mn.us/gofishing/how-catch-walleye.html"
+    ],
+    "Fish and aquatic invertebrates.",
+    "Legal minnows or nightcrawlers.",
+    "No dependable species-specific recommendation established by the reviewed sources. Try live minnows or nightcrawlers instead.",
+    "Jigs, crankbaits and jigging spoons; follow seasonal depth changes."
+  ],
+  "Northern Pike": [
+    [
+      "https://www.dnr.state.mn.us/gofishing/how-catch-northern-pike.html",
+      "https://www.dnr.state.mn.us/minnaqua/speciesprofile/northern_pike.html"
+    ],
+    "Predominantly fish.",
+    "Legal live baitfish where permitted.",
+    "No dependable species-specific recommendation established by the reviewed sources. Try permitted baitfish or a fish-imitating lure.",
+    "Spoons, spinnerbaits and jerkbaits; match local forage."
+  ],
+  "Alligator Gar": [
+    [
+      "https://tpwd.texas.gov/huntwild/wild/species/alg/",
+      "https://tpwd.texas.gov/fishboat/fish/management/alligator-gar/gar-fishing.phtml?os=f%2F%26ref%3Dapp"
+    ],
+    "Predominantly fish.",
+    "No dependable species-specific recommendation established by the reviewed sources. Fresh legal cut fish is a documented approach; specialized tackle required.",
+    "Fresh cut common carp is a documented Texas choice; follow local rules and release guidance.",
+    "No dependable species-specific recommendation established by the reviewed sources. Try lawful cut fish with specialized tackle."
+  ],
+  "Bowfin": [
+    [
+      "https://tpwmagazine.com/fishing/bowfin-fish-monsters-from-the-dinosaur-age-lurk-in-texas-waters/"
+    ],
+    "Predatory fish that eat animal prey; specific diet not fully established by the reviewed fishing article.",
+    "No dependable species-specific recommendation established by the reviewed sources. Spinnerbaits have documented fishing use.",
+    "No dependable species-specific recommendation established by the reviewed sources. Try a spinnerbait near cover instead.",
+    "Spinnerbaits are documented by Texas anglers; fish near cover."
+  ],
+  "American Eel": [
+    [
+      "https://www.fws.gov/species/american-eel-anguilla-rostrata",
+      "https://fishspecies.dnrec.delaware.gov/FishSpecies.aspx?habitat=1&species=18"
+    ],
+    "Worms, crustaceans, insects and fish.",
+    "Worms or grass shrimp near bottom where legal.",
+    "Small pieces of legal cut bait near bottom.",
+    "No dependable species-specific recommendation established by the reviewed sources. Try worms or small cut bait on bottom."
+  ],
+  "Mahi-Mahi": [
+    [
+      "https://www.fisheries.noaa.gov/species/atlantic-mahi-mahi/seafood"
+    ],
+    "Open-water fish and invertebrates.",
+    "Primarily an offshore target. No routine bank or surf recommendation is established; choose a locally accessible shore species.",
+    "Primarily an offshore target. No routine bank or surf recommendation is established; choose a locally accessible shore species.",
+    "Primarily an offshore target. No routine bank or surf recommendation is established; choose a locally accessible shore species."
+  ],
+  "Yellowfin Tuna": [
+    [
+      "https://www.fisheries.noaa.gov/species/atlantic-yellowfin-tuna"
+    ],
+    "Fish, squid and crustaceans.",
+    "Primarily an offshore target. No routine bank or surf recommendation is established; choose a locally accessible shore species.",
+    "Primarily an offshore target. No routine bank or surf recommendation is established; choose a locally accessible shore species.",
+    "Primarily an offshore target. No routine bank or surf recommendation is established; choose a locally accessible shore species."
+  ],
+  "Atlantic Sailfish": [
+    [
+      "https://myfwc.com/wildlifehabitats/profiles/saltwater/billfish/sailfish/",
+      "https://gis.myfwc.com/boating_guides/Florida_Keys/pages/sport_fish.html"
+    ],
+    "Fish and squid in open water.",
+    "Primarily an offshore target. No routine bank or surf recommendation is established; choose a locally accessible shore species.",
+    "Primarily an offshore target. No routine bank or surf recommendation is established; choose a locally accessible shore species.",
+    "Primarily an offshore target. No routine bank or surf recommendation is established; choose a locally accessible shore species."
+  ],
+  "Panfish": [
+    [
+      "https://mdc.mo.gov/fishing/species/sunfish",
+      "https://mdc.mo.gov/fishing/get-started-fishing/bait-lures"
+    ],
+    "Group entry: small fish and invertebrates depending on species.",
+    "Worms or insects; choose individual species for more detail.",
+    "No dependable species-specific recommendation established by the reviewed sources. Try worms or insects instead.",
+    "Small jigs and flies are group-level options; select an individual species."
+  ]
+};
+    Object.entries(auditedShoreBait).forEach(([name,[links,forage,live,cut,artificial]])=>{if(library[name])Object.assign(library[name],{forage,live,cut,artificial});});
+    const auditedLinks=(auditedShoreBait[species]?.[0]||[]).map(url=>({url,label:(url.includes('tpwd')||url.includes('govdelivery')||url.includes('tpwmagazine')?'Texas Parks & Wildlife':url.includes('myfwc')?'Florida Fish & Wildlife':url.includes('mdc.mo.gov')?'Missouri Department of Conservation':url.includes('floridamuseum')?'Florida Museum':url.includes('mn.us')?'Minnesota DNR':url.includes('noaa.gov')?'NOAA Fisheries':url.includes('pa.gov')?'Pennsylvania Fish & Boat Commission':url.includes('fws.gov')?'U.S. Fish & Wildlife Service':url.includes('delaware')?'Delaware DNREC':'South Carolina DNR')+' — '+decodeURIComponent(url.split('?')[0].replace(/\/$/,'').split('/').pop()).replace(/[-_]/g,' ')}));
     // Profiles without a verified species-specific reference intentionally have no Sources card.
     const item=library[species];
     const rows=referenceView? [['Natural diet',item?.forage||'This online species record is for identification only; verified diet details have not yet been added to ModusCast.']]:item?[['Natural forage',item.forage],['Live / natural bait',item.live],['Cut bait',item.cut],['Artificial lures',item.artificial]]:[['Natural forage','The diet of this species has not yet been reviewed for this guide. Do not assume it feeds like a similarly named fish.'],['Live / natural bait','No reliable species-specific recommendation is available in this guide yet. Check your local fisheries agency for the species and permitted bait.'],['Cut bait','Cut-bait effectiveness has not been established in this guide for this species. Do not assume cut bait is ineffective or appropriate.'],['Artificial lures','No reliable species-specific lure recommendation is available in this guide yet. Consult local fisheries guidance or select a confirmed target with reviewed bait options.']];
@@ -3824,9 +4377,8 @@ const pompanoRigDemoHTML="\u003c!DOCTYPE html>\n\u003chtml lang=\"en\">\n\u003ch
       const heading=document.createElement('strong');heading.textContent='Handling safety';
       const detail=document.createElement('span');detail.textContent=item.warning;warning.append(heading,detail);cards.append(warning);
     }
-    if(!referenceView&&item){
-      const note=document.createElement('article');note.className='stat';const heading=document.createElement('strong');heading.textContent='Recommendation evidence';const detail=document.createElement('span');detail.textContent=reviewedBaitLinks.length?'Selected bait types, diet or habitat checked against the linked references. Exact sizes, retrieve and depth are practical starting suggestions, not individually verified. Other claims may still need review.':'These are provisional fishing suggestions. Species-specific evidence review is still pending; lack of verification does not mean a bait is ineffective. Check local fisheries guidance before relying on these suggestions.';note.append(heading,detail);cards.append(note);
-      if(reviewedBaitLinks.length){const sourceCard=document.createElement('article');sourceCard.className='stat';const h=document.createElement('strong');h.textContent='Bait review references';sourceCard.append(h);reviewedBaitLinks.forEach(source=>{const link=document.createElement('a');link.href=source.url;link.target='_blank';link.rel='noopener noreferrer';link.textContent=source.label;link.style.display='block';link.style.marginTop='6px';sourceCard.append(link);});cards.append(sourceCard);}
+    if(!referenceView&&item&&auditedLinks.length){
+      const sourceCard=document.createElement('details');sourceCard.className='stat';const h=document.createElement('summary');h.textContent='Bait guidance sources';sourceCard.append(h);const note=document.createElement('p');note.className='small-note';note.textContent='Reviewed December 17, 2026. References cover diet, fishing methods or group-level guidance as applicable. Where a specific recommendation is not established, the category explains the limitation. Bait size depends on local forage and target size.';sourceCard.append(note);auditedLinks.forEach(source=>{const link=document.createElement('a');link.href=source.url;link.target='_blank';link.rel='noopener noreferrer';link.textContent=source.label;link.style.display='block';link.style.marginTop='6px';sourceCard.append(link);});cards.append(sourceCard);
     }
     if(referenceView&&item?.sources?.length){
       const sourceCard=document.createElement('article');sourceCard.className='stat';
