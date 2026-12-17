@@ -201,6 +201,7 @@ footer {
 #inventorySections .storage-card{min-width:0;min-height:92px;padding:12px}
 #inventorySections .inventory-section-count{color:#dfc080;font-weight:700;margin-top:4px}
 #inventorySectionHeading h3{overflow-wrap:anywhere}
+#inventoryPanel .inventory-tools[hidden]{display:none!important}
 #inventoryFilterRow select{width:100%;min-width:0;color-scheme:dark}
 #inventoryList .inventory-item-main{overflow-wrap:anywhere}
 #inventoryList .combo-profile-summary{font-size:.85rem;color:var(--muted)}
@@ -2912,11 +2913,12 @@ const pompanoRigDemoHTML="\u003c!DOCTYPE html>\n\u003chtml lang=\"en\">\n\u003ch
   function renderInventory() {
     const version=++inventoryRenderVersion;
     inventoryPhotoUrls.forEach(url=>URL.revokeObjectURL(url));inventoryPhotoUrls=[];
-    const q=searchEl.value.trim().toLowerCase().replace(/\btackle\s+box\b/g,'box');
+    const q=inventorySection==='combos'?'':searchEl.value.trim().toLowerCase().replace(/\btackle\s+box\b/g,'box');
     const overview=inventorySection==='overview',byStorage=inventorySection==='storage',showResults=overview?!!q:!byStorage||!!selectedStorage||!!q;
     totalEl.textContent=inventory.length;
     inventorySectionsEl.hidden=!overview;inventoryHeadingEl.hidden=overview;
     document.getElementById('inventorySectionTitle').textContent=inventorySectionNames[inventorySection]||'';
+    searchEl.closest('.inventory-tools').hidden=inventorySection==='combos';
     searchEl.placeholder=overview?'Search all gear…':'Search '+(inventorySectionNames[inventorySection]||'gear').toLowerCase()+'…';
     for(const button of inventorySectionButtons){
       const id=button.dataset.inventorySection;
@@ -2925,11 +2927,11 @@ const pompanoRigDemoHTML="\u003c!DOCTYPE html>\n\u003chtml lang=\"en\">\n\u003ch
     }
     const base=inventory.filter(x=>inventorySection==='overview'||(byStorage?inventoryGroup(x)!=='combos':inventoryGroup(x)===inventorySection));
     const filterRow=document.getElementById('inventoryFilterRow'),storageField=document.getElementById('inventoryStorageField'),categoryField=document.getElementById('inventoryCategoryField');
-    filterRow.hidden=overview;storageField.hidden=overview||inventorySection==='combos';categoryField.hidden=overview||byStorage&&!selectedStorage;
+    filterRow.hidden=overview||inventorySection==='combos';storageField.hidden=overview||inventorySection==='combos';categoryField.hidden=overview||inventorySection==='combos'||byStorage&&!selectedStorage;
     if(!overview&&inventorySection!=='combos')populateInventoryStorage(base);else selectedStorage='all';
     const scope=base.filter(x=>byStorage&&!selectedStorage?!!q:inventoryScopeMatches(x,inventorySection,selectedStorage));
     populateCategories(scope);
-    const cat=overview?'all':categoryEl.value;
+    const cat=overview||inventorySection==='combos'?'all':categoryEl.value;
     const filtered=inventory.map((item,index)=>({item,index})).filter(({item})=>{
       if(!scope.includes(item))return false;
       const text=(Object.values(item).join(' ')+' '+comboSummary(item.comboProfile).join(' ')).toLowerCase();
