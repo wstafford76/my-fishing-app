@@ -2692,8 +2692,8 @@ const pompanoRigDemoHTML="\u003c!DOCTYPE html>\n\u003chtml lang=\"en\">\n\u003ch
     <form method="dialog" id="itemForm">
       <h2 id="dialogTitle">Add inventory item</h2>
       <div class="form-grid">
-        <label>Storage / box<input name="box" placeholder="e.g. Box 1, Tackle bag 1"></label>
-        <label>Compartment / section<input name="compartment" placeholder="e.g. C01 or Unassigned"></label>
+        <label id="inventoryBoxField">Storage / box<input name="box" placeholder="e.g. Box 1, Tackle bag 1"></label>
+        <label id="inventoryCompartmentField">Compartment / section<input name="compartment" placeholder="e.g. C01 or Unassigned"></label>
         <label class="wide"><span id="inventoryNameLabel">Item name</span><input name="name" autocomplete="off" required></label>
         <fieldset id="comboFields" class="wide" hidden style="display:none;border:1px solid var(--line);border-radius:10px;padding:12px;min-width:0">
           <legend>Rod &amp; reel setup</legend>
@@ -2741,6 +2741,7 @@ const pompanoRigDemoHTML="\u003c!DOCTYPE html>\n\u003chtml lang=\"en\">\n\u003ch
     comboEditorMode=enabled;const box=dialog.querySelector('#comboFields');box.hidden=!enabled;box.style.display=enabled?'block':'none';
     dialog.querySelector('#inventoryNameLabel').textContent=enabled?'Combo name':'Item name';
     form.elements.category.readOnly=enabled;
+    for(const [id,key] of [['inventoryBoxField','box'],['inventoryCompartmentField','compartment']]){const label=dialog.querySelector('#'+id);label.hidden=enabled;label.style.display=enabled?'none':'';form.elements[key].disabled=enabled;}
     if(enabled){form.elements.category.value=comboCategory;if(!form.elements.quantity.value)form.elements.quantity.value='1';}
     comboProfileFields.forEach(([key,label,required])=>{const input=form.elements[key];input.disabled=!enabled;input.required=enabled&&required;input.value=enabled?String(profile?.[key]??''):'';});
   }
@@ -2770,7 +2771,7 @@ const pompanoRigDemoHTML="\u003c!DOCTYPE html>\n\u003chtml lang=\"en\">\n\u003ch
     listEl.innerHTML = filtered.length ? filtered.map(({item,index}) => `
       <article class="inventory-item">
         <div class="inventory-item-main">
-          <div class="item-meta">${escapeHtml(item.box || 'Unassigned')} · ${escapeHtml(item.compartment || '—')} · ${escapeHtml(item.category || 'Other')}</div>
+          <div class="item-meta">${item.comboProfile||item.category===comboCategory?escapeHtml(comboCategory):escapeHtml(item.box || 'Unassigned')+' · '+escapeHtml(item.compartment || '—')+' · '+escapeHtml(item.category || 'Other')}</div>
           <h3>${escapeHtml(item.name)}</h3>
           <p>${escapeHtml(item.details || '')}</p>
           ${item.comboProfile?'<dl class="combo-profile-summary" style="margin:8px 0;display:grid;gap:4px">'+comboSummary(item.comboProfile).map(line=>'<div>'+escapeHtml(line)+'</div>').join('')+'</dl>':''}
