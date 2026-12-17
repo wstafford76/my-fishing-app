@@ -707,6 +707,16 @@ button:focus-visible,a:focus-visible{outline:3px solid #d7b56e;outline-offset:3p
 .rig-guide-content .tag{display:inline-block;background:#f8e7b6;color:#5b410e;border-radius:99px;padding:5px 11px;font-size:.75rem;font-weight:900}
 .rig-guide-intro{color:#d9e5ed;line-height:1.55;margin:0 0 14px}
 .rig-terms summary{cursor:pointer;color:#10243a;padding:4px 0;overflow-wrap:anywhere}.rig-terms dl{margin:10px 0 0}.rig-terms dt{font-weight:750;color:#10243a;margin-top:10px}.rig-terms dd{margin:3px 0 10px;color:#344b5e;line-height:1.5;overflow-wrap:anywhere}
+
+.rig-experience-mode{display:block;width:fit-content;max-width:100%;margin:8px 0 12px;padding:6px 10px;background:#e7eef3;color:#17334b;font-size:.8rem;font-weight:750;border-radius:7px;line-height:1.4;overflow-wrap:anywhere}
+.rig-mobile-pilot .rig-mobile-quick .rig-experience-mode{background:#1b354b;color:#f2d18a;border:1px solid #405d72}
+.rig-mobile-pilot .rig-mobile-quick .rig-terms summary,.rig-mobile-pilot .rig-mobile-quick .rig-terms summary strong,.rig-mobile-pilot .rig-mobile-quick .rig-terms dt{color:#f2c14e}
+.rig-mobile-pilot .rig-mobile-quick .rig-terms dd,.rig-mobile-pilot .rig-mobile-quick .rig-terms-count,.rig-mobile-pilot .rig-mobile-quick .rig-experience-lesson li,.rig-mobile-pilot .rig-mobile-quick .rig-experience-lesson li strong{color:#e2e8f0}
+.rig-terms summary{padding:10px 0;min-height:44px;line-height:1.4}
+.rig-terms .rig-more-terms{border-top:1px solid currentColor;margin-top:12px}
+.rig-terms .rig-more-terms summary{font-weight:700}
+.rig-experience-lesson ol,.rig-experience-lesson ul{padding-left:22px;margin:10px 0}
+.rig-experience-lesson li{margin:8px 0;overflow-wrap:anywhere}
 .rig-quick-overview{margin:16px 0 20px;padding:16px;border:1px solid #c7d5df;border-left:4px solid #c8a45b;border-radius:13px;background:#edf3f6;color:#172b3c}.rig-quick-kicker{font-size:.7rem;letter-spacing:.12em;font-weight:850;color:#85651f}.rig-quick-overview h3{margin:4px 0 8px;color:#10243a;font-size:1.08rem}.rig-quick-overview>p{margin:0 0 12px;color:#344b5e;font-size:.92rem;line-height:1.5}.rig-quick-row{display:grid;grid-template-columns:minmax(95px,.32fr) 1fr;gap:10px;padding:8px 0;border-top:1px solid #d4dfe6;font-size:.86rem;line-height:1.45}.rig-quick-row strong{color:#10243a}.rig-quick-row span{color:#40566a}.rig-quick-skip{display:inline-block;margin-top:10px;color:#77560b;font-size:.83rem;font-weight:800;text-decoration:underline;text-underline-offset:3px}@media(max-width:480px){.rig-quick-overview{padding:13px}.rig-quick-row{grid-template-columns:1fr;gap:3px}}
 .rig-guide-section{background:#fff;color:#172b3a;border:1px solid #d6e0e7;border-radius:15px;padding:15px;margin:13px 0;box-shadow:0 3px 12px #0002}
 .rig-guide-section h3{font-size:1.08rem;color:#0b2236;margin:0 0 10px}
@@ -2185,8 +2195,33 @@ const pompanoRigDemoHTML="\u003c!DOCTYPE html>\n\u003chtml lang=\"en\">\n\u003ch
   function rigTermsMarkup(source,experience,glossary) {
   const entries=relevantRigTerms(source,glossary);
   if(!entries.length)return '';
-  return '<details class="rig-guide-section rig-terms"'+(experience==='beginner'?' open':'')+'><summary><strong>Fishing terms explained</strong> ('+entries.length+')</summary><p>Optional definitions for terms used in this guide.</p><dl>'+entries.map(([name,,definition])=>'<dt>'+name+'</dt><dd>'+definition+'</dd>').join('')+'</dl></details>';
+  return renderTerms(entries,experience);
 }
+
+  function termList(entries){return '<dl>'+entries.map(([name,,definition])=>'<dt>'+name+'</dt><dd>'+definition+'</dd>').join('')+'</dl>';}
+  function renderTerms(entries,experience){
+  const beginner=experience==='beginner',preview=beginner?entries.slice(0,4):entries,remaining=beginner?entries.slice(4):[];
+  return '<details class="rig-guide-section rig-terms"'+(beginner?' open':'')+'><summary><strong>Fishing terms explained</strong> <span class="rig-terms-count">('+entries.length+')</span></summary><p>Optional definitions for terms used in this guide.</p>'+termList(preview)+(remaining.length?'<details class="rig-more-terms"><summary>More fishing terms ('+remaining.length+')</summary>'+termList(remaining)+'</details>':'')+'</details>';
+}
+  function rigExperienceHeading(mode){
+    const labels={standard:'Standard · Balanced reference',beginner:'Beginner · Guided instructions',intermediate:'Intermediate · Technique adjustments',experienced:'Experienced · Compact reference'};
+    const p=document.createElement('p');p.className='rig-experience-mode';p.textContent=labels[mode]||labels.standard;return p;
+  }
+  function rigExperienceLesson(mode,g,x){
+    if(mode!=='beginner'&&mode!=='intermediate')return null;
+    const section=document.createElement('section');section.className='rig-guide-section rig-experience-lesson';
+    const title=document.createElement('h3');title.textContent=mode==='beginner'?'Start here — how to assemble it':'Fine-tune your presentation';section.append(title);
+    if(mode==='beginner'){
+      const intro=document.createElement('p');intro.textContent=g.intro;section.append(intro);
+      const list=document.createElement('ol');
+      x.steps.slice(0,2).forEach(step=>{const li=document.createElement('li'),strong=document.createElement('strong');strong.textContent=step[0]+': ';li.append(strong,document.createTextNode(step[1]));list.append(li);});section.append(list);
+      const note=document.createElement('p');note.textContent='Open the detailed rig guide for every assembly step, component and recommended knot.';section.append(note);
+    }else{
+      const p=document.createElement('p');p.textContent=g.presentation;section.append(p);
+      const ul=document.createElement('ul');(g.adjust||[]).slice(0,2).forEach(value=>{const li=document.createElement('li');li.textContent=value;ul.append(li);});section.append(ul);
+    }
+    return section;
+  }
   let activeRigKey=null;
   let activeRigComponent=0;
   function openRigGuide(key){
@@ -2195,7 +2230,7 @@ const pompanoRigDemoHTML="\u003c!DOCTYPE html>\n\u003chtml lang=\"en\">\n\u003ch
     rigGuideBarTitle.textContent=g.title;
     const anatomy=g.components.map((item,i)=>'<button type="button" class="rig-anatomy-item" data-rig-component="'+i+'" aria-pressed="'+(i===0?'true':'false')+'"><span class="rig-anatomy-num">'+(i+1)+'</span><span><strong>'+item[0]+'</strong><small>Tap to inspect component</small></span></button>').join('');
     const experience=window.moduscastAnglerExperience||'standard';
-    const steps=x.steps.map((step,i)=>'<details class="rig-accordion" '+((experience==='beginner'||(experience!=='experienced'&&i===0))?'open':'')+'><summary>Step '+(i+1)+': '+step[0]+'</summary><div class="rig-step-body"><p>'+step[1]+'</p><div class="rig-mini-illustration">'+step[2].split(' → ').map(v=>'<span>'+v+'</span>').join('<b>→</b>')+'</div></div></details>').join('');
+    const steps=x.steps.map((step,i)=>'<details class="rig-accordion" '+((experience==='beginner'||(experience==='intermediate'&&i<2)||(experience==='standard'&&i===0))?'open':'')+'><summary>Step '+(i+1)+': '+step[0]+'</summary><div class="rig-step-body"><p>'+step[1]+'</p><div class="rig-mini-illustration">'+step[2].split(' → ').map(v=>'<span>'+v+'</span>').join('<b>→</b>')+'</div></div></details>').join('');
     const tags=x.tags.map(t=>'<span>'+t+'</span>').join('');
     const quickParts=g.components.slice(0,5).map(item=>item[0]).join(' · ');
     const quickUse=(g.when&&g.when.length)?g.when[0]:'When this presentation suits the target fish and conditions.';
@@ -2549,15 +2584,27 @@ const pompanoRigDemoHTML="\u003c!DOCTYPE html>\n\u003chtml lang=\"en\">\n\u003ch
     };
     const rows=knotRows[key];
     if(rows){const section=document.createElement('section');section.className='rig-guide-section';section.innerHTML='<h3>Recommended Knots</h3><p>Choose a knot suited to the line material, diameter and connection.</p><dl class="rig-mobile-specs">'+rows.map(([connection,knot])=>'<div><dt>'+connection+'</dt><dd>'+knot+'</dd></div>').join('')+'</dl>';const step=rigGuideContent.querySelector('.rig-step-body');const assembly=step?.closest('section');if(assembly)assembly.after(section);else {const detail=Array.from(rigGuideContent.querySelectorAll('button')).find(el=>el.textContent.includes('Return to quick reference'))?.parentElement;(detail||rigGuideContent).appendChild(section);}}
-    // Keep optional explanations available in both the quick and full guide views.
+    // Apply presentation preferences to the visible quick reference as well as the detailed guide.
     const quickView=rigGuideContent.querySelector('.rig-mobile-quick');
+    const fullView=rigGuideContent.querySelector('.rig-mobile-details')||rigGuideContent;
     const termSource=JSON.stringify([g,x])+' '+(quickView?quickView.textContent:'');
     const termMarkup=rigTermsMarkup(termSource,experience,rigTermDefinitions);
+    const detailStart=fullView.querySelector('#rig-detail-sections');
+    const fullHeading=rigExperienceHeading(experience);
+    if(detailStart)detailStart.before(fullHeading);
+    else fullView.prepend(fullHeading);
     if(termMarkup){
-      const detailStart=rigGuideContent.querySelector('#rig-detail-sections');
       if(detailStart)detailStart.insertAdjacentHTML('beforebegin',termMarkup);
-      else (rigGuideContent.querySelector('.rig-mobile-details')||rigGuideContent).insertAdjacentHTML('beforeend',termMarkup);
-      if(quickView)quickView.insertAdjacentHTML('beforeend',termMarkup);
+      else fullView.insertAdjacentHTML('beforeend',termMarkup);
+    }
+    if(quickView){
+      const tag=quickView.querySelector(':scope > .tag');
+      const heading=rigExperienceHeading(experience);
+      if(tag)tag.after(heading);else quickView.prepend(heading);
+      const quickAction=quickView.querySelector(':scope > .rig-mobile-cta');
+      const lesson=rigExperienceLesson(experience,g,x);
+      if(lesson){if(quickAction)quickAction.before(lesson);else quickView.append(lesson);}
+      if(termMarkup){if(quickAction)quickAction.insertAdjacentHTML('beforebegin',termMarkup);else quickView.insertAdjacentHTML('beforeend',termMarkup);}
     }
     rigGuideView.hidden=false;document.body.style.overflow='hidden';rigGuideView.scrollTop=0;
   }
@@ -4905,7 +4952,7 @@ const pompanoRigDemoHTML="\u003c!DOCTYPE html>\n\u003chtml lang=\"en\">\n\u003ch
 (function(){
   const key='moduscast.anglerExperience.v1';
   const modes={standard:'Standard',beginner:'Beginner',intermediate:'Intermediate',experienced:'Experienced'};
-  const descriptions={standard:'The existing balanced guide layout and default reference sections.',beginner:'Expanded rig instructions, terminology and introductory help; the first reference sections are open.',intermediate:'Quick rig overviews and the first reference section open; expand more details as needed.',experienced:'Compact rig overviews and collapsed reference sections; all details and tools remain available.'};
+  const descriptions={standard:'Balanced quick reference and original reference defaults.',beginner:'Guided setup steps and the first four fishing terms are shown in rig quick references; more terms and all detailed instructions remain available.',intermediate:'Quick references include technique adjustments; the first two rigging steps open in detailed guides.',experienced:'Compact quick reference, collapsed terminology and rigging steps; all specifications and instructions remain accessible.'};
   function initialOpen(mode,index,original,beginnerLimit=2,intermediateLimit=1){
   if(mode==='beginner')return index<beginnerLimit;
   if(mode==='intermediate')return index<intermediateLimit;
