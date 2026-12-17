@@ -1368,6 +1368,7 @@ data-search="castpoint lure selection field guide lures artificial bait lure cho
   </div>
   <div class="inventory-actions">
     <button class="action" id="addItem">+ Add item</button>
+    <button class="action secondary" id="addRodReelCombo" type="button">+ Add rod &amp; reel combo</button>
   </div>
   <p class="small-note">Changes are saved in this browser on this device. Use Data Management to export or import inventory data and backups.</p>
   <div id="inventoryList" class="inventory-list"></div>
@@ -2693,7 +2694,24 @@ const pompanoRigDemoHTML="\u003c!DOCTYPE html>\n\u003chtml lang=\"en\">\n\u003ch
       <div class="form-grid">
         <label>Storage / box<input name="box" placeholder="e.g. Box 1, Tackle bag 1"></label>
         <label>Compartment / section<input name="compartment" placeholder="e.g. C01 or Unassigned"></label>
-        <label class="wide">Item name<input name="name" autocomplete="off" required></label>
+        <label class="wide"><span id="inventoryNameLabel">Item name</span><input name="name" autocomplete="off" required></label>
+        <fieldset id="comboFields" class="wide" hidden style="display:none;border:1px solid var(--line);border-radius:10px;padding:12px;min-width:0">
+          <legend>Rod &amp; reel setup</legend>
+          <div class="form-grid">
+            <label class="wide">Rod make / model *<input name="rodModel" placeholder="e.g. 10 ft surf rod" disabled></label>
+            <label class="wide">Reel make / model *<input name="reelModel" placeholder="e.g. spinning reel 8000" disabled></label>
+            <label>Rod length<input name="rodLength" placeholder="e.g. 10 ft" disabled></label>
+            <label>Rod power / action<input name="rodPowerAction" placeholder="e.g. MH / fast" disabled></label>
+            <label>Lure / sinker rating<input name="rodRating" placeholder="e.g. 2–6 oz" disabled></label>
+            <label>Reel type / size<input name="reelTypeSize" placeholder="e.g. spinning / 8000" disabled></label>
+            <label>Gear ratio<input name="reelRatio" placeholder="e.g. 5.3:1" disabled></label>
+            <label>Main line<input name="mainLine" placeholder="e.g. 30 lb braid" disabled></label>
+            <label>Leader<input name="leader" placeholder="e.g. 50 lb fluoro, 18 in" disabled></label>
+            <label>Line capacity<input name="capacity" placeholder="e.g. 300 yd / 30 lb braid" disabled></label>
+            <label>Drag setting<input name="drag" placeholder="e.g. 8 lb measured" disabled></label>
+            <label class="wide">Primary use<input name="technique" placeholder="e.g. surf bottom fishing" disabled></label>
+          </div>
+        </fieldset>
         <label>Category<input name="category" placeholder="Hooks, Weights, Soft baits…"></label>
         <label>Quantity<input name="quantity" placeholder="e.g. 5, 1 package, TBD"></label>
         <label class="wide">Details<textarea name="details" rows="3"></textarea></label>
@@ -2714,6 +2732,18 @@ const pompanoRigDemoHTML="\u003c!DOCTYPE html>\n\u003chtml lang=\"en\">\n\u003ch
     </form>`;
   document.body.appendChild(dialog);
   let editingIndex = -1;
+  let comboEditorMode=false;
+  const comboCategory='Rod & reel combinations';
+  const comboProfileFields=[["rodModel","Rod make / model",true],["reelModel","Reel make / model",true],["rodLength","Rod length",false],["rodPowerAction","Rod power / action",false],["rodRating","Lure / sinker rating",false],["reelTypeSize","Reel type / size",false],["reelRatio","Gear ratio",false],["mainLine","Main line",false],["leader","Leader",false],["capacity","Line capacity",false],["drag","Drag setting",false],["technique","Primary use",false]];
+  function comboSummary(profile){return comboProfileFields.filter(([key])=>typeof profile?.[key]==='string'&&profile[key].trim()).map(([key,label])=>label+': '+profile[key].trim());}
+  function buildComboProfile(form){return Object.fromEntries(comboProfileFields.map(([key])=>[key,form.elements[key].value.trim()]));}
+  function configureComboEditor(form,enabled,profile={}){
+    comboEditorMode=enabled;const box=dialog.querySelector('#comboFields');box.hidden=!enabled;box.style.display=enabled?'block':'none';
+    dialog.querySelector('#inventoryNameLabel').textContent=enabled?'Combo name':'Item name';
+    form.elements.category.readOnly=enabled;
+    if(enabled){form.elements.category.value=comboCategory;if(!form.elements.quantity.value)form.elements.quantity.value='1';}
+    comboProfileFields.forEach(([key,label,required])=>{const input=form.elements[key];input.disabled=!enabled;input.required=enabled&&required;input.value=enabled?String(profile?.[key]??''):'';});
+  }
   function persist() {
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(inventory)); }
     catch (e) { alert('The browser could not save this inventory. Export a backup and check browser storage settings.'); }
@@ -2731,7 +2761,7 @@ const pompanoRigDemoHTML="\u003c!DOCTYPE html>\n\u003chtml lang=\"en\">\n\u003ch
     const q = searchEl.value.trim().toLowerCase().replace(/\btackle\s+box\b/g, 'box');
     const cat = categoryEl.value;
     const filtered = inventory.map((item, index) => ({item,index})).filter(({item}) => {
-      const text = Object.values(item).join(' ').toLowerCase();
+      const text = (Object.values(item).join(' ')+' '+comboSummary(item.comboProfile).join(' ')).toLowerCase();
       const storageMatches = selectedStorage === 'all' || (selectedStorage === 'Unassigned' ? (!item.box || item.box === 'Unassigned') : item.box === selectedStorage);
       return storageMatches && (!q || text.includes(q)) && (cat === 'all' || item.category === cat);
     });
@@ -2743,6 +2773,7 @@ const pompanoRigDemoHTML="\u003c!DOCTYPE html>\n\u003chtml lang=\"en\">\n\u003ch
           <div class="item-meta">${escapeHtml(item.box || 'Unassigned')} · ${escapeHtml(item.compartment || '—')} · ${escapeHtml(item.category || 'Other')}</div>
           <h3>${escapeHtml(item.name)}</h3>
           <p>${escapeHtml(item.details || '')}</p>
+          ${item.comboProfile?'<dl class="combo-profile-summary" style="margin:8px 0;display:grid;gap:4px">'+comboSummary(item.comboProfile).map(line=>'<div>'+escapeHtml(line)+'</div>').join('')+'</dl>':''}
           <p><strong>Quantity:</strong> ${escapeHtml(item.quantity || 'Not recorded')}${item.status ? ` · <strong>Status:</strong> ${escapeHtml(item.status)}` : ''}</p>
           <div class="inventory-photo-slot" data-photo-for="${index}"></div>
         </div>
@@ -2781,12 +2812,16 @@ const pompanoRigDemoHTML="\u003c!DOCTYPE html>\n\u003chtml lang=\"en\">\n\u003ch
   gearPhotoInput.addEventListener('change',()=>{if(gearPhotoInput.files?.length)removeGearPhotoOnSave=false;refreshGearPhotoEditor();});
   removeGearPhotoButton.addEventListener('click',()=>{gearPhotoInput.value='';removeGearPhotoOnSave=true;refreshGearPhotoEditor();});
   dialog.addEventListener('close',()=>{++gearPhotoPreviewToken;clearGearPhotoPreview();});
-  function openEditor(index=-1) {
+  function openEditor(index=-1,newCombo=false) {
     editingIndex = index;
     const form = dialog.querySelector('form');
     form.reset();removeGearPhotoOnSave=false;
     dialog.querySelector('#dialogTitle').textContent = index < 0 ? 'Add inventory item' : 'Edit inventory item';
     if (index >= 0) Object.entries(inventory[index]).forEach(([k,v]) => { if(form.elements[k] && k!=='photoId' && k!=='id' && k!=='gearPhoto') form.elements[k].value = v ?? ''; });
+    const previous=index>=0?inventory[index]:null;
+    const isCombo=newCombo||!!previous?.comboProfile||previous?.category===comboCategory;
+    configureComboEditor(form,isCombo,previous?.comboProfile);
+    if(isCombo)dialog.querySelector('#dialogTitle').textContent=index<0?'Add rod & reel combo':'Edit rod & reel combo';
     dialog.showModal();refreshGearPhotoEditor();
   }
   function buildGearPhotoRecord(previous,fields,removePhoto,newPhotoId){
@@ -2809,6 +2844,7 @@ const pompanoRigDemoHTML="\u003c!DOCTYPE html>\n\u003chtml lang=\"en\">\n\u003ch
     try{
       const fields=Object.fromEntries(['box','compartment','name','category','quantity','details','status'].map(k=>[k,form.elements[k].value.trim()]));
       if(!fields.name)return;
+      if(comboEditorMode){fields.category=comboCategory;fields.comboProfile=buildComboProfile(form);if(!fields.comboProfile.rodModel||!fields.comboProfile.reelModel){alert('Enter the rod and reel models.');return;}}
       if(file){const blob=await compressPhoto(file);newPhotoId='gear-photo-'+Date.now()+'-'+Math.random().toString(36).slice(2);await photoPut(newPhotoId,blob);}
       const updated=buildGearPhotoRecord(previous,fields,removePhoto,newPhotoId);
       if(index<0)updated.id='gear-item-'+Date.now();
@@ -2824,6 +2860,7 @@ const pompanoRigDemoHTML="\u003c!DOCTYPE html>\n\u003chtml lang=\"en\">\n\u003ch
     }finally{saveButton.disabled=false;gearPhotoInput.disabled=false;removeGearPhotoButton.disabled=false;cancelButton.disabled=false;dialog.removeEventListener('cancel',preventClose);}
   });
   document.getElementById('addItem').addEventListener('click', () => openEditor());
+  document.getElementById('addRodReelCombo').addEventListener('click',()=>openEditor(-1,true));
   listEl.addEventListener('click', event => {
     const edit = event.target.closest('[data-edit]');
     const del = event.target.closest('[data-delete]');
