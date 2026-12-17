@@ -1195,36 +1195,6 @@ data-search="castpoint lure selection field guide lures artificial bait lure cho
     </div>
     <p id="recommendationLocationNote" class="small-note" role="status">Fishing location: Not selected. Choose a spot on the map to include location context.</p>
     <div id="recommendationContextSummary" class="small-note" role="status" aria-live="polite"></div>
-    <details id="recommendationConditions" style="margin:12px 0">
-      <summary><strong>Water and weather conditions</strong></summary>
-      <p class="small-note">Enter what you know about the water at your fishing spot. Unknown is a valid choice. Weather and marine estimates are linked when available.</p>
-      <div class="form-grid" style="margin:10px 0">
-        <label for="recommendationWaterTemp">Water temperature (°F)
-          <input id="recommendationWaterTemp" type="number" min="28" max="120" step="0.1" inputmode="decimal" placeholder="Unknown / automatic">
-        </label>
-        <label for="recommendationClarity">Water clarity
-          <select id="recommendationClarity"><option value="">Unknown</option><option value="clear">Clear</option><option value="slightly-stained">Slightly stained</option><option value="stained">Stained</option><option value="muddy">Muddy</option></select>
-        </label>
-        <label for="recommendationDepth">Fishing depth (ft)
-          <input id="recommendationDepth" type="number" min="0" max="36000" step="any" inputmode="decimal" placeholder="Unknown">
-        </label>
-        <label for="recommendationCurrent">Current at fishing spot
-          <select id="recommendationCurrent"><option value="">Unknown</option><option value="none">Still / slack</option><option value="light">Light</option><option value="moderate">Moderate</option><option value="strong">Strong</option></select>
-        </label>
-        <label for="recommendationBottom">Bottom composition
-          <select id="recommendationBottom"><option value="">Unknown</option><option value="sand">Sand</option><option value="mud">Mud / silt</option><option value="rock">Rock / gravel</option><option value="shell">Shell / oyster</option><option value="vegetation">Vegetation</option><option value="mixed">Mixed</option></select>
-        </label>
-        <label for="recommendationSeasonal">Local seasonal pattern
-          <select id="recommendationSeasonal"><option value="">Unknown / varies</option><option value="warming">Warming water</option><option value="warm">Sustained warm water</option><option value="cooling">Cooling water</option><option value="cold">Sustained cold water</option></select>
-        </label>
-      </div>
-      <p id="recommendationConditionDateNote" class="small-note" role="status"></p>
-      <p id="recommendationAutomaticData" class="small-note" role="status" aria-live="polite"></p>
-      <p id="recommendationWaterSummary" class="small-note" role="status" aria-live="polite"></p>
-      <p id="recommendationDataWarning" class="small-note" role="status"></p>
-      <button type="button" class="action secondary" id="recommendationClearConditions">Clear water observations</button>
-      <p class="small-note">Marine surface estimates may differ from water at your hook. Air temperature is not water temperature; gauge height is not fishing depth, and streamflow is not current speed.</p>
-    </details>
     <button type="button" class="action" id="recommendationOpenBait" disabled>View species bait reference</button>
     <p class="small-note">Species water categories are general habitat classifications, not confirmation that a species occurs at this location. Check local availability and fishing regulations.</p>
   </details>
@@ -3442,9 +3412,7 @@ const pompanoRigDemoHTML="\u003c!DOCTYPE html>\n\u003chtml lang=\"en\">\n\u003ch
   let fishingMode='freshwater';
   let recommendationContextReady=false;
   function setFishingMode(mode){
-    const changed=fishingMode!==mode;
     fishingMode=mode;
-    if(changed&&recommendationContextReady)clearRecommendationObservations();
     const fresh=mode==='freshwater';
     const freshwaterPanel=document.getElementById('freshwaterConditions');
     const surfPanel=document.getElementById('surfConditions');
@@ -3491,11 +3459,6 @@ const pompanoRigDemoHTML="\u003c!DOCTYPE html>\n\u003chtml lang=\"en\">\n\u003ch
   const recommendationCatalog=baitSpeciesCatalog.filter(item=>!baitSpeciesIsReference(item)).slice().sort((a,b)=>a.common.localeCompare(b.common));
   const recommendationById=new Map(recommendationCatalog.map(item=>[item.id,item]));
 
-  function recommendationNumber(raw,min,max){
-  if(raw==null||String(raw).trim()==='')return null;
-  const n=Number(raw);
-  return Number.isFinite(n)&&n>=min&&n<=max?n:null;
-}
   function recommendationSamePlace(data,location){
   return !!(data&&location&&Number.isFinite(data.latitude)&&Number.isFinite(data.longitude)&&Math.abs(data.latitude-location.lat)<0.00001&&Math.abs(data.longitude-location.lon)<0.00001);
 }
@@ -3511,34 +3474,15 @@ const pompanoRigDemoHTML="\u003c!DOCTYPE html>\n\u003chtml lang=\"en\">\n\u003ch
   const sea=currentDay&&water==='saltwater'&&recommendationSamePlace(marine,location)&&marine.localDate===date&&Number.isFinite(marine.temperatureF)?marine:null;
   return {currentWeather,tripForecast,sea};
 }
-  const recommendationObservationIds=['recommendationWaterTemp','recommendationClarity','recommendationDepth','recommendationCurrent','recommendationBottom','recommendationSeasonal'];
   let recommendationWeather=null,recommendationMarine=null,recommendationForecast=null;
-  function clearRecommendationObservations(){recommendationObservationIds.forEach(id=>{document.getElementById(id).value='';});}
-  function recommendationOption(id){const el=document.getElementById(id);return el.value?{value:el.value,label:el.selectedOptions[0]?.textContent||el.value,source:'Angler observation'}:null;}
   function updateRecommendationConditions(){
     const dateInput=document.getElementById('conditionDate'),now=new Date(),localToday=new Date(now.getTime()-now.getTimezoneOffset()*60000).toISOString().slice(0,10);
     const date=dateInput.value||localToday;
     const data=recommendationDataForTrip({location:recommendationContext.location,water:recommendationContext.water,date,localToday,weather:recommendationWeather,forecast:recommendationForecast,marine:recommendationMarine});
-    const temperatureInput=document.getElementById('recommendationWaterTemp'),depthInput=document.getElementById('recommendationDepth');
-    const temp=recommendationNumber(temperatureInput.value,28,120),depth=recommendationNumber(depthInput.value,0,36000);
-    const invalidTemp=temperatureInput.validity.badInput||(temperatureInput.value!==''&&temp===null);
-    const invalidDepth=depthInput.validity.badInput||(depthInput.value!==''&&depth===null);
-    const waterTemperature=temp!==null?{value:temp,source:'Angler observation / estimate'}:!invalidTemp&&data.sea?{value:data.sea.temperatureF,source:'Open-Meteo modeled sea surface temperature',observedAt:data.sea.capturedAt}:null;
-    recommendationContext.conditions={date,calendarSeason:recommendationDateSeason(date),waterTemperature,depth:depth!==null?{value:depth,source:'Angler observation / estimate'}:null,clarity:recommendationOption('recommendationClarity'),current:recommendationOption('recommendationCurrent'),bottom:recommendationOption('recommendationBottom'),seasonalPattern:recommendationOption('recommendationSeasonal'),weather:data.currentWeather,forecast:data.tripForecast};
-    const x=recommendationContext.conditions;
-    document.getElementById('recommendationConditionDateNote').textContent='Trip date: '+date+' · Calendar season: '+(x.calendarSeason||'Unknown')+'. Local water temperatures and seasonal patterns vary across the country.';
-    const pieces=[];
-    const fmtVal=(n,unit)=>Number.isFinite(n)?Math.round(n*10)/10+unit:null;
-    if(data.currentWeather){const w=data.currentWeather;pieces.push('Current weather model: '+[fmtVal(w.temperatureF,'°F air'),fmtVal(w.windMph,' mph wind'),w.pressureTrend&&w.pressureTrend!=='Unavailable'?'pressure '+w.pressureTrend.toLowerCase():null,fmtVal(w.pressureHpa,' hPa')].filter(Boolean).join(' · ')+' (not water readings).');}
-    if(data.tripForecast){const f=data.tripForecast;pieces.push('Selected-date forecast: '+[fmtVal(f.minF,'°F low'),fmtVal(f.maxF,'°F high'),fmtVal(f.windMph,' mph max wind'),fmtVal(f.rainChance,'% rain chance')].filter(Boolean).join(' · ')+'.');}
-    if(data.sea)pieces.push('Modeled sea surface temperature: '+fmtVal(data.sea.temperatureF,'°F')+'; not a direct measurement at your fishing spot.');
-    document.getElementById('recommendationAutomaticData').textContent=pieces.length?pieces.join(' '):'Automatic weather / water estimates: unavailable for this selected location and date. Load a location or check the trip forecast. No missing values are estimated.';
-    const observations=[x.waterTemperature?'Water temperature '+x.waterTemperature.value+'°F ('+x.waterTemperature.source+')':null,x.clarity?'Clarity '+x.clarity.label:null,x.depth?'Depth '+x.depth.value+' ft':null,x.current?'Current '+x.current.label:null,x.bottom?'Bottom '+x.bottom.label:null,x.seasonalPattern?'Seasonal pattern '+x.seasonalPattern.label:null].filter(Boolean);
-    document.getElementById('recommendationWaterSummary').textContent=observations.length?observations.join(' · '):'Water observations: unknown.';
-    document.getElementById('recommendationDataWarning').textContent=[invalidTemp?'Water temperature must be between 28 and 120°F. Invalid entry is excluded.':null,invalidDepth?'Fishing depth must be between 0 and 36,000 ft. Invalid entry is excluded.':null,'Unspecified water conditions remain unknown.'].filter(Boolean).join(' ');
+    const waterTemperature=data.sea?{value:data.sea.temperatureF,source:'Open-Meteo modeled sea surface temperature',observedAt:data.sea.capturedAt}:null;
+    // Unknown site-specific observations stay unknown. Historical catch-log records are not current conditions.
+    recommendationContext.conditions={date,calendarSeason:recommendationDateSeason(date),waterTemperature,depth:null,clarity:null,current:null,bottom:null,seasonalPattern:null,weather:data.currentWeather,forecast:data.tripForecast};
   }
-  recommendationObservationIds.forEach(id=>{const el=document.getElementById(id);el.addEventListener(el.tagName==='SELECT'?'change':'input',updateRecommendationConditions);});
-  document.getElementById('recommendationClearConditions').addEventListener('click',()=>{clearRecommendationObservations();updateRecommendationConditions();});
   const recommendationContext={environment:'',location:null,species:null,water:'freshwater'};
   function recommendationSpeciesAllowed(item,mode){
   if(!item)return false;
@@ -3826,12 +3770,9 @@ const pompanoRigDemoHTML="\u003c!DOCTYPE html>\n\u003chtml lang=\"en\">\n\u003ch
     return null;
   }
   async function loadConditions(lat,lon,label,modeHint='') {
-    const previousLocation=conditionCoords;
-    const locationChanged=!!previousLocation&&(Math.abs(previousLocation.lat-lat)>=0.00001||Math.abs(previousLocation.lon-lon)>=0.00001);
     conditionCoords={lat,lon,label};
     if(recommendationContextReady){
       recommendationWeather=null;recommendationMarine=null;recommendationForecast=null;
-      if(locationChanged)clearRecommendationObservations();
       updateRecommendationContext();
     }
     updateCastPointRadar(lat,lon);
@@ -4487,7 +4428,6 @@ const pompanoRigDemoHTML="\u003c!DOCTYPE html>\n\u003chtml lang=\"en\">\n\u003ch
   document.getElementById('bestWindowsButton').addEventListener('click',calculateBestWindows);
   document.getElementById('conditionForecast').addEventListener('click',loadTripForecast);
   conditionDate.addEventListener('change',()=>{
-    clearRecommendationObservations();
     updateRecommendationConditions();
     const d=conditionDate.value?new Date(conditionDate.value+'T12:00:00'):new Date();
     const label=d.toLocaleDateString([], {weekday:'long',month:'long',day:'numeric'});
