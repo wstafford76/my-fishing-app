@@ -2935,9 +2935,11 @@ const pompanoRigDemoHTML="\u003c!DOCTYPE html>\n\u003chtml lang=\"en\">\n\u003ch
     const cat=overview||inventorySection==='combos'?'all':categoryEl.value;
     const filtered=inventory.map((item,index)=>({item,index})).filter(({item})=>{
       if(!scope.includes(item))return false;
-      const text=(Object.values(item).join(' ')+' '+comboSummary(item.comboProfile).join(' ')).toLowerCase();
+      const flatten=value=>value==null?'':typeof value==='object'?Object.values(value).map(flatten).join(' '):String(value);
+      const text=(flatten(item)+' '+comboSummary(item.comboProfile).join(' ')).toLowerCase();
       return (!q||q.split(/\s+/).every(word=>text.includes(word)))&&(cat==='all'||item.category===cat);
     });
+    if(overview&&q){const score=item=>{const fields=[item.name,item.comboProfile?.rodModel,item.comboProfile?.reelModel,item.rodModel,item.reelModel,item.brand,item.make,item.model].map(v=>String(v??'').toLowerCase());const words=q.split(/\s+/);return words.every(w=>fields.some(f=>f.split(/[^a-z0-9]+/).includes(w)))?2:words.every(w=>fields.some(f=>f.includes(w)))?1:0;};filtered.sort((a,b)=>score(b.item)-score(a.item));}
     if(!showResults){listEl.hidden=true;listEl.replaceChildren();inventoryPaginationEl.hidden=true;inventoryCountEl.hidden=!byStorage;inventoryCountEl.textContent=byStorage?'Choose a storage location to browse its contents.':'';return;}
     const pages=Math.max(1,Math.ceil(filtered.length/inventoryPageSize));inventoryPage=Math.max(0,Math.min(inventoryPage,pages-1));
     const start=inventoryPage*inventoryPageSize,pageItems=filtered.slice(start,start+inventoryPageSize);
