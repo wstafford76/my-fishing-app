@@ -853,7 +853,7 @@ body,main.wrap,.app-header,#homePanel{min-width:0;max-width:100%}
   </div>
   <details class="log-form" id="anglerExperiencePanel" style="margin:14px 0">
     <summary><strong>Angler experience preferences</strong> <span id="anglerExperienceCurrent" aria-live="polite">— Standard</span></summary>
-    <p class="small-note">Optional. Choose how rig guides present instructions. All information and tools remain available in every mode.</p>
+    <p class="small-note">Optional. Choose how fishing guides, terminology and help present instructions. All information and tools remain available in every mode.</p>
     <label for="anglerExperienceSelect"><strong>Guide presentation</strong></label>
     <select id="anglerExperienceSelect" style="display:block;width:100%;max-width:360px;margin:8px 0">
       <option value="standard">Standard (default)</option>
@@ -1057,6 +1057,7 @@ data-search="castpoint lure selection field guide lures artificial bait lure cho
   <div id="fundamentalsView" hidden>
     <button type="button" class="action secondary guide-back" id="backFromFundamentals">← Fishing Guides</button>
     <h2>Fishing Fundamentals</h2><p class="small-note">Learn the basics. Refine your techniques. Find the right equipment.</p>
+    <p id="experienceFundamentalsNote" class="small-note" hidden></p>
     <label for="fundamentalsSearch">Search fundamentals</label><input class="search" id="fundamentalsSearch" type="search" placeholder="Search topics…" style="width:100%;margin:8px 0 12px">
     <p id="fundamentalsStatus" class="small-note" role="status">10 topics</p><div class="grid" id="fundamentalsTopics"><article class="card fundamental-topic" data-keywords="rod reel spinning baitcasting conventional drag spooling"><h3>Rods &amp; Reels</h3><p>Rod power, action, reel types and setup</p><button class="open" type="button" data-app-guide-url="assets/guides/fundamentals-rods-reels.html">Open guide</button><button class="open" type="button" data-app-guide-url="assets/guides/fundamentals-spooling-drag.html" style="margin-top:8px">Spooling &amp; drag</button></article>
 <article class="card fundamental-topic" data-keywords="braid mono fluorocarbon wire leader"><h3>Line &amp; Leaders</h3><p>Line materials, strength and leader selection</p><button class="open" type="button" data-app-guide-url="assets/guides/fundamentals-line-leaders.html">Open guide</button></article>
@@ -1164,6 +1165,14 @@ data-search="castpoint lure selection field guide lures artificial bait lure cho
     <button class="action secondary" id="surfMode" type="button" aria-pressed="false">Saltwater</button>
   </div>
   <p id="fishingModeNote" class="small-note">Freshwater mode: weather, pressure, daylight, and nearby water monitoring.</p>
+  <details class="log-form" id="experienceConditionHelp" style="margin:12px 0">
+    <summary><strong>How to read fishing conditions</strong></summary>
+    <p class="small-note"><strong>Weather:</strong> Review wind, gusts, precipitation and air temperature before deciding when and where to fish.</p>
+    <p class="small-note"><strong>Water:</strong> For saltwater, compare tide predictions, wave conditions and available current estimates. For freshwater, review available monitoring-station readings and local water movement. A forecast or distant station is not a measurement at your exact fishing spot.</p>
+    <p class="small-note"><strong>Pressure:</strong> The trend is a clue to changing weather, not a direct measure of fish activity.</p>
+    <p class="small-note"><strong>Fishing windows:</strong> Compare the forecast condition scores, not probabilities of catching fish. Missing readings are not zero.</p>
+    <button type="button" class="action secondary" data-open-panel="helpPanel">More about fishing conditions</button>
+  </details>
   <section id="locationDashboard" class="location-dashboard" aria-label="Fishing weather dashboard" hidden>
     <div class="dashboard-top">
       <div><div class="dashboard-kicker">Field conditions</div><div id="dashboardPlace" class="dashboard-place">Selected location</div></div>
@@ -4896,7 +4905,45 @@ const pompanoRigDemoHTML="\u003c!DOCTYPE html>\n\u003chtml lang=\"en\">\n\u003ch
 (function(){
   const key='moduscast.anglerExperience.v1';
   const modes={standard:'Standard',beginner:'Beginner',intermediate:'Intermediate',experienced:'Experienced'};
-  const descriptions={standard:'The existing balanced guide layout, with the overview and first rigging step open.',beginner:'Start with the quick overview and expanded rigging instructions.',intermediate:'Start with the quick overview and open each rigging step as needed.',experienced:'Start with a compact, expandable overview and collapsed rigging steps; all details remain available.'};
+  const descriptions={standard:'The existing balanced guide layout and default reference sections.',beginner:'Expanded rig instructions, terminology and introductory help; the first reference sections are open.',intermediate:'Quick rig overviews and the first reference section open; expand more details as needed.',experienced:'Compact rig overviews and collapsed reference sections; all details and tools remain available.'};
+  function initialOpen(mode,index,original,beginnerLimit=2,intermediateLimit=1){
+  if(mode==='beginner')return index<beginnerLimit;
+  if(mode==='intermediate')return index<intermediateLimit;
+  if(mode==='experienced')return false;
+  return original;
+}
+  // Preserve the original Standard layout and only reset defaults when the mode changes.
+  const originalDetails=new WeakMap();
+  function applyDetails(nodes,mode,beginnerLimit=2,intermediateLimit=1){
+    Array.from(nodes).forEach((detail,index)=>{
+      if(!originalDetails.has(detail))originalDetails.set(detail,detail.open);
+      detail.open=initialOpen(mode,index,originalDetails.get(detail),beginnerLimit,intermediateLimit);
+    });
+  }
+  const frame=document.getElementById('appGuideFrame');
+  function applyFundamentalsFrame(){
+    try{
+      const doc=frame.contentDocument;
+      if(!doc||!/^fundamentals-[a-z-]+\.html$/.test(new URL(doc.URL).pathname.split('/').pop()))return;
+      // Only native reference accordions, never calculators, selectors or animations.
+      applyDetails(doc.querySelectorAll('main details'),window.moduscastAnglerExperience);
+    }catch(e){/* An inaccessible or unloaded document retains its original presentation. */}
+  }
+  frame.addEventListener('load',applyFundamentalsFrame);
+  function applyScreenPreferences(mode){
+    const conditionHelp=document.getElementById('experienceConditionHelp');
+    conditionHelp.open=mode==='beginner';
+    document.getElementById('experienceFundamentalsNote').textContent={
+      standard:'',beginner:'Choose a topic. The first reference sections open automatically; more instructions are always available.',
+      intermediate:'Choose a topic. The first reference section opens automatically; expand other details as needed.',
+      experienced:'Reference sections start collapsed for quick access to selectors and specifications. Expand any section for more detail.'
+    }[mode];
+    document.getElementById('experienceFundamentalsNote').hidden=mode==='standard';
+    document.querySelectorAll('#helpPanel > .log-form').forEach(group=>applyDetails(group.querySelectorAll(':scope > details'),mode));
+    applyDetails(document.querySelectorAll('#knotGuideView .knot-entry'),mode,3,1);
+    applyFundamentalsFrame();
+  }
+
   const select=document.getElementById('anglerExperienceSelect');
   const current=document.getElementById('anglerExperienceCurrent');
   const description=document.getElementById('anglerExperienceDescription');
@@ -4908,6 +4955,7 @@ const pompanoRigDemoHTML="\u003c!DOCTYPE html>\n\u003chtml lang=\"en\">\n\u003ch
     select.value=value;
     current.textContent='— '+modes[value];
     description.textContent=descriptions[value];
+    applyScreenPreferences(value);
   }
   apply(mode);
   select.addEventListener('change',function(){
