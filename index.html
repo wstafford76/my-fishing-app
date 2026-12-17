@@ -1188,7 +1188,7 @@ data-search="castpoint lure selection field guide lures artificial bait lure cho
     <p class="small-note">Choose how you plan to fish and your target species. The map supplies your fishing location automatically, when selected. Guidance is general unless location-specific information is verified.</p>
     <div class="form-grid">
       <label for="recommendationEnvironment">Fishing environment
-        <select id="recommendationEnvironment"><option value="">Choose an environment</option><option value="surf">Surf</option><option value="pier">Pier</option><option value="jetty">Jetty</option><option value="bank">Bank / shoreline</option><option value="pond">Pond</option><option value="lake">Lake</option><option value="river">River / creek</option><option value="kayak">Kayak</option><option value="boat">Boat</option></select>
+        <select id="recommendationEnvironment"><option value="">Choose an environment</option></select>
       </label>
       <label for="recommendationSpecies">Target species
         <select id="recommendationSpecies"><option value="">Choose a target species</option></select>
@@ -3441,11 +3441,18 @@ const pompanoRigDemoHTML="\u003c!DOCTYPE html>\n\u003chtml lang=\"en\">\n\u003ch
   if(water==='brackish')return 'variable';
   return water===(mode==='freshwater'?'freshwater':'saltwater')?'match':'mismatch';
 }
-  function environmentNote(environment,mode){
-  if(environment==='surf'&&mode==='freshwater')return 'Surf usually refers to coastal fishing here. Check whether Saltwater is more appropriate for your trip.';
-  if((environment==='pond'||environment==='lake')&&mode==='surf')return 'Ponds and lakes are often freshwater, but some are saline or brackish. Confirm the actual water type.';
-  return '';
+  function environmentOptions(mode){
+  return mode==='freshwater'
+    ?[['bank','Bank / shoreline'],['pond','Pond'],['lake','Lake / reservoir'],['river','River / creek'],['pier','Pier / dock'],['kayak','Kayak'],['boat','Boat']]
+    :[['surf','Surf'],['pier','Pier / dock'],['jetty','Jetty'],['bank','Bank / shoreline'],['bay','Bay / estuary'],['marsh','Marsh / tidal creek'],['flats','Flats'],['kayak','Kayak'],['boat','Boat']];
 }
+  function renderRecommendationEnvironment(){
+    const current=recommendationEnvironment.value;
+    const eligible=environmentOptions(fishingMode);
+    recommendationEnvironment.replaceChildren(new Option('Choose an environment',''));
+    eligible.forEach(([value,label])=>recommendationEnvironment.append(new Option(label,value)));
+    recommendationEnvironment.value=eligible.some(([value])=>value===current)?current:'';
+  }
   const recommendationEnvironment=document.getElementById('recommendationEnvironment');
   const recommendationSpecies=document.getElementById('recommendationSpecies');
   const recommendationContextSummary=document.getElementById('recommendationContextSummary');
@@ -3474,14 +3481,13 @@ const pompanoRigDemoHTML="\u003c!DOCTYPE html>\n\u003chtml lang=\"en\">\n\u003ch
   function updateRecommendationContext(){
     const selected=recommendationById.get(recommendationSpecies.value)||null;
     const item=recommendationSpeciesAllowed(selected,fishingMode)?selected:null;
-    recommendationContext.environment=recommendationEnvironment.value;
+    recommendationContext.environment=environmentOptions(fishingMode).some(([value])=>value===recommendationEnvironment.value)?recommendationEnvironment.value:'';
     recommendationContext.location=conditionCoords&&Number.isFinite(conditionCoords.lat)&&Number.isFinite(conditionCoords.lon)?{lat:conditionCoords.lat,lon:conditionCoords.lon,label:conditionCoords.label||'Selected fishing spot'}:null;
     document.getElementById('recommendationLocationNote').textContent=recommendationContext.location?'Fishing location: '+recommendationContext.location.label+' · Map location linked automatically. Regional recommendations are not yet verified.':'Fishing location: Not selected. Choose a spot on the map to include location context.';
     recommendationContext.species=item;
     recommendationContext.water=fishingMode==='freshwater'?'freshwater':'saltwater';
     const complete=!!(recommendationContext.environment&&item);
     const messages=[(complete?'Trip setup selected':'Select environment and target species')+' · '+(recommendationContext.water==='freshwater'?'Freshwater':'Saltwater')];
-    const envNote=environmentNote(recommendationContext.environment,fishingMode);if(envNote)messages.push(envNote);
     if(item){
       const compatibility=waterCompatibility(item.water,fishingMode);
       if(compatibility==='mismatch')messages.push('The selected species is normally categorized as '+item.water+'. Confirm the water type and local habitat before using species guidance.');
@@ -3491,7 +3497,7 @@ const pompanoRigDemoHTML="\u003c!DOCTYPE html>\n\u003chtml lang=\"en\">\n\u003ch
     recommendationContextSummary.textContent=messages.join(' ');
     recommendationOpenBait.disabled=!item;
   }
-  function refreshRecommendationWater(){renderRecommendationSpecies();updateRecommendationContext();}
+  function refreshRecommendationWater(){renderRecommendationEnvironment();renderRecommendationSpecies();updateRecommendationContext();}
   [recommendationEnvironment,recommendationSpecies].forEach(control=>control.addEventListener('change',updateRecommendationContext));
 
   recommendationOpenBait.addEventListener('click',()=>{
