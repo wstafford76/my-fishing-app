@@ -2187,6 +2187,42 @@ const pompanoRigDemoHTML="\u003c!DOCTYPE html>\n\u003chtml lang=\"en\">\n\u003ch
   }
   let activeRigKey=null;
   let activeRigComponent=0;
+  // CP-070 step 1: optional, read-only component-type inventory lookup.
+  const cp070RigRequirements={"surf-fish-finder":[["Main line","mainline"],["Sliding sinker clip","slide"],["Protective bead","bead"],["Barrel swivel","swivel"],["Leader","leader"],["Circle hook","circle"],["Anchoring surf sinker","anchor"]],"carolina-rig":[["Main line","mainline"],["Sliding egg sinker","egg"],["Protective bead","bead",true],["Barrel swivel","swivel"],["Leader","leader"],["Bait hook","baitHook"]],"texas-rig":[["Main line","mainline"],["Bullet worm sinker","bullet"],["Offset / EWG worm hook","wormHook"],["Soft-plastic worm or creature bait","plastic"],["Sinker stop","stop",true],["Leader","leader",true]]};
+  function cp070Match(items,type){
+ const patterns={mainline:/\b(braid(?:ed)?|monofilament|main\s*line|mono line|fishing line)\b/i,slide:/\b(sinker slides?|fish[ -]?finder slides?|sinker slider|sliding sinker clips?)\b/i,bead:/\b(?:fishing |rig |plastic |glass |protective |clear |red )?beads?\b/i,swivel:/\bbarrel swivels?\b/i,leader:/\b(?:leader|leader material)\b/i,circle:/\bcircle(?:[- ]style)?(?:\s+(?:bait|sea|fishing))?\s+hooks?\b/i,anchor:/\b(?:sputnik|spider|grapnel|surf claw|pyramid)\b.*\b(?:sinker|weight)s?\b|\b(?:sinker|weight)s?\b.*\b(?:sputnik|spider|grapnel|surf claw|pyramid)\b/i,egg:/\begg (?:sinker|weight)s?\b/i,baitHook:/\b(?:circle(?:[- ]style)?(?:\s+(?:bait|sea|fishing))?|kahle|octopus|live[ -]?bait|bait)\s+hooks?\b/i,bullet:/\bbullet\b.*\b(?:sinker|weight)s?\b/i,wormHook:/\b(?:offset|ewg|wide[ -]?gap|worm)\b.*\bhooks?\b/i,plastic:/\b(?:worm|worms|senko|creature|beaver|craw|crawfish)\b/i,stop:/\bsinker stops?\b/i};
+ return (Array.isArray(items)?items:[]).filter(item=>{
+  if(!item||!patterns[type])return false;
+  const name=String(item.name||"");const category=String(item.category||"");
+  if(/\b(?:practice|tool|accessories)\b/i.test(category)&&!["bead","stop","slide"].includes(type))return false;
+  if(type==="mainline"&&/\bleader\b/i.test(name))return false;
+  if(type==="plastic"&&!/\bsoft bait/i.test(category))return false;
+  if(type==="wormHook"&&/\b(?:circle|wacky|drop[ -]?shot)\b/i.test(name))return false;
+  if(type==="bead"&&/\b(?:stop|tool|rattle|assembly)\b/i.test(name))return false;
+  return patterns[type].test(name);
+ }).map(item=>{
+  const quantity=String(item.quantity??"").trim();const n=quantity.match(/^\d+(?:\.\d+)?(?:\s+(?:packages?|packs?|spools?|pieces?|pcs?|units?))?$/i);
+  const count=n?parseFloat(quantity):null;
+  const uncertain=/\b(?:unknown|unverified|estimated|needs verification|quantity not counted)\b/i.test(String(item.status||"")+" "+String(item.details||""));
+  return {name:String(item.name||"Unnamed item"),details:String(item.details||""),location:[item.box,item.compartment].filter(Boolean).join(" · "),quantity,count,uncertain};
+ }).filter(item=>item.count!==0).sort((a,b)=>Number(b.count!==null&&!b.uncertain)-Number(a.count!==null&&!a.uncertain));
+}
+  function cp070RenderRigInventory(key,container){
+    const requirements=cp070RigRequirements[key];if(!requirements||!container)return;
+    const details=document.createElement('details');details.className='rig-guide-section';const summary=document.createElement('summary');summary.textContent='Check my tackle';summary.style.cursor='pointer';summary.style.fontWeight='700';details.append(summary);
+    const intro=document.createElement('p');intro.className='small-note';intro.textContent='Compare this rig with the tackle recorded on this device. A type match does not confirm the size, strength, condition or suitability for your target fish.';details.append(intro);
+    const output=document.createElement('div');details.append(output);
+    function refresh(){output.replaceChildren();requirements.forEach(([label,type,optional])=>{
+      const matches=cp070Match(inventory,type);const row=document.createElement('div');row.style.borderTop='1px solid var(--line)';row.style.padding='10px 0';
+      const heading=document.createElement('strong');heading.textContent=label+(optional?' (optional)':'');row.append(heading);
+      const status=document.createElement('p');status.style.margin='4px 0';status.textContent=matches.some(x=>x.count!==null&&!x.uncertain)?'Recorded type match — check specifications':matches.length?'Recorded — confirm quantity or details':'Not found in inventory';row.append(status);
+      matches.slice(0,3).forEach(match=>{const p=document.createElement('p');p.className='small-note';p.style.margin='4px 0';p.textContent=match.name+(match.details?' — '+match.details:'')+(match.location?' · '+match.location:'')+' · Qty: '+(match.quantity||'not recorded');row.append(p);});
+      if(matches.length>3){const p=document.createElement('p');p.className='small-note';p.textContent='+'+(matches.length-3)+' more recorded items in Tackle Inventory';row.append(p);}output.append(row);
+    });}
+    details.addEventListener('toggle',()=>{if(details.open)refresh();});
+    const note=document.createElement('p');note.className='small-note';note.textContent='Items not found may still be owned. Confirm your actual supplies before fishing; no purchase is required.';details.append(note);
+    const action=container.querySelector(':scope > .rig-mobile-cta');if(action)action.before(details);else container.append(details);
+  }
   function openRigGuide(key){
     const g=rigGuideData[key],x=rigGuideEnhancements[key]; if(!g||!x)return;
     activeRigKey=key;activeRigComponent=0;rigGuideView.classList.remove('rig-mobile-pilot');
@@ -2569,6 +2605,7 @@ const pompanoRigDemoHTML="\u003c!DOCTYPE html>\n\u003chtml lang=\"en\">\n\u003ch
       if(lesson){if(quickAction)quickAction.before(lesson);else quickView.append(lesson);}
       if(termMarkup){if(quickAction)quickAction.insertAdjacentHTML('beforebegin',termMarkup);else quickView.insertAdjacentHTML('beforeend',termMarkup);}
     }
+    cp070RenderRigInventory(key,quickView||fullView);
     rigGuideView.hidden=false;document.body.style.overflow='hidden';rigGuideView.scrollTop=0;
   }
   function closeRigGuide(){const activeAnimation=rigGuideContent.querySelector('#wackyRigAnimation, #sabikiRigAnimation, #slipBobberAnimation, #freeLineLiveBaitAnimation, #texasRigAnimation, #dropShotRigAnimation, #castRetrieveLureAnimation, #carolinaRigAnimation, #surfFishFinderAnimation, #softPlasticAnimation, #poppingCorkAnimation, #pompanoRigAnimation, #knockerRigAnimation');activeAnimation?._stopAnimation?.();if(activeAnimation)activeAnimation.dataset.ready='';rigGuideView.hidden=true;document.body.style.overflow='';activeRigKey=null;}
