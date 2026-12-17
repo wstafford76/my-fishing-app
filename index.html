@@ -893,6 +893,8 @@ body,main.wrap,.app-header,#homePanel{min-width:0;max-width:100%}
     <button class="home-action-card" type="button" data-open-panel="baitPanel">
       <span class="home-card-icon" aria-hidden="true"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M8 31c8-11 23-15 37-7l11 7-11 9C31 48 16 43 8 31Z" fill="#153650" stroke="#d7a83d" stroke-width="2.8" stroke-linejoin="round"/><path d="m8 31-6-8v16Z" fill="#d7a83d" stroke="#fff2c8" stroke-width="1.5"/><circle cx="43" cy="29" r="2.5" fill="#fff2c8"/><path d="M27 23c-2 5-2 11 0 16" stroke="#d7a83d" stroke-width="2"/><path d="M34 42c2 5 7 7 11 5" fill="none" stroke="#d7a83d" stroke-width="2.5" stroke-linecap="round"/><path d="M49 8v8m-4-4h8" stroke="#d7a83d" stroke-width="2.5" stroke-linecap="round"/><path d="M51 15c0 7-4 9-8 9" fill="none" stroke="#f8e6b0" stroke-width="2"/><path d="M43 24c-2 1-2 4 0 5 2 1 4-1 3-3" fill="none" stroke="#d7a83d" stroke-width="2.5" stroke-linecap="round"/></svg></span><span class="home-card-title">What are they biting?</span><span class="home-card-copy">Find natural forage and recommended baits for your target fish.</span><span class="home-card-link">Find the right bait →</span>
     </button>
+    <button class="home-action-card" type="button" data-app-guide-url="assets/guides/fundamentals-reading-conditions.html" data-guide-title="How to Read Fishing Conditions"><span class="home-card-icon" aria-hidden="true"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M9 44h46M11 34c7-7 15-7 22 0s15 7 22 0M11 48c7-7 15-7 22 0s15 7 22 0" fill="none" stroke="#d7a83d" stroke-width="3" stroke-linecap="round"/><circle cx="23" cy="20" r="9" fill="#d7a83d"/><path d="M23 4v4M7 20h4M35 20h4M12 9l3 3M34 9l-3 3" stroke="#f8e6b0" stroke-width="2.5" stroke-linecap="round"/></svg></span><span class="home-card-title">How to Read Fishing Conditions</span><span class="home-card-copy">Understand weather, tides, current, pressure and fishing-window scores.</span><span class="home-card-link">Open guide →</span></button>
+    <button class="home-action-card" type="button" data-app-guide-url="assets/guides/fundamentals-fishing-recommendations.html" data-guide-title="Fishing Recommendations"><span class="home-card-icon" aria-hidden="true"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="24" fill="#153650" stroke="#d7a83d" stroke-width="3"/><path d="m42 20-6 16-16 8 7-17Z" fill="#d7a83d" stroke="#fff2c8" stroke-width="2"/><circle cx="32" cy="32" r="3" fill="#10243a"/><path d="M32 8v6m0 36v6M8 32h6m36 0h6" stroke="#e8eff4" stroke-width="2"/></svg></span><span class="home-card-title">Fishing Recommendations</span><span class="home-card-copy">Find likely holding areas and choose a practical fishing approach.</span><span class="home-card-link">Open guide →</span></button>
   </div>
 
   <p class="home-footnote">Your fishing records and inventory are stored in this browser on this device. Export backups regularly to protect your data.</p>
@@ -1174,30 +1176,6 @@ data-search="castpoint lure selection field guide lures artificial bait lure cho
     <button class="action secondary" id="surfMode" type="button" aria-pressed="false">Saltwater</button>
   </div>
   <p id="fishingModeNote" class="small-note">Freshwater mode: weather, pressure, daylight, and nearby water monitoring.</p>
-  <details class="log-form" id="experienceConditionHelp" style="margin:12px 0">
-    <summary><strong>How to read fishing conditions</strong></summary>
-    <p class="small-note"><strong>Weather:</strong> Review wind, gusts, precipitation and air temperature before deciding when and where to fish.</p>
-    <p class="small-note"><strong>Water:</strong> For saltwater, compare tide predictions, wave conditions and available current estimates. For freshwater, review available monitoring-station readings and local water movement. A forecast or distant station is not a measurement at your exact fishing spot.</p>
-    <p class="small-note"><strong>Pressure:</strong> The trend is a clue to changing weather, not a direct measure of fish activity.</p>
-    <p class="small-note"><strong>Fishing windows:</strong> Compare the forecast condition scores, not probabilities of catching fish. Missing readings are not zero.</p>
-    <button type="button" class="action secondary" data-open-panel="helpPanel">More about fishing conditions</button>
-  </details>
-  <details class="log-form" id="recommendationTripSetup" style="margin:12px 0">
-    <summary><strong>Fishing recommendations — trip setup</strong></summary>
-    <p class="small-note">Choose how you plan to fish and your target species. The map supplies your fishing location automatically, when selected. Guidance is general unless location-specific information is verified.</p>
-    <div class="form-grid">
-      <label for="recommendationEnvironment">Fishing environment
-        <select id="recommendationEnvironment"><option value="">Choose an environment</option></select>
-      </label>
-      <label for="recommendationSpecies">Target species
-        <select id="recommendationSpecies"><option value="">Choose a target species</option></select>
-      </label>
-    </div>
-    <p id="recommendationLocationNote" class="small-note" role="status">Fishing location: Not selected. Choose a spot on the map to include location context.</p>
-    <div id="recommendationContextSummary" class="small-note" role="status" aria-live="polite"></div>
-    <button type="button" class="action" id="recommendationOpenBait" disabled>View species bait reference</button>
-    <p class="small-note">Species water categories are general habitat classifications, not confirmation that a species occurs at this location. Check local availability and fishing regulations.</p>
-  </details>
   <section id="locationDashboard" class="location-dashboard" aria-label="Fishing weather dashboard" hidden>
     <div class="dashboard-top">
       <div><div class="dashboard-kicker">Field conditions</div><div id="dashboardPlace" class="dashboard-place">Selected location</div></div>
@@ -1478,34 +1456,7 @@ data-search="castpoint lure selection field guide lures artificial bait lure cho
     </details>
   </div>
   
-  <div class="log-form">
-    <h3 style="color:var(--navy);margin:0 0 8px">Understanding Fishing Conditions</h3>
-    <details open><summary><strong>How Pressure Changes Can Affect Fishing</strong></summary>
-      <p class="small-note"><strong>What barometric pressure means:</strong> Barometric pressure is the weight of the air above you. ModusCast displays it in hectopascals (hPa), a unit used to measure air pressure. Pressure is one clue about changing weather—not a fish-activity meter, and no single pressure number reliably switches fish on or off.</p>
-      <p class="small-note"><strong>Understanding the 3-, 12-, and 24-hour changes:</strong> Each value compares current pressure with the reading from that many hours earlier. A positive number means pressure increased; a negative number means it decreased. The 3-hour change shows recent movement, 12 hours gives a half-day view, and 24 hours shows the broader daily trend. For example, −1.7 hPa over 3 hours means pressure fell 1.7 hPa during that period. Compare the time periods together rather than relying on one reading.</p>
-      <ul class="small-note">
-        <li><strong>Rising pressure:</strong> Often follows a front. Conditions may be clearing, but fish can be less active for a period after a strong front. Try slower presentations and work likely holding areas.</li>
-        <li><strong>Falling pressure:</strong> Can occur ahead of an approaching front. Fish may feed more actively during a stable, pre-front period, but worsening wind, rain, or rough water can outweigh that advantage.</li>
-        <li><strong>Steady pressure:</strong> Usually means fewer pressure-related changes. Focus more on tide or water movement, wind, light, water temperature, bait, and the seasonal pattern.</li>
-        <li><strong>Rapid change:</strong> A larger change over a short time is a stronger sign that weather is changing. Check the forecast and adjust for wind, storms, and safety before choosing a spot.</li>
-      </ul>
-      <p class="small-note"><strong>Practical takeaway:</strong> Use pressure to help recognize weather transitions and decide whether to speed up or slow down your presentation. Do not choose a trip based on pressure alone, and do not assume a rising or falling reading guarantees better fishing.</p>
-    </details>
-    <details><summary><strong>Wind speed and direction</strong></summary><p class="small-note">Wind can move bait, change surface conditions, and affect casting. In the surf, wind direction relative to the shoreline matters as much as speed. Strong onshore wind often makes the water rougher; sheltered shorelines may fish differently.</p></details>
-    <details><summary><strong>Wave height and period</strong></summary><p class="small-note">Wave height estimates the vertical size of waves. Wave period is the time between waves. Longer-period waves can carry more energy even when wave height looks similar. These are modeled estimates, not a measurement at your exact cast.</p></details>
-    <details><summary><strong>Tides</strong></summary><p class="small-note">Incoming tide is water moving toward higher tide; outgoing tide is moving toward lower tide. Current moving through cuts, passes, drains, and channels can concentrate bait and predators. The app uses the nearest available NOAA prediction station, which may not match the exact shoreline.</p></details>
-    <details><summary><strong>Water current direction and speed</strong></summary><p class="small-note">Current is water moving horizontally. Speed tells you how fast it is moving; direction tells you where it is flowing toward. The Tide &amp; Current Report uses Open-Meteo ocean-current model estimates (shown in mph and knots) at a broad grid of roughly 8 km. It is not a live measurement at your exact fishing spot, and local channels, guts, cuts, and shoreline seams can behave differently. NOAA tide predictions separately provide the expected high and low water times; a rising or falling tide does not guarantee the same current direction at every location.</p></details>
-    <details><summary><strong>Measured, modeled, and unverified map information</strong></summary><p class="small-note">Measured means a sensor reported data at its gauge or station. Predicted means a station's tide/current forecast. Modeled means a computer model estimates conditions across an area. Unverified means the app has no reliable data for that exact patch of water. A nearby station does not prove the current at your fishing spot, and the app does not draw guessed arrows between stations.</p></details>
-    <details><summary><strong>Freshwater flow rate and gauge height</strong></summary><p class="small-note">USGS streamflow (discharge) is the volume of water passing a point each second, usually shown in cubic feet per second (cfs). A higher cfs generally means more water moving through that river or creek, but it is not the speed of water at your exact bank spot. Gauge height is the water level at that monitoring station relative to its own reference gauge—not the depth of the lake. Lakes and ponds often have no current gauge; wind, inflowing creeks, dam releases, and outlets can still create localized movement. If no nearby gauge exists, the app will say so rather than invent a current reading.</p></details>
-    <details><summary><strong>Best Fishing Windows — How the Score Works</strong></summary>
-      <p class="small-note">Each time period starts with a neutral score of 50 points. ModusCast then adds points for forecast conditions that are generally more manageable for fishing and subtracts points for conditions that may make fishing more difficult. The final score is limited to 0–100. A higher score means the forecast looks more favorable compared with the other time periods for that date; it does not mean a fish is more likely to bite by that percentage.</p>
-      <p class="small-note"><strong>Weather points:</strong> Wind is one of the biggest factors. Lighter wind earns more points, while stronger wind lowers the score; the app uses different wind ranges for freshwater and saltwater. A gust forecast of 20 mph or more subtracts 10 points. Rain chances of 20% or less add 5 points, while chances above 50% subtract 8. Temperatures from 55° to 82°F add 4 points; temperatures below 40° or above 92°F subtract 5. A pressure rise of at least 0.5 hPa adds 4 points, while a drop of 0.7 hPa or more subtracts 3.</p>
-      <p class="small-note"><strong>Extra saltwater points:</strong> When marine forecast data is available, wave heights of 2 feet or less add 10 points; higher waves add fewer points or subtract points as conditions get rougher. Wave periods from 7 to 11 seconds add 3 points. When NOAA tide predictions are available, the app gives a small boost during periods of stronger estimated water movement. Tide timing is not scored if predictions are unavailable.</p>
-      <p class="small-note"><strong>Lunar context:</strong> The moon phase is calculated for the selected date. Periods near a new or full moon receive a very small 1-point context bonus because spring-tide ranges are commonly greater around those phases. This is not a prediction of fish activity or a substitute for local tide data. The actual NOAA tide schedule remains a separate input to the saltwater score; quarter-moon periods are commonly associated with smaller neap-tide ranges.</p>
-      <p class="small-note"><strong>How to read the results:</strong> The app evaluates forecast hours from 4 AM through 8 PM and groups them into two-hour windows. It ranks the highest-scoring windows first and shows the conditions that helped or hurt each score. Missing forecast information is simply left out of the calculation. Forecasts can change, so check again closer to your trip. These are relative condition scores—not catch probabilities or guarantees.</p>
-    </details>
-    <details><summary><strong>Fishing Log and condition timeline</strong></summary><p class="small-note">Catch entries can save the latest loaded conditions automatically. The Trip Conditions Timeline lets you manually record additional readings during a trip, even when you have not caught a fish. Comparing readings with catches over time may reveal patterns, but small samples can be misleading.</p></details>
-  </div>
+  <div class="log-form"><h3 style="color:var(--navy);margin:0 0 8px">Understanding Fishing Conditions</h3><button class="action secondary" type="button" data-app-guide-url="assets/guides/fundamentals-reading-conditions.html" data-guide-title="How to Read Fishing Conditions">Open conditions guide</button></div>
 </section>
 <section id="logPanel" class="panel" hidden>
   <h2 style="color:var(--navy);margin:0">Fishing Log</h2>
@@ -3410,7 +3361,6 @@ const pompanoRigDemoHTML="\u003c!DOCTYPE html>\n\u003chtml lang=\"en\">\n\u003ch
   });
   renderSavedSpots();
   let fishingMode='freshwater';
-  let recommendationContextReady=false;
   function setFishingMode(mode){
     fishingMode=mode;
     const fresh=mode==='freshwater';
@@ -3428,111 +3378,15 @@ const pompanoRigDemoHTML="\u003c!DOCTYPE html>\n\u003chtml lang=\"en\">\n\u003ch
     document.getElementById('forecastMarineFields').hidden=fresh;
     document.getElementById('fishingModeNote').textContent=fresh?'Freshwater mode: weather, pressure, daylight, radar, and nearby water monitoring.':'Saltwater mode: marine conditions, coastal imagery, and NOAA tide predictions.';
     renderBaitHelp();
-    if(recommendationContextReady)refreshRecommendationWater();
   }
   document.getElementById('freshwaterMode').addEventListener('click',()=>setFishingMode('freshwater'));
   document.getElementById('surfMode').addEventListener('click',()=>setFishingMode('surf'));
   setFishingMode('freshwater');
 
-  // Shared trip context for environment-specific guidance; no catch prediction is inferred from selection.
-  function waterCompatibility(water,mode){
-  if(!water)return 'unknown';
-  if(water==='brackish')return 'variable';
-  return water===(mode==='freshwater'?'freshwater':'saltwater')?'match':'mismatch';
-}
-  function environmentOptions(mode){
-  return mode==='freshwater'
-    ?[['bank','Bank / shoreline'],['pond','Pond'],['lake','Lake / reservoir'],['river','River / creek'],['pier','Pier / dock'],['kayak','Kayak'],['boat','Boat']]
-    :[['surf','Surf'],['pier','Pier / dock'],['jetty','Jetty'],['bank','Bank / shoreline'],['bay','Bay / estuary'],['marsh','Marsh / tidal creek'],['flats','Flats'],['kayak','Kayak'],['boat','Boat']];
-}
-  function renderRecommendationEnvironment(){
-    const current=recommendationEnvironment.value;
-    const eligible=environmentOptions(fishingMode);
-    recommendationEnvironment.replaceChildren(new Option('Choose an environment',''));
-    eligible.forEach(([value,label])=>recommendationEnvironment.append(new Option(label,value)));
-    recommendationEnvironment.value=eligible.some(([value])=>value===current)?current:'';
+  // Reject late location responses that no longer match the selected fishing spot.
+  function conditionSamePlace(data,location){
+    return !!(data&&location&&Number.isFinite(data.latitude)&&Number.isFinite(data.longitude)&&Math.abs(data.latitude-location.lat)<0.00001&&Math.abs(data.longitude-location.lon)<0.00001);
   }
-  const recommendationEnvironment=document.getElementById('recommendationEnvironment');
-  const recommendationSpecies=document.getElementById('recommendationSpecies');
-  const recommendationContextSummary=document.getElementById('recommendationContextSummary');
-  const recommendationOpenBait=document.getElementById('recommendationOpenBait');
-  const recommendationCatalog=baitSpeciesCatalog.filter(item=>!baitSpeciesIsReference(item)).slice().sort((a,b)=>a.common.localeCompare(b.common));
-  const recommendationById=new Map(recommendationCatalog.map(item=>[item.id,item]));
-
-  function recommendationSamePlace(data,location){
-  return !!(data&&location&&Number.isFinite(data.latitude)&&Number.isFinite(data.longitude)&&Math.abs(data.latitude-location.lat)<0.00001&&Math.abs(data.longitude-location.lon)<0.00001);
-}
-  function recommendationDateSeason(date){
-  const month=Number(String(date||'').slice(5,7));
-  if(month<1||month>12||!Number.isInteger(month))return null;
-  return month===12||month<=2?'Winter':month<=5?'Spring':month<=8?'Summer':'Fall';
-}
-  function recommendationDataForTrip({location,water,date,localToday,weather,forecast,marine}){
-  const currentDay=date===localToday;
-  const currentWeather=currentDay&&recommendationSamePlace(weather,location)&&weather.localDate===date?weather:null;
-  const tripForecast=recommendationSamePlace(forecast,location)&&forecast.date===date?forecast:null;
-  const sea=currentDay&&water==='saltwater'&&recommendationSamePlace(marine,location)&&marine.localDate===date&&Number.isFinite(marine.temperatureF)?marine:null;
-  return {currentWeather,tripForecast,sea};
-}
-  let recommendationWeather=null,recommendationMarine=null,recommendationForecast=null;
-  function updateRecommendationConditions(){
-    const dateInput=document.getElementById('conditionDate'),now=new Date(),localToday=new Date(now.getTime()-now.getTimezoneOffset()*60000).toISOString().slice(0,10);
-    const date=dateInput.value||localToday;
-    const data=recommendationDataForTrip({location:recommendationContext.location,water:recommendationContext.water,date,localToday,weather:recommendationWeather,forecast:recommendationForecast,marine:recommendationMarine});
-    const waterTemperature=data.sea?{value:data.sea.temperatureF,source:'Open-Meteo modeled sea surface temperature',observedAt:data.sea.capturedAt}:null;
-    // Unknown site-specific observations stay unknown. Historical catch-log records are not current conditions.
-    recommendationContext.conditions={date,calendarSeason:recommendationDateSeason(date),waterTemperature,depth:null,clarity:null,current:null,bottom:null,seasonalPattern:null,weather:data.currentWeather,forecast:data.tripForecast};
-  }
-  const recommendationContext={environment:'',location:null,species:null,water:'freshwater'};
-  function recommendationSpeciesAllowed(item,mode){
-  if(!item)return false;
-  return item.water===(mode==='freshwater'?'freshwater':'saltwater')||(mode==='surf'&&item.water==='brackish');
-}
-  function renderRecommendationSpecies(){
-    const current=recommendationSpecies.value;
-    const eligible=recommendationCatalog.filter(item=>recommendationSpeciesAllowed(item,fishingMode));
-    recommendationSpecies.replaceChildren(new Option('Choose a target species',''));
-    const groups=fishingMode==='freshwater'
-      ?[['Freshwater species','freshwater']]
-      :[['Saltwater species','saltwater'],['Brackish-water species','brackish']];
-    groups.forEach(([label,water])=>{
-      const group=document.createElement('optgroup');group.label=label;
-      eligible.filter(item=>item.water===water).forEach(item=>group.append(new Option(item.common,item.id)));
-      if(group.children.length)recommendationSpecies.append(group);
-    });
-    recommendationSpecies.value=eligible.some(item=>item.id===current)?current:'';
-  }
-  function updateRecommendationContext(){
-    const selected=recommendationById.get(recommendationSpecies.value)||null;
-    const item=recommendationSpeciesAllowed(selected,fishingMode)?selected:null;
-    recommendationContext.environment=environmentOptions(fishingMode).some(([value])=>value===recommendationEnvironment.value)?recommendationEnvironment.value:'';
-    recommendationContext.location=conditionCoords&&Number.isFinite(conditionCoords.lat)&&Number.isFinite(conditionCoords.lon)?{lat:conditionCoords.lat,lon:conditionCoords.lon,label:conditionCoords.label||'Selected fishing spot'}:null;
-    document.getElementById('recommendationLocationNote').textContent=recommendationContext.location?'Fishing location: '+recommendationContext.location.label+' · Map location linked automatically. Regional recommendations are not yet verified.':'Fishing location: Not selected. Choose a spot on the map to include location context.';
-    recommendationContext.species=item;
-    recommendationContext.water=fishingMode==='freshwater'?'freshwater':'saltwater';
-    const complete=!!(recommendationContext.environment&&item);
-    const messages=[(complete?'Trip setup selected':'Select environment and target species')+' · '+(recommendationContext.water==='freshwater'?'Freshwater':'Saltwater')];
-    if(item){
-      const compatibility=waterCompatibility(item.water,fishingMode);
-      if(compatibility==='mismatch')messages.push('The selected species is normally categorized as '+item.water+'. Confirm the water type and local habitat before using species guidance.');
-      else if(compatibility==='variable')messages.push('This species is categorized as brackish; confirm local salinity and habitat.');
-      else if(compatibility==='unknown')messages.push('Typical water habitat is not established in the catalog.');
-    }
-    recommendationContextSummary.textContent=messages.join(' ');
-    recommendationOpenBait.disabled=!item;
-    updateRecommendationConditions();
-  }
-  function refreshRecommendationWater(){renderRecommendationEnvironment();renderRecommendationSpecies();updateRecommendationContext();}
-  [recommendationEnvironment,recommendationSpecies].forEach(control=>control.addEventListener('change',updateRecommendationContext));
-
-  recommendationOpenBait.addEventListener('click',()=>{
-    const item=recommendationById.get(recommendationSpecies.value);
-    if(!item)return;
-    baitSpeciesChoose(item);
-    document.querySelector('.main-tab[data-panel="baitPanel"]')?.click();
-  });
-  recommendationContextReady=true;
-  refreshRecommendationWater();
 
   // CP-022: one Windy weather map; users switch layers inside the map itself.
   function updateCastPointRadar(lat,lon){
@@ -3771,14 +3625,10 @@ const pompanoRigDemoHTML="\u003c!DOCTYPE html>\n\u003chtml lang=\"en\">\n\u003ch
   }
   async function loadConditions(lat,lon,label,modeHint='') {
     conditionCoords={lat,lon,label};
-    if(recommendationContextReady){
-      recommendationWeather=null;recommendationMarine=null;recommendationForecast=null;
-      updateRecommendationContext();
-    }
     updateCastPointRadar(lat,lon);
     renderSavedSpots();
     const detectedMode=await Promise.race([detectFishingMode(lat,lon,label,modeHint),new Promise(resolve=>setTimeout(()=>resolve(null),12000))]);
-    if(!recommendationSamePlace({latitude:lat,longitude:lon},conditionCoords))return;
+    if(!conditionSamePlace({latitude:lat,longitude:lon},conditionCoords))return;
     if(detectedMode){
       setFishingMode(detectedMode);
       conditionStatus.textContent='Location identified as '+(detectedMode==='surf'?'saltwater / coastal':'freshwater')+'. Loading conditions…';
@@ -3793,7 +3643,7 @@ const pompanoRigDemoHTML="\u003c!DOCTYPE html>\n\u003chtml lang=\"en\">\n\u003ch
     const weatherUrl='https://api.open-meteo.com/v1/forecast?latitude='+lat+'&longitude='+lon+'&current=temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,wind_speed_10m,wind_gusts_10m,wind_direction_10m,surface_pressure,pressure_msl&hourly=temperature_2m,precipitation_probability,wind_speed_10m,wind_gusts_10m,pressure_msl,weather_code&daily=sunrise,sunset&past_days=1&forecast_days=2&temperature_unit=fahrenheit&wind_speed_unit=mph&precipitation_unit=inch&timezone=auto';
     const marineUrl='https://marine-api.open-meteo.com/v1/marine?latitude='+lat+'&longitude='+lon+'&current=wave_height,wave_period,wave_direction,sea_surface_temperature&length_unit=imperial&temperature_unit=fahrenheit&timezone=auto';
     const results=await Promise.allSettled([fetchWithTimeout(weatherUrl,{},12000).then(r=>{if(!r.ok)throw Error('Weather service unavailable (HTTP '+r.status+')');return r.json()}),fetchWithTimeout(marineUrl,{},9000).then(r=>{if(!r.ok)throw Error('Marine service unavailable (HTTP '+r.status+')');return r.json()})]);
-    if(!recommendationSamePlace({latitude:lat,longitude:lon},conditionCoords))return;
+    if(!conditionSamePlace({latitude:lat,longitude:lon},conditionCoords))return;
     if(results[0].status==='fulfilled'){
       const c=results[0].value.current||{};
       setCondition('wxTemp',fmt(c.temperature_2m,'°F'));setCondition('wxFeels',fmt(c.apparent_temperature,'°F'));
@@ -3821,7 +3671,6 @@ const pompanoRigDemoHTML="\u003c!DOCTYPE html>\n\u003chtml lang=\"en\">\n\u003ch
       const trendLabel=trend===null?'Unavailable':trend>=1?'Rising':trend<=-1?'Falling':'Stable';
       setCondition('wxPressureDirection',trendLabel);
       lastConditionSnapshot={capturedAt:new Date().toISOString(),location:conditionCoords?.label||label,latitude:lat,longitude:lon,mode:fishingMode,temperatureF:results[0].value.current?.temperature_2m??null,windMph:results[0].value.current?.wind_speed_10m??null,windGustMph:results[0].value.current?.wind_gusts_10m??null,windDirectionDegrees:results[0].value.current?.wind_direction_10m??null,humidityPercent:results[0].value.current?.relative_humidity_2m??null,precipitationIn:results[0].value.current?.precipitation??null,pressureHpa:pNow,pressureChange3hHpa:d3,pressureChange12hHpa:d12,pressureChange24hHpa:d24,pressureTrend:trendLabel};
-      recommendationWeather={...lastConditionSnapshot,localDate:typeof c.time==='string'?c.time.slice(0,10):null,source:'Open-Meteo current weather model'};
       const daily=results[0].value.daily||{};
       const clock=t=>t?new Date(t).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}):'Unavailable';
       setCondition('wxSunrise',clock(daily.sunrise?.[0]));setCondition('wxSunset',clock(daily.sunset?.[0]));
@@ -3852,12 +3701,10 @@ const pompanoRigDemoHTML="\u003c!DOCTYPE html>\n\u003chtml lang=\"en\">\n\u003ch
       const c=results[1].value.current||{};
       setCondition('seaWave',fmt(c.wave_height,' ft',1));setCondition('seaPeriod',fmt(c.wave_period,' sec',1));
       setCondition('seaDirection',fmt(c.wave_direction,'°'));setCondition('seaTemp',fmt(c.sea_surface_temperature,'°F'));
-      recommendationMarine={latitude:lat,longitude:lon,temperatureF:Number.isFinite(c.sea_surface_temperature)?c.sea_surface_temperature:null,localDate:typeof c.time==='string'?c.time.slice(0,10):null,capturedAt:new Date().toISOString()};
       if(lastConditionSnapshot){lastConditionSnapshot.waveHeightFt=c.wave_height??null;lastConditionSnapshot.wavePeriodSec=c.wave_period??null;lastConditionSnapshot.waveDirectionDegrees=c.wave_direction??null;lastConditionSnapshot.seaTemperatureF=c.sea_surface_temperature??null;}
     } else {['seaWave','seaPeriod','seaDirection','seaTemp'].forEach(id=>setCondition(id,'Unavailable'));}
     if(results[0].status==='fulfilled')conditionStatus.textContent='Weather updated '+new Date().toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})+'.'+(results[1].status==='rejected'?' Marine conditions are unavailable; weather loaded successfully.':'');
     renderBaitHelp();
-    updateRecommendationConditions();
     if(fishingMode==='surf'){
       loadPlainEnglishTideCurrent(lat,lon,label).catch(e=>setPlainReportError(e.message));
       loadNearbyTides(lat,lon,document.getElementById('conditionDate').value).catch(e=>{setCondition('tideStation','NOAA tide data unavailable: '+e.message);});
@@ -4315,7 +4162,6 @@ const pompanoRigDemoHTML="\u003c!DOCTYPE html>\n\u003chtml lang=\"en\">\n\u003ch
   const today=localDate(new Date()),lastForecastDay=localDate(new Date(Date.now()+15*86400000));
   conditionDate.min=today;conditionDate.max=lastForecastDay;
   renderMoonInfo(today);conditionDate.addEventListener('change',()=>renderMoonInfo(conditionDate.value||today));conditionDate.value=today;
-  updateRecommendationConditions();
   async function loadTripForecast(){
     const selected=conditionDate.value;
     if(!conditionCoords){document.getElementById('conditionForecastStatus').textContent='Find a location or use GPS before checking a trip forecast.';return;}
@@ -4327,12 +4173,9 @@ const pompanoRigDemoHTML="\u003c!DOCTYPE html>\n\u003chtml lang=\"en\">\n\u003ch
     const wUrl='https://api.open-meteo.com/v1/forecast?latitude='+lat+'&longitude='+lon+'&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max,wind_speed_10m_max,wind_direction_10m_dominant,wind_gusts_10m_max&temperature_unit=fahrenheit&wind_speed_unit=mph&precipitation_unit=inch&forecast_days=16&timezone=auto';
     const mUrl='https://marine-api.open-meteo.com/v1/marine?latitude='+lat+'&longitude='+lon+'&daily=wave_height_max,wave_direction_dominant,wave_period_max&length_unit=imperial&forecast_days=16&timezone=auto&cell_selection=sea';
     const results=await Promise.allSettled([fetch(wUrl).then(r=>{if(!r.ok)throw Error('Weather forecast unavailable');return r.json()}),fetch(mUrl).then(r=>{if(!r.ok)throw Error('Marine forecast unavailable');return r.json()})]);
-    if(!recommendationSamePlace({latitude:lat,longitude:lon},conditionCoords)||conditionDate.value!==selected)return;
+    if(!conditionSamePlace({latitude:lat,longitude:lon},conditionCoords)||conditionDate.value!==selected)return;
     const wi=results[0].status==='fulfilled'?(results[0].value.daily.time||[]).indexOf(selected):-1;
     const mi=results[1].status==='fulfilled'?(results[1].value.daily.time||[]).indexOf(selected):-1;
-    recommendationForecast=null;
-    if(wi>=0){const d=results[0].value.daily;recommendationForecast={date:selected,latitude:lat,longitude:lon,minF:d.temperature_2m_min?.[wi]??null,maxF:d.temperature_2m_max?.[wi]??null,windMph:d.wind_speed_10m_max?.[wi]??null,rainChance:d.precipitation_probability_max?.[wi]??null,source:'Open-Meteo daily forecast'};}
-    updateRecommendationConditions();
     if(wi<0&&mi<0){status.textContent='No forecast data is available for that date and location yet.';return;}
     document.getElementById('conditionForecastResults').hidden=false;
     document.getElementById('forecastDateTitle').textContent='Trip forecast · '+new Date(selected+'T12:00:00').toLocaleDateString([], {weekday:'long',month:'long',day:'numeric'});
@@ -4428,7 +4271,6 @@ const pompanoRigDemoHTML="\u003c!DOCTYPE html>\n\u003chtml lang=\"en\">\n\u003ch
   document.getElementById('bestWindowsButton').addEventListener('click',calculateBestWindows);
   document.getElementById('conditionForecast').addEventListener('click',loadTripForecast);
   conditionDate.addEventListener('change',()=>{
-    updateRecommendationConditions();
     const d=conditionDate.value?new Date(conditionDate.value+'T12:00:00'):new Date();
     const label=d.toLocaleDateString([], {weekday:'long',month:'long',day:'numeric'});
     document.getElementById('conditionForecastStatus').textContent='Date selected. Tap Check trip forecast to update weather, marine conditions, and tides for '+label+'.';
@@ -4722,7 +4564,7 @@ const pompanoRigDemoHTML="\u003c!DOCTYPE html>\n\u003chtml lang=\"en\">\n\u003ch
   const appGuideFrame=document.getElementById('appGuideFrame');
   document.querySelectorAll('[data-app-guide-url]').forEach(button=>button.addEventListener('click',()=>{
     appGuideFrame.src=button.dataset.appGuideUrl;
-    appGuideViewer.querySelector('.pdf-toolbar strong').textContent=button.closest('article')?.querySelector('h3,h2')?.textContent||'Fishing guide';
+    appGuideViewer.querySelector('.pdf-toolbar strong').textContent=button.dataset.guideTitle||button.closest('article')?.querySelector('h3,h2')?.textContent||'Fishing guide';
     appGuideFrame.title=appGuideViewer.querySelector('.pdf-toolbar strong').textContent;
     appGuideViewer.hidden=false;
     document.body.style.overflow='hidden';
@@ -4733,6 +4575,19 @@ const pompanoRigDemoHTML="\u003c!DOCTYPE html>\n\u003chtml lang=\"en\">\n\u003ch
     document.body.style.overflow=rigGuideView.hidden?'':'hidden';
   }
   document.getElementById('appGuideClose').addEventListener('click',closeAppGuide);
+  appGuideFrame.addEventListener('load',()=>{
+    try{
+      const doc=appGuideFrame.contentDocument;
+      if(!doc)return;
+      doc.querySelectorAll('[data-app-panel]').forEach(link=>link.addEventListener('click',event=>{
+        const tab=mainTabs.find(item=>item.dataset.panel===link.dataset.appPanel);
+        if(!tab)return;
+        event.preventDefault();closeAppGuide();tab.click();tab.focus({preventScroll:true});window.scrollTo(0,0);
+      }));
+      const heading=doc.querySelector('h1');
+      if(heading&&doc.querySelector('main')){appGuideViewer.querySelector('.pdf-toolbar strong').textContent=heading.textContent;appGuideFrame.title=heading.textContent;}
+    }catch(e){/* External guide content remains isolated. */}
+  });
 
     // In-app PDF viewer: renders one page at a time to keep mobile memory use low.
   const pdfViewer = document.getElementById('pdfViewer');
@@ -5111,8 +4966,6 @@ const pompanoRigDemoHTML="\u003c!DOCTYPE html>\n\u003chtml lang=\"en\">\n\u003ch
   }
   frame.addEventListener('load',applyFundamentalsFrame);
   function applyScreenPreferences(mode){
-    const conditionHelp=document.getElementById('experienceConditionHelp');
-    conditionHelp.open=mode==='beginner';
     document.getElementById('experienceFundamentalsNote').textContent={
       standard:'',beginner:'Choose a topic. The first reference sections open automatically; more instructions are always available.',
       intermediate:'Choose a topic. The first reference section opens automatically; expand other details as needed.',
