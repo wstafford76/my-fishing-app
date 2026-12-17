@@ -1156,7 +1156,7 @@ data-search="castpoint lure selection field guide lures artificial bait lure cho
   <h2 style="color:var(--navy);margin:0">Fishing Conditions</h2>
   <div class="conditions-location" style="margin:12px 0">
     <div class="condition-search-wrap">
-      <input id="conditionPlace" type="search" placeholder="Enter a place (e.g. San Luis Pass, TX)" aria-label="Fishing location">
+      <input id="conditionPlace" type="search" placeholder="Enter a city, waterbody, or fishing spot" aria-label="Fishing location">
       <button class="condition-clear" id="clearConditionPlace" type="button" aria-label="Clear fishing location" title="Clear search" hidden>×</button>
     </div>
     <button class="action secondary" id="conditionSearch" type="button">Find location</button>
@@ -1524,7 +1524,7 @@ data-search="castpoint lure selection field guide lures artificial bait lure cho
       <label>Date<input id="catchDate" name="date" type="date" required></label>
       <label>Time<input id="catchTime" name="time" type="time"></label>
       <label>Fishing style<select id="catchMode" name="mode"><option>Freshwater</option><option>Saltwater</option></select></label>
-      <label class="wide">Location<input name="location" id="catchLocation" placeholder="e.g. San Luis Pass, Galveston"></label>
+      <label class="wide">Location<input name="location" id="catchLocation" placeholder="Enter fishing location"></label>
       <label>Species<select name="species" id="catchSpecies" required>
         <option value="">Select species…</option>
         <optgroup label="Freshwater" data-species-mode="freshwater">
@@ -1541,7 +1541,7 @@ data-search="castpoint lure selection field guide lures artificial bait lure cho
       <label>Length<div class="unit-input"><input id="catchLengthValue" name="lengthValue" type="number" min="0" step="0.1" inputmode="decimal" placeholder="e.g. 24"><select id="catchLengthUnit" name="lengthUnit" aria-label="Length unit"><option value="in">in</option><option value="cm">cm</option></select></div><small id="catchLengthEquivalent" class="small-note">Enter a length to see the conversion.</small></label>
       <label>Weight<div class="unit-input"><input id="catchWeightValue" name="weightValue" type="number" min="0" step="0.01" inputmode="decimal" placeholder="e.g. 5"><select id="catchWeightUnit" name="weightUnit" aria-label="Weight unit"><option value="lb">lb</option><option value="kg">kg</option></select></div><div class="unit-input"><input id="catchWeightSubValue" name="weightSubValue" type="number" min="0" step="0.1" inputmode="decimal" placeholder="Optional"><select id="catchWeightSubUnit" name="weightSubUnit" aria-label="Additional weight unit"><option value="oz">oz</option><option value="g">g</option></select></div><small id="catchWeightEquivalent" class="small-note">Enter a weight to see the conversion.</small></label>
       <label>Water clarity<select id="catchWaterClarity" name="waterClarity"><option value="">Not recorded</option><option value="Clear">Clear</option><option value="Slightly Stained">Slightly Stained</option><option value="Stained">Stained</option><option value="Muddy">Muddy</option></select></label>
-      <label>Bait / lure<input name="bait" placeholder="e.g. live mullet, soft plastic"></label>
+      <label>Bait / lure<input name="bait" placeholder="Enter bait or lure used"></label>
       <label>Rig / presentation<input name="rig" placeholder="e.g. Carolina rig, jighead"></label>
       <label class="wide">Notes<textarea name="notes" rows="3" placeholder="Conditions, location details, retrieve, what worked…"></textarea></label>
       <label class="wide">Catch photos<input id="catchPhotos" name="photos" type="file" accept="image/*" multiple></label>
@@ -2742,7 +2742,7 @@ const pompanoRigDemoHTML="\u003c!DOCTYPE html>\n\u003chtml lang=\"en\">\n\u003ch
     <form method="dialog" id="itemForm">
       <h2 id="dialogTitle">Add inventory item</h2>
       <div class="form-grid">
-        <label>Storage / box<input name="box" placeholder="e.g. Box 1, KastKing Bag 1"></label>
+        <label>Storage / box<input name="box" placeholder="e.g. Box 1, Tackle bag 1"></label>
         <label>Compartment / section<input name="compartment" placeholder="e.g. C01 or Unassigned"></label>
         <label class="wide">Item name<input name="name" required></label>
         <label>Category<input name="category" placeholder="Hooks, Weights, Soft baits…"></label>
