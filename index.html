@@ -1185,20 +1185,16 @@ data-search="castpoint lure selection field guide lures artificial bait lure cho
   </details>
   <details class="log-form" id="recommendationTripSetup" style="margin:12px 0">
     <summary><strong>Fishing recommendations — trip setup</strong></summary>
-    <p class="small-note">Choose where and how you plan to fish. Your freshwater or saltwater selection above sets the water context.</p>
+    <p class="small-note">Choose how you plan to fish and your target species. The map supplies your fishing location automatically, when selected. Guidance is general unless location-specific information is verified.</p>
     <div class="form-grid">
       <label for="recommendationEnvironment">Fishing environment
         <select id="recommendationEnvironment"><option value="">Choose an environment</option><option value="surf">Surf</option><option value="pier">Pier</option><option value="jetty">Jetty</option><option value="bank">Bank / shoreline</option><option value="pond">Pond</option><option value="lake">Lake</option><option value="river">River / creek</option><option value="kayak">Kayak</option><option value="boat">Boat</option></select>
-      </label>
-      <label for="recommendationRegion">Fishing region or waterbody
-        <input id="recommendationRegion" type="text" maxlength="160" placeholder="e.g. Galveston Bay, Texas" autocomplete="off">
       </label>
       <label for="recommendationSpecies">Target species
         <select id="recommendationSpecies"><option value="">Choose a target species</option></select>
       </label>
     </div>
-    <button type="button" class="action secondary" id="recommendationUseLocation" style="margin:10px 0">Use loaded fishing location</button>
-    <p id="recommendationLocationNote" class="small-note" role="status"></p>
+    <p id="recommendationLocationNote" class="small-note" role="status">Fishing location: Not selected. Choose a spot on the map to include location context.</p>
     <div id="recommendationContextSummary" class="small-note" role="status" aria-live="polite"></div>
     <button type="button" class="action" id="recommendationOpenBait" disabled>View species bait reference</button>
     <p class="small-note">Species water categories are general habitat classifications, not confirmation that a species occurs at this location. Check local availability and fishing regulations.</p>
@@ -3415,6 +3411,7 @@ const pompanoRigDemoHTML="\u003c!DOCTYPE html>\n\u003chtml lang=\"en\">\n\u003ch
   });
   renderSavedSpots();
   let fishingMode='freshwater';
+  let recommendationContextReady=false;
   function setFishingMode(mode){
     fishingMode=mode;
     const fresh=mode==='freshwater';
@@ -3432,6 +3429,7 @@ const pompanoRigDemoHTML="\u003c!DOCTYPE html>\n\u003chtml lang=\"en\">\n\u003ch
     document.getElementById('forecastMarineFields').hidden=fresh;
     document.getElementById('fishingModeNote').textContent=fresh?'Freshwater mode: weather, pressure, daylight, radar, and nearby water monitoring.':'Saltwater mode: marine conditions, coastal imagery, and NOAA tide predictions.';
     renderBaitHelp();
+    if(recommendationContextReady)refreshRecommendationWater();
   }
   document.getElementById('freshwaterMode').addEventListener('click',()=>setFishingMode('freshwater'));
   document.getElementById('surfMode').addEventListener('click',()=>setFishingMode('surf'));
@@ -3449,13 +3447,12 @@ const pompanoRigDemoHTML="\u003c!DOCTYPE html>\n\u003chtml lang=\"en\">\n\u003ch
   return '';
 }
   const recommendationEnvironment=document.getElementById('recommendationEnvironment');
-  const recommendationRegion=document.getElementById('recommendationRegion');
   const recommendationSpecies=document.getElementById('recommendationSpecies');
   const recommendationContextSummary=document.getElementById('recommendationContextSummary');
   const recommendationOpenBait=document.getElementById('recommendationOpenBait');
   const recommendationCatalog=baitSpeciesCatalog.filter(item=>!baitSpeciesIsReference(item)).slice().sort((a,b)=>a.common.localeCompare(b.common));
   const recommendationById=new Map(recommendationCatalog.map(item=>[item.id,item]));
-  const recommendationContext={environment:'',region:'',species:null,water:'freshwater'};
+  const recommendationContext={environment:'',location:null,species:null,water:'freshwater'};
   function recommendationSpeciesAllowed(item,mode){
   if(!item)return false;
   return item.water===(mode==='freshwater'?'freshwater':'saltwater')||(mode==='surf'&&item.water==='brackish');
@@ -3478,11 +3475,12 @@ const pompanoRigDemoHTML="\u003c!DOCTYPE html>\n\u003chtml lang=\"en\">\n\u003ch
     const selected=recommendationById.get(recommendationSpecies.value)||null;
     const item=recommendationSpeciesAllowed(selected,fishingMode)?selected:null;
     recommendationContext.environment=recommendationEnvironment.value;
-    recommendationContext.region=recommendationRegion.value.trim();
+    recommendationContext.location=conditionCoords&&Number.isFinite(conditionCoords.lat)&&Number.isFinite(conditionCoords.lon)?{lat:conditionCoords.lat,lon:conditionCoords.lon,label:conditionCoords.label||'Selected fishing spot'}:null;
+    document.getElementById('recommendationLocationNote').textContent=recommendationContext.location?'Fishing location: '+recommendationContext.location.label+' · Map location linked automatically. Regional recommendations are not yet verified.':'Fishing location: Not selected. Choose a spot on the map to include location context.';
     recommendationContext.species=item;
     recommendationContext.water=fishingMode==='freshwater'?'freshwater':'saltwater';
-    const complete=!!(recommendationContext.environment&&recommendationContext.region&&item);
-    const messages=[(complete?'Trip setup selected':'Select environment, region and target species')+' · '+(recommendationContext.water==='freshwater'?'Freshwater':'Saltwater')];
+    const complete=!!(recommendationContext.environment&&item);
+    const messages=[(complete?'Trip setup selected':'Select environment and target species')+' · '+(recommendationContext.water==='freshwater'?'Freshwater':'Saltwater')];
     const envNote=environmentNote(recommendationContext.environment,fishingMode);if(envNote)messages.push(envNote);
     if(item){
       const compatibility=waterCompatibility(item.water,fishingMode);
@@ -3495,21 +3493,14 @@ const pompanoRigDemoHTML="\u003c!DOCTYPE html>\n\u003chtml lang=\"en\">\n\u003ch
   }
   function refreshRecommendationWater(){renderRecommendationSpecies();updateRecommendationContext();}
   [recommendationEnvironment,recommendationSpecies].forEach(control=>control.addEventListener('change',updateRecommendationContext));
-  recommendationRegion.addEventListener('input',updateRecommendationContext);
-  document.getElementById('freshwaterMode').addEventListener('click',refreshRecommendationWater);
-  document.getElementById('surfMode').addEventListener('click',refreshRecommendationWater);
-  document.getElementById('recommendationUseLocation').addEventListener('click',()=>{
-    const dashboard=document.getElementById('locationDashboard'),label=document.getElementById('dashboardPlace').textContent.trim();
-    const note=document.getElementById('recommendationLocationNote');
-    if(dashboard.hidden||!label||label==='Selected location'){note.textContent='Load a fishing location first, or enter a region manually.';return;}
-    recommendationRegion.value=label.slice(0,160);note.textContent='Copied the loaded fishing location.';updateRecommendationContext();
-  });
+
   recommendationOpenBait.addEventListener('click',()=>{
     const item=recommendationById.get(recommendationSpecies.value);
     if(!item)return;
     baitSpeciesChoose(item);
     document.querySelector('.main-tab[data-panel="baitPanel"]')?.click();
   });
+  recommendationContextReady=true;
   refreshRecommendationWater();
 
   // CP-022: one Windy weather map; users switch layers inside the map itself.
@@ -3749,6 +3740,7 @@ const pompanoRigDemoHTML="\u003c!DOCTYPE html>\n\u003chtml lang=\"en\">\n\u003ch
   }
   async function loadConditions(lat,lon,label,modeHint='') {
     conditionCoords={lat,lon,label};
+    if(recommendationContextReady)updateRecommendationContext();
     updateCastPointRadar(lat,lon);
     renderSavedSpots();
     const detectedMode=await Promise.race([detectFishingMode(lat,lon,label,modeHint),new Promise(resolve=>setTimeout(()=>resolve(null),12000))]);
