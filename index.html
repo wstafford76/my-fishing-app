@@ -4377,9 +4377,6 @@ const pompanoRigDemoHTML="\u003c!DOCTYPE html>\n\u003chtml lang=\"en\">\n\u003ch
       const heading=document.createElement('strong');heading.textContent='Handling safety';
       const detail=document.createElement('span');detail.textContent=item.warning;warning.append(heading,detail);cards.append(warning);
     }
-    if(!referenceView&&item&&auditedLinks.length){
-      const sourceCard=document.createElement('details');sourceCard.className='stat';const h=document.createElement('summary');h.textContent='Bait guidance sources';sourceCard.append(h);const note=document.createElement('p');note.className='small-note';note.textContent='Reviewed December 17, 2026. References cover diet, fishing methods or group-level guidance as applicable. Where a specific recommendation is not established, the category explains the limitation. Bait size depends on local forage and target size.';sourceCard.append(note);auditedLinks.forEach(source=>{const link=document.createElement('a');link.href=source.url;link.target='_blank';link.rel='noopener noreferrer';link.textContent=source.label;link.style.display='block';link.style.marginTop='6px';sourceCard.append(link);});cards.append(sourceCard);
-    }
     if(referenceView&&item?.sources?.length){
       const sourceCard=document.createElement('article');sourceCard.className='stat';
       const heading=document.createElement('strong');heading.textContent='Sources';sourceCard.append(heading);
