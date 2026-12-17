@@ -2735,9 +2735,50 @@ const pompanoRigDemoHTML="\u003c!DOCTYPE html>\n\u003chtml lang=\"en\">\n\u003ch
   let comboEditorMode=false;
   const comboCategory='Rod & reel combinations';
   const comboProfileFields=[["rodModel","Rod make / model",true],["reelModel","Reel make / model",true],["rodLength","Rod length",false],["rodPowerAction","Rod power / action",false],["rodRating","Lure / sinker rating",false],["reelTypeSize","Reel type / size",false],["reelRatio","Gear ratio",false],["mainLine","Main line",false],["leader","Leader",false],["capacity","Line capacity",false],["drag","Drag setting",false],["technique","Primary use",false]];
-  const comboChoiceSpecs={"rodModel":[["Previously saved rod",[]]],"reelModel":[["Previously saved reel",[]]],"rodLength":[["Length",["4 ft","4 ft 6 in","5 ft","5 ft 6 in","6 ft","6 ft 6 in","6 ft 8 in","6 ft 10 in","7 ft","7 ft 1 in","7 ft 2 in","7 ft 3 in","7 ft 4 in","7 ft 5 in","7 ft 6 in","7 ft 9 in","8 ft","8 ft 6 in","9 ft","9 ft 6 in","10 ft","10 ft 6 in","11 ft","12 ft","13 ft","14 ft","15 ft"]]],"rodPowerAction":[["Power",["Ultra light","Light","Medium light","Medium","Medium heavy","Heavy","Extra heavy"]],["Action",["Slow","Moderate","Moderate fast","Fast","Extra fast"]]],"rodRating":[["Rated range",["1/32–1/8 oz","1/16–1/4 oz","1/8–3/8 oz","1/8–1/2 oz","1/4–3/4 oz","1/4–1 oz","3/8–1 oz","3/8–1 1/2 oz","1/2–1 1/2 oz","1/2–2 oz","3/4–2 oz","1–3 oz","1–4 oz","2–4 oz","2–6 oz","3–6 oz","3–8 oz","4–8 oz","4–10 oz","6–12 oz","8–12 oz"]]],"reelTypeSize":[["Type",["Spinning","Baitcasting","Conventional","Spincast","Fly"]],["Size / class",["100","150","200","250","300","400","500","1000","1500","2000","2500","3000","3500","4000","4500","5000","5500","6000","6500","7000","8000","9000","10000","12000","14000","18000","20000","25000"]]],"reelRatio":[["Gear ratio",["4.1:1","4.3:1","4.5:1","4.7:1","4.9:1","5.0:1","5.1:1","5.2:1","5.3:1","5.4:1","5.5:1","5.6:1","5.7:1","5.8:1","6.0:1","6.1:1","6.2:1","6.3:1","6.4:1","6.5:1","6.6:1","6.8:1","7.0:1","7.1:1","7.2:1","7.3:1","7.4:1","7.5:1","8.0:1","8.1:1","8.2:1","9.0:1"]]],"mainLine":[["Material",["Braid","Monofilament","Fluorocarbon","Copolymer","Fly line"]],["Strength",["2 lb","4 lb","6 lb","8 lb","10 lb","12 lb","15 lb","17 lb","20 lb","25 lb","30 lb","40 lb","50 lb","60 lb","65 lb","80 lb","100 lb","120 lb","150 lb"]]],"leader":[["Material",["None","Fluorocarbon","Monofilament","Wire","Titanium","Copolymer"]],["Strength",["2 lb","4 lb","6 lb","8 lb","10 lb","12 lb","15 lb","17 lb","20 lb","25 lb","30 lb","40 lb","50 lb","60 lb","65 lb","80 lb","100 lb","120 lb","150 lb"]],["Length",["6 in","8 in","10 in","12 in","15 in","18 in","20 in","24 in","30 in","36 in","48 in","5 ft","6 ft","8 ft","10 ft","15 ft","20 ft"]]],"capacity":[["Capacity",["50 yd","75 yd","100 yd","125 yd","150 yd","175 yd","200 yd","250 yd","300 yd","350 yd","400 yd","500 yd","600 yd","800 yd","1000 yd"]],["Line material",["Braid","Monofilament","Fluorocarbon"]],["Line test",["2 lb","4 lb","6 lb","8 lb","10 lb","12 lb","15 lb","17 lb","20 lb","25 lb","30 lb","40 lb","50 lb","60 lb","65 lb","80 lb","100 lb","120 lb","150 lb"]]],"drag":[["Measured setting",["1 lb","2 lb","3 lb","4 lb","5 lb","6 lb","7 lb","8 lb","9 lb","10 lb","12 lb","15 lb","18 lb","20 lb","25 lb","30 lb","35 lb","40 lb","50 lb"]]],"technique":[["Primary use",["Freshwater bank fishing","Pond / lake bass","Crappie / panfish","Catfish bottom fishing","Trout fishing","River / creek fishing","Frog / heavy cover","Finesse fishing","Inshore artificials","Popping cork","Pier / jetty fishing","Surf casting lures","Surf bottom fishing","Heavy surf / bull reds","Pompano fishing","General purpose"]]]};
+  const comboChoiceSpecs={"rodModel":[["Make",[]],["Model",[]]],"reelModel":[["Make",[]],["Model",[]]],"rodLength":[["Length",["4 ft","4 ft 6 in","5 ft","5 ft 6 in","6 ft","6 ft 6 in","6 ft 8 in","6 ft 10 in","7 ft","7 ft 1 in","7 ft 2 in","7 ft 3 in","7 ft 4 in","7 ft 5 in","7 ft 6 in","7 ft 9 in","8 ft","8 ft 6 in","9 ft","9 ft 6 in","10 ft","10 ft 6 in","11 ft","12 ft","13 ft","14 ft","15 ft"]]],"rodPowerAction":[["Power",["Ultra light","Light","Medium light","Medium","Medium heavy","Heavy","Extra heavy"]],["Action",["Slow","Moderate","Moderate fast","Fast","Extra fast"]]],"rodRating":[["Rated range",["1/32–1/8 oz","1/16–1/4 oz","1/8–3/8 oz","1/8–1/2 oz","1/4–3/4 oz","1/4–1 oz","3/8–1 oz","3/8–1 1/2 oz","1/2–1 1/2 oz","1/2–2 oz","3/4–2 oz","1–3 oz","1–4 oz","2–4 oz","2–6 oz","3–6 oz","3–8 oz","4–8 oz","4–10 oz","6–12 oz","8–12 oz"]]],"reelTypeSize":[["Type",["Spinning","Baitcasting","Conventional","Spincast","Fly"]],["Size / class",["100","150","200","250","300","400","500","1000","1500","2000","2500","3000","3500","4000","4500","5000","5500","6000","6500","7000","8000","9000","10000","12000","14000","18000","20000","25000"]]],"reelRatio":[["Gear ratio",["4.1:1","4.3:1","4.5:1","4.7:1","4.9:1","5.0:1","5.1:1","5.2:1","5.3:1","5.4:1","5.5:1","5.6:1","5.7:1","5.8:1","6.0:1","6.1:1","6.2:1","6.3:1","6.4:1","6.5:1","6.6:1","6.8:1","7.0:1","7.1:1","7.2:1","7.3:1","7.4:1","7.5:1","8.0:1","8.1:1","8.2:1","9.0:1"]]],"mainLine":[["Material",["Braid","Monofilament","Fluorocarbon","Copolymer","Fly line"]],["Strength",["2 lb","4 lb","6 lb","8 lb","10 lb","12 lb","15 lb","17 lb","20 lb","25 lb","30 lb","40 lb","50 lb","60 lb","65 lb","80 lb","100 lb","120 lb","150 lb"]]],"leader":[["Material",["None","Fluorocarbon","Monofilament","Wire","Titanium","Copolymer"]],["Strength",["2 lb","4 lb","6 lb","8 lb","10 lb","12 lb","15 lb","17 lb","20 lb","25 lb","30 lb","40 lb","50 lb","60 lb","65 lb","80 lb","100 lb","120 lb","150 lb"]],["Length",["6 in","8 in","10 in","12 in","15 in","18 in","20 in","24 in","30 in","36 in","48 in","5 ft","6 ft","8 ft","10 ft","15 ft","20 ft"]]],"capacity":[["Capacity",["50 yd","75 yd","100 yd","125 yd","150 yd","175 yd","200 yd","250 yd","300 yd","350 yd","400 yd","500 yd","600 yd","800 yd","1000 yd"]],["Line material",["Braid","Monofilament","Fluorocarbon"]],["Line test",["2 lb","4 lb","6 lb","8 lb","10 lb","12 lb","15 lb","17 lb","20 lb","25 lb","30 lb","40 lb","50 lb","60 lb","65 lb","80 lb","100 lb","120 lb","150 lb"]]],"drag":[["Measured setting",["1 lb","2 lb","3 lb","4 lb","5 lb","6 lb","7 lb","8 lb","9 lb","10 lb","12 lb","15 lb","18 lb","20 lb","25 lb","30 lb","35 lb","40 lb","50 lb"]]],"technique":[["Primary use",["Freshwater bank fishing","Pond / lake bass","Crappie / panfish","Catfish bottom fishing","Trout fishing","River / creek fishing","Frog / heavy cover","Finesse fishing","Inshore artificials","Popping cork","Pier / jetty fishing","Surf casting lures","Surf bottom fishing","Heavy surf / bull reds","Pompano fishing","General purpose"]]]};
   const comboCustomValue='__custom_entry__';
   const comboChoices={};
+  const comboModelCatalog={"rodModel":{"KastKing":["Assegai","Kong","ReKon","Crixus","Perigee II","Speed Demon Pro","Brutus","Estuary"],"PENN":["Wrath II","Carnage III","Squadron III","Battle III","Battle IV"],"Ugly Stik":["GX2","Elite","Bigwater"],"Shimano":["Sellus","SLX","Teramar"],"Daiwa":["AIRD-X","AIRD Coastal","Tatula XT","FT Surf"],"Okuma":["Rockaway","Cedros A"],"Abu Garcia":[],"Lew's":[],"St. Croix":[],"Fenwick":[],"Dobyns":[],"G. Loomis":[],"Zebco":[],"Berkley":[],"Bass Pro Shops":[],"Academy H2OX":[],"6th Sense":[],"TFO":[],"Star Rods":[],"Tsunami":[]},"reelModel":{"KastKing":["MegaJaws","MegaJaws Elite","Kapstan SE","Kapstan Elite","ReKon","Sharky III","Zephyr"],"PENN":["Wrath II","Pursuit IV","Battle III","Battle IV","Spinfisher VII","Slammer IV"],"Shimano":["Nasci FC","Nasci FD","Stradic FM","Sedona FJ","SLX A","SLX DC"],"Daiwa":["BG","Fuego CT","Tatula"],"Okuma":["Cedros","Rockaway","Tesoro"],"Abu Garcia":[],"Lew's":[],"Zebco":[],"Ugly Stik":[],"Pflueger":[],"Quantum":[],"Bass Pro Shops":[],"Academy H2OX":[],"Van Staal":[],"Avet":[],"Accurate":[]}};
+  function splitComboModel(key,value){
+    const text=String(value??'').trim();
+    const brands=Object.keys(comboModelCatalog[key]).sort((a,b)=>b.length-a.length);
+    for(const brand of brands){
+      if(text.toLowerCase().startsWith(brand.toLowerCase()+' / '))return [brand,text.slice(brand.length+3).trim()];
+      if(text.toLowerCase().startsWith(brand.toLowerCase()+' '))return [brand,text.slice(brand.length+1).trim()];
+    }
+    const sep=text.indexOf(' / ');return sep>0?[text.slice(0,sep),text.slice(sep+3)]:['',text];
+  }
+  function comboModelOptions(key,brand){
+    const saved=inventory.map(x=>splitComboModel(key,x.comboProfile?.[key])).filter(([b,m])=>b===brand&&m).map(x=>x[1]);
+    return [...new Set([...(comboModelCatalog[key][brand]||[]),...saved])].sort((a,b)=>a.localeCompare(b));
+  }
+  function comboBrandOptions(key){
+    return [...new Set([...Object.keys(comboModelCatalog[key]),...inventory.map(x=>splitComboModel(key,x.comboProfile?.[key])[0]).filter(Boolean)])].sort((a,b)=>a.localeCompare(b));
+  }
+  function syncModelChoice(key,changeIndex=-1){
+    const {input,selects}=comboChoices[key],brand=selects[0].value,modelSelect=selects[1];
+    if(changeIndex===0){setComboOptions(modelSelect,comboModelOptions(key,brand),true);input.value='';}
+    if(changeIndex===1)input.value='';
+    const customBrand=brand===comboCustomValue,customModel=modelSelect.value===comboCustomValue;
+    modelSelect.disabled=!comboEditorMode||!brand||customBrand;
+    modelSelect.required=comboEditorMode&&!!brand&&!customBrand;
+    const custom=customBrand||customModel;
+    input.hidden=!custom;input.style.display=custom?'block':'none';input.required=comboEditorMode&&custom;
+    input.placeholder=customBrand?'Enter make and model':'Enter model name';
+    if(!custom)input.value=brand&&modelSelect.value?brand+' / '+modelSelect.value:'';
+  }
+  function configureModelChoice(key,value,enabled){
+    const {input,selects}=comboChoices[key];const [brand,model]=splitComboModel(key,value);
+    setComboOptions(selects[0],comboBrandOptions(key),true);setComboOptions(selects[1],comboModelOptions(key,brand),true);
+    selects[0].disabled=!enabled;selects[0].required=enabled;input.disabled=!enabled;input.value='';input.required=false;
+    if(!enabled){selects[1].disabled=true;selects[1].required=false;input.hidden=true;input.style.display='none';return;}
+    if(brand&&comboBrandOptions(key).includes(brand)){
+      selects[0].value=brand;
+      if(model&&comboModelOptions(key,brand).includes(model))selects[1].value=model;
+      else if(model){selects[1].value=comboCustomValue;input.value=model;}
+    }else if(value){selects[0].value=comboCustomValue;input.value=String(value);}
+    syncModelChoice(key);
+  }
   function installComboChoices(){
     for(const [key,parts] of Object.entries(comboChoiceSpecs)){
       const input=dialog.querySelector('[name="'+key+'"]'),label=input.parentElement;
@@ -2750,7 +2791,7 @@ const pompanoRigDemoHTML="\u003c!DOCTYPE html>\n\u003chtml lang=\"en\">\n\u003ch
       });
       wrap.append(choices);label.replaceWith(wrap);input.style.marginTop='6px';input.setAttribute('aria-label',title.textContent+' custom value');wrap.append(input);
       const entry={input,selects,parts};comboChoices[key]=entry;
-      selects.forEach(select=>select.addEventListener('change',()=>syncComboChoice(key)));
+      selects.forEach((select,i)=>select.addEventListener('change',()=>comboModelCatalog[key]?syncModelChoice(key,i):syncComboChoice(key)));
     }
   }
   function setComboOptions(select,options,allowCustom){
@@ -2766,10 +2807,8 @@ const pompanoRigDemoHTML="\u003c!DOCTYPE html>\n\u003chtml lang=\"en\">\n\u003ch
     if(!custom)input.value=selects.filter(s=>!s.disabled).map(s=>s.value).filter(Boolean).join(' / ');
   }
   function configureComboChoice(key,value,enabled,required){
+    if(comboModelCatalog[key]){configureModelChoice(key,value,enabled);return;}
     const {input,selects,parts}=comboChoices[key];const options=parts.map(p=>p[1].slice());
-    if(key==='rodModel'||key==='reelModel'){
-      options[0]=[...new Set(inventory.map(x=>x.comboProfile?.[key]).filter(v=>typeof v==='string'&&v.trim()).map(v=>v.trim()))].sort((a,b)=>a.localeCompare(b));
-    }
     selects.forEach((s,i)=>{setComboOptions(s,options[i],i===0);s.disabled=!enabled;s.required=enabled&&required&&i===0;});
     input.disabled=!enabled;input.value='';
     if(!enabled){input.hidden=true;input.style.display='none';input.required=false;return;}
@@ -2784,7 +2823,7 @@ const pompanoRigDemoHTML="\u003c!DOCTYPE html>\n\u003chtml lang=\"en\">\n\u003ch
   }
   installComboChoices();
   function comboSummary(profile){return comboProfileFields.filter(([key])=>typeof profile?.[key]==='string'&&profile[key].trim()).map(([key,label])=>label+': '+profile[key].trim());}
-  function buildComboProfile(form){comboProfileFields.forEach(([key])=>syncComboChoice(key));return Object.fromEntries(comboProfileFields.map(([key])=>[key,form.elements[key].value.trim()]));}
+  function buildComboProfile(form){return Object.fromEntries(comboProfileFields.map(([key])=>{if(!comboModelCatalog[key]){syncComboChoice(key);return [key,form.elements[key].value.trim()];}const {input,selects}=comboChoices[key];const brand=selects[0].value,model=selects[1].value;const value=brand===comboCustomValue?input.value.trim():model===comboCustomValue?(input.value.trim()?brand+' / '+input.value.trim():''):brand&&model?brand+' / '+model:'';return [key,value];}));}
   function configureComboEditor(form,enabled,profile={}){
     comboEditorMode=enabled;const box=dialog.querySelector('#comboFields');box.hidden=!enabled;box.style.display=enabled?'block':'none';
     dialog.querySelector('#inventoryNameLabel').textContent=enabled?'Combo name':'Item name';
