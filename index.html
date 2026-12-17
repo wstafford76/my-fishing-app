@@ -900,7 +900,7 @@ body,main.wrap,.app-header,#homePanel{min-width:0;max-width:100%}
 <section id="baitPanel" class="panel" hidden>
   <div class="home-section-heading"><h2>What Are They Biting?</h2></div>
   <div class="log-form" id="locationBaitSection">
-    <p class="small-note">Choose a fish to see its natural forage and recommended live bait, cut bait, and artificial lures. For even better local insight, check with nearby bait shops and experienced anglers about what is working in your area.</p>
+    <p class="small-note">Choose a fish to see its natural forage and general live bait, cut bait, and artificial lure suggestions. Guidance is not a live local bite report or confirmation that the species occurs at your location. Match local forage and check applicable fishing regulations.</p>
     <p id="baitLocationLabel" class="catch-meta">Search for a fish or browse by water type to see what it eats and which baits to try.</p>
     <label for="baitSpeciesSearch" class="small-note">Find a target species</label>
     <div class="species-search-wrap">
@@ -3074,7 +3074,7 @@ const pompanoRigDemoHTML="\u003c!DOCTYPE html>\n\u003chtml lang=\"en\">\n\u003ch
     const section=document.getElementById('locationBaitSection'),label=document.getElementById('baitLocationLabel'),referenceMode=baitSpeciesIsReference(baitSpeciesCurrent||{}),cards=(referenceMode?document.getElementById('speciesReferenceRecommendations'):null)||document.getElementById('baitRecommendations');
     section.hidden=false;
     const referenceView=baitSpeciesIsReference(baitSpeciesCurrent||{});
-    label.textContent=referenceView?'Species reference: identification, natural diet, and safety information. These species are not commonly targeted with recreational fishing gear.':'Choose a target species to view its natural forage and practical bait and lure recommendations. These are general starting points; local conditions and regulations still matter.';
+    label.textContent=referenceView?'Species reference: identification, natural diet, and safety information. These species are not commonly targeted with recreational fishing gear.':'Choose a target species for general bait and lure guidance. Match local forage, water conditions and current regulations; no single state's guidance applies nationwide.';
     const species=baitSpeciesCurrent?.common||'';
     const library={
       'Speckled Trout':{forage:'Shrimp, small mullet, menhaden, and other small baitfish',live:'Live shrimp under a popping cork; live or fresh finger mullet',cut:'Small pieces of fresh shrimp or cut bait when trout are feeding near bottom',artificial:'Soft-plastic shrimp and paddle tails, small suspending twitch baits, and topwater plugs'},
@@ -3088,7 +3088,7 @@ const pompanoRigDemoHTML="\u003c!DOCTYPE html>\n\u003chtml lang=\"en\">\n\u003ch
       'Hardhead Catfish':{
         forage:'An opportunistic bottom-oriented feeder. Documented food includes shrimp and other crustaceans, crabs, small fish, worms and other bottom-dwelling invertebrates; diet varies with size and local availability.',
         live:'Evidence-aligned natural options: live shrimp, small crabs, or small fish. These match documented prey; availability and local conditions matter.',
-        cut:'Fresh pieces of shrimp or fish are reasonable natural-bait presentations. Texas Parks & Wildlife reports that hardheads take many types of natural bait; it does not identify one universally best cut bait.',
+        cut:'Fresh pieces of shrimp or fish are reasonable natural-bait presentations. No single cut bait is universally best; match locally available forage.',
         artificial:'No species-specific artificial-lure recommendation is verified in the current ModusCast sources. Natural bait is the evidence-supported starting point.',
         warning:'Handle with extreme care. The dorsal and pectoral fin spines are sharp, barbed, and coated with mildly toxic slime. Do not grip the fish or pin it with your foot; use long-handled pliers or a suitable fish-handling tool to control it while removing the hook.',
         sources:[
@@ -3143,7 +3143,7 @@ const pompanoRigDemoHTML="\u003c!DOCTYPE html>\n\u003chtml lang=\"en\">\n\u003ch
     addProfile(['Atlantic Croaker','Black Drum'],{water:'saltwater',forage:'Bottom-oriented feeders taking worms, shrimp, crabs, mollusks, and other bottom prey; black drum also crush shellfish.',live:'Shrimp, small crabs, or marine worms.',cut:'Fresh shrimp, squid, or fish pieces; use a bottom presentation.',artificial:'Artificial lures are usually secondary to natural bait, especially for black drum.',sources:[{label:'Texas Parks & Wildlife — Black Drum',url:'https://tpwd.texas.gov/huntwild/wild/species/blackdrum/'}]});
     addProfile(['Gulf Killifish'],{water:'brackish',forage:'Small aquatic invertebrates, insect larvae, and other tiny prey.',live:'Not generally targeted with bait; where legal, tiny natural baits may catch them.',cut:'Not applicable as a normal targeted presentation.',artificial:'Not generally a sport-fishing target; no specific lure recommendation.'});
     addProfile(['Common Carp'],{water:'freshwater',forage:'Omnivorous bottom feeder consuming aquatic plants, seeds, detritus, insect larvae, worms, and small invertebrates.',live:'Worms, corn, and other plant-based or natural baits where legal.',cut:'Cut fish is not a typical carp bait.',artificial:'Carp are more commonly targeted with natural or prepared baits than artificial lures.'});
-    addProfile(['Grass Carp'],{water:'freshwater',forage:'Primarily aquatic vegetation as juveniles and adults; adults are strongly herbivorous.',live:'Not a typical live-animal-bait target; plant-based bait presentations may be used where lawful.',cut:'Cut fish is not appropriate for this herbivorous species.',artificial:'Artificial predator lures are not a suitable primary recommendation. Texas rules on possession and handling are important; check current regulations.',sources:[{label:'Texas Parks & Wildlife — Grass Carp',url:'https://tpwd.texas.gov/huntwild/wild/species/gcarp/'}]});
+    addProfile(['Grass Carp'],{water:'freshwater',forage:'Primarily aquatic vegetation as juveniles and adults; adults are strongly herbivorous.',live:'Not a typical live-animal-bait target; plant-based bait presentations may be used where lawful.',cut:'Cut fish is not appropriate for this herbivorous species.',artificial:'Artificial predator lures are not a suitable primary recommendation. Possession and handling rules vary by jurisdiction; check current regulations for the waterbody.',sources:[{label:'Texas Parks & Wildlife — Grass Carp',url:'https://tpwd.texas.gov/huntwild/wild/species/gcarp/'}]});
     addProfile(['Walleye'],{...predatorFresh,forage:'Small fish, including perch and minnows, plus aquatic invertebrates and crayfish.',live:'Minnows or nightcrawlers where legal.',cut:'Cut bait is not the usual first choice.',artificial:'Jigs, crankbaits, jigging spoons, and minnow imitations fished near the depth of active fish.'});
     addProfile(['Northern Pike'],{...predatorFresh,forage:'Predatory fish that feed heavily on smaller fish; larger individuals take larger prey.',live:'Appropriately sized baitfish where legal.',cut:'Cut bait is not a standard first choice.',artificial:'Large spoons, spinnerbaits, jerkbaits, and swimbaits that imitate local baitfish.'});
     addProfile(['Alligator Gar'],{...predatorFresh,forage:'Large ambush predator feeding on fish and other aquatic animals.',live:'Legal baitfish of suitable size may be used where permitted; verify current state and waterbody rules.',cut:'Cut bait is used in some gar fisheries, but tackle and methods should be selected for the target fishery.',artificial:'Large fish-imitating lures may draw strikes, but no single lure recommendation is verified here.',warning:'Large gar have powerful jaws and teeth. Keep hands clear of the mouth and use appropriate heavy-duty handling tools.'});
@@ -3257,7 +3257,7 @@ const pompanoRigDemoHTML="\u003c!DOCTYPE html>\n\u003chtml lang=\"en\">\n\u003ch
     };
     library['Bonnethead']={
       ...library['Bonnethead'],
-      forage:'Bonnetheads feed mainly on crustaceans, especially crabs and shrimp, along with mollusks and small fish. Gulf of Mexico diet research that included Galveston and Matagorda samples found crustaceans dominated their diet.',
+      forage:'Bonnetheads feed mainly on crustaceans, especially crabs and shrimp, along with mollusks and small fish. Diet varies with local forage, habitat and fish size.',
       live:'Small live blue crabs or live shrimp are strong natural-bait choices. Present the bait near the bottom over shallow sand or mud flats.',
       cut:'Fresh crab pieces or shrimp are practical cut-bait options. Keep the bait compact and fish it close to the bottom.',
       artificial:'Try small crab-imitation flies, crab-style soft plastics, or shrimp imitations worked slowly over shallow flats. Bonnetheads are also caught on light tackle and fly gear.',
@@ -3308,7 +3308,7 @@ const pompanoRigDemoHTML="\u003c!DOCTYPE html>\n\u003chtml lang=\"en\">\n\u003ch
       const heading=document.createElement('strong');heading.textContent='Handling safety';
       const detail=document.createElement('span');detail.textContent=item.warning;warning.append(heading,detail);cards.append(warning);
     }
-    if(item?.sources?.length){
+    if(referenceView&&item?.sources?.length){
       const sourceCard=document.createElement('article');sourceCard.className='stat';
       const heading=document.createElement('strong');heading.textContent='Sources';sourceCard.append(heading);
       item.sources.forEach(source=>{const link=document.createElement('a');link.href=source.url;link.target='_blank';link.rel='noopener noreferrer';link.textContent=source.label;link.style.display='block';link.style.marginTop='6px';sourceCard.append(link);});
