@@ -2739,44 +2739,63 @@ const pompanoRigDemoHTML="\u003c!DOCTYPE html>\n\u003chtml lang=\"en\">\n\u003ch
   const comboCustomValue='__custom_entry__';
   const comboChoices={};
   const comboModelCatalog={"rodModel":{"KastKing":["Assegai","Kong","ReKon","Crixus","Perigee II","Speed Demon Pro","Brutus","Estuary"],"PENN":["Wrath II","Carnage III","Squadron III","Battle III","Battle IV"],"Ugly Stik":["GX2","Elite","Bigwater"],"Shimano":["Sellus","SLX","Teramar"],"Daiwa":["AIRD-X","AIRD Coastal","Tatula XT","FT Surf"],"Okuma":["Rockaway","Cedros A"],"Abu Garcia":[],"Lew's":[],"St. Croix":[],"Fenwick":[],"Dobyns":[],"G. Loomis":[],"Zebco":[],"Berkley":[],"Bass Pro Shops":[],"Academy H2OX":[],"6th Sense":[],"TFO":[],"Star Rods":[],"Tsunami":[]},"reelModel":{"KastKing":["MegaJaws","MegaJaws Elite","Kapstan SE","Kapstan Elite","ReKon","Sharky III","Zephyr"],"PENN":["Wrath II","Pursuit IV","Battle III","Battle IV","Spinfisher VII","Slammer IV"],"Shimano":["Nasci FC","Nasci FD","Stradic FM","Sedona FJ","SLX A","SLX DC"],"Daiwa":["BG","Fuego CT","Tatula"],"Okuma":["Cedros","Rockaway","Tesoro"],"Abu Garcia":[],"Lew's":[],"Zebco":[],"Ugly Stik":[],"Pflueger":[],"Quantum":[],"Bass Pro Shops":[],"Academy H2OX":[],"Van Staal":[],"Avet":[],"Accurate":[]}};
+  const comboPersonalCatalogKey='moduscastPersonalRodReelCatalogV1';
+  function readPersonalComboCatalog(){
+    try{const raw=JSON.parse(localStorage.getItem(comboPersonalCatalogKey)||'{}');return {rodModel:Array.isArray(raw?.rodModel)?raw.rodModel.filter(x=>typeof x?.brand==='string'&&typeof x?.model==='string'&&x.brand.trim()&&x.model.trim()):[],reelModel:Array.isArray(raw?.reelModel)?raw.reelModel.filter(x=>typeof x?.brand==='string'&&typeof x?.model==='string'&&x.brand.trim()&&x.model.trim()):[]};}catch(e){return {rodModel:[],reelModel:[]};}
+  }
+  let personalComboCatalog=readPersonalComboCatalog();
+  const comboFold=value=>String(value??'').trim().toLowerCase();
+  function uniqueComboNames(values){const map=new Map();for(const value of values){const name=String(value??'').trim();if(name&&!map.has(comboFold(name)))map.set(comboFold(name),name);}return [...map.values()].sort((a,b)=>a.localeCompare(b));}
   function splitComboModel(key,value){
-    const text=String(value??'').trim();
-    const brands=Object.keys(comboModelCatalog[key]).sort((a,b)=>b.length-a.length);
-    for(const brand of brands){
-      if(text.toLowerCase().startsWith(brand.toLowerCase()+' / '))return [brand,text.slice(brand.length+3).trim()];
-      if(text.toLowerCase().startsWith(brand.toLowerCase()+' '))return [brand,text.slice(brand.length+1).trim()];
-    }
-    const sep=text.indexOf(' / ');return sep>0?[text.slice(0,sep),text.slice(sep+3)]:['',text];
+    const text=String(value??'').trim(),sep=text.indexOf(' / ');
+    if(sep>0)return [text.slice(0,sep).trim(),text.slice(sep+3).trim()];
+    const brands=uniqueComboNames([...Object.keys(comboModelCatalog[key]),...personalComboCatalog[key].map(x=>x.brand)]).sort((a,b)=>b.length-a.length);
+    for(const brand of brands)if(text.toLowerCase().startsWith(brand.toLowerCase()+' '))return [brand,text.slice(brand.length+1).trim()];
+    return ['',text];
   }
   function comboModelOptions(key,brand){
-    const saved=inventory.map(x=>splitComboModel(key,x.comboProfile?.[key])).filter(([b,m])=>b===brand&&m).map(x=>x[1]);
-    return [...new Set([...(comboModelCatalog[key][brand]||[]),...saved])].sort((a,b)=>a.localeCompare(b));
+    const match=b=>comboFold(b)===comboFold(brand);
+    const base=Object.keys(comboModelCatalog[key]).find(match);
+    const saved=inventory.map(x=>splitComboModel(key,x.comboProfile?.[key])).filter(([b,m])=>match(b)&&m).map(x=>x[1]);
+    return uniqueComboNames([...(base?comboModelCatalog[key][base]:[]),...personalComboCatalog[key].filter(x=>match(x.brand)).map(x=>x.model),...saved]);
   }
   function comboBrandOptions(key){
-    return [...new Set([...Object.keys(comboModelCatalog[key]),...inventory.map(x=>splitComboModel(key,x.comboProfile?.[key])[0]).filter(Boolean)])].sort((a,b)=>a.localeCompare(b));
+    return uniqueComboNames([...Object.keys(comboModelCatalog[key]),...personalComboCatalog[key].map(x=>x.brand),...inventory.map(x=>splitComboModel(key,x.comboProfile?.[key])[0]).filter(Boolean)]);
+  }
+  function rememberComboModels(profile){
+    const next=readPersonalComboCatalog();
+    for(const key of ['rodModel','reelModel']){
+      const [brand,model]=splitComboModel(key,profile?.[key]);if(!brand||!model)continue;
+      if(!next[key].some(x=>comboFold(x.brand)===comboFold(brand)&&comboFold(x.model)===comboFold(model)))next[key].push({brand,model});
+    }
+    personalComboCatalog=next;
+    localStorage.setItem(comboPersonalCatalogKey,JSON.stringify(next));
   }
   function syncModelChoice(key,changeIndex=-1){
-    const {input,selects}=comboChoices[key],brand=selects[0].value,modelSelect=selects[1];
-    if(changeIndex===0){setComboOptions(modelSelect,comboModelOptions(key,brand),true);input.value='';}
+    const {input,selects,customBrandInput}=comboChoices[key],brand=selects[0].value,modelSelect=selects[1];
+    if(changeIndex===0){setComboOptions(modelSelect,comboModelOptions(key,brand),true);input.value='';customBrandInput.value='';}
     if(changeIndex===1)input.value='';
     const customBrand=brand===comboCustomValue,customModel=modelSelect.value===comboCustomValue;
     modelSelect.disabled=!comboEditorMode||!brand||customBrand;
     modelSelect.required=comboEditorMode&&!!brand&&!customBrand;
+    customBrandInput.hidden=!customBrand;customBrandInput.style.display=customBrand?'block':'none';customBrandInput.disabled=!comboEditorMode||!customBrand;customBrandInput.required=comboEditorMode&&customBrand;
     const custom=customBrand||customModel;
     input.hidden=!custom;input.style.display=custom?'block':'none';input.required=comboEditorMode&&custom;
-    input.placeholder=customBrand?'Enter make and model':'Enter model name';
+    input.placeholder='Enter model name';
     if(!custom)input.value=brand&&modelSelect.value?brand+' / '+modelSelect.value:'';
   }
   function configureModelChoice(key,value,enabled){
-    const {input,selects}=comboChoices[key];const [brand,model]=splitComboModel(key,value);
-    setComboOptions(selects[0],comboBrandOptions(key),true);setComboOptions(selects[1],comboModelOptions(key,brand),true);
-    selects[0].disabled=!enabled;selects[0].required=enabled;input.disabled=!enabled;input.value='';input.required=false;
-    if(!enabled){selects[1].disabled=true;selects[1].required=false;input.hidden=true;input.style.display='none';return;}
-    if(brand&&comboBrandOptions(key).includes(brand)){
-      selects[0].value=brand;
-      if(model&&comboModelOptions(key,brand).includes(model))selects[1].value=model;
+    const {input,selects,customBrandInput}=comboChoices[key];const [brand,model]=splitComboModel(key,value);
+    const selectedBrand=comboBrandOptions(key).find(x=>comboFold(x)===comboFold(brand));
+    setComboOptions(selects[0],comboBrandOptions(key),true);setComboOptions(selects[1],comboModelOptions(key,selectedBrand||brand),true);
+    selects[0].disabled=!enabled;selects[0].required=enabled;input.disabled=!enabled;input.value='';input.required=false;customBrandInput.value='';
+    if(!enabled){selects[1].disabled=true;selects[1].required=false;input.hidden=true;input.style.display='none';customBrandInput.hidden=true;customBrandInput.style.display='none';customBrandInput.disabled=true;customBrandInput.required=false;return;}
+    if(selectedBrand){
+      selects[0].value=selectedBrand;
+      const selectedModel=comboModelOptions(key,selectedBrand).find(x=>comboFold(x)===comboFold(model));
+      if(selectedModel)selects[1].value=selectedModel;
       else if(model){selects[1].value=comboCustomValue;input.value=model;}
-    }else if(value){selects[0].value=comboCustomValue;input.value=String(value);}
+    }else if(value){selects[0].value=comboCustomValue;customBrandInput.value=brand;input.value=model;}
     syncModelChoice(key);
   }
   function installComboChoices(){
@@ -2790,7 +2809,7 @@ const pompanoRigDemoHTML="\u003c!DOCTYPE html>\n\u003chtml lang=\"en\">\n\u003ch
         const cell=document.createElement('label');if(parts.length>1){const caption=document.createElement('span');caption.textContent=part;cell.append(caption);}cell.append(select);choices.append(cell);return select;
       });
       wrap.append(choices);label.replaceWith(wrap);input.style.marginTop='6px';input.setAttribute('aria-label',title.textContent+' custom value');wrap.append(input);
-      const entry={input,selects,parts};comboChoices[key]=entry;
+      const entry={input,selects,parts};if(comboModelCatalog[key]){const brandInput=document.createElement('input');brandInput.placeholder='Enter manufacturer';brandInput.setAttribute('aria-label',title.textContent+' custom manufacturer');brandInput.hidden=true;brandInput.disabled=true;brandInput.style.display='none';brandInput.style.marginTop='6px';wrap.insertBefore(brandInput,input);entry.customBrandInput=brandInput;}comboChoices[key]=entry;
       selects.forEach((select,i)=>select.addEventListener('change',()=>comboModelCatalog[key]?syncModelChoice(key,i):syncComboChoice(key)));
     }
   }
@@ -2823,7 +2842,7 @@ const pompanoRigDemoHTML="\u003c!DOCTYPE html>\n\u003chtml lang=\"en\">\n\u003ch
   }
   installComboChoices();
   function comboSummary(profile){return comboProfileFields.filter(([key])=>typeof profile?.[key]==='string'&&profile[key].trim()).map(([key,label])=>label+': '+profile[key].trim());}
-  function buildComboProfile(form){return Object.fromEntries(comboProfileFields.map(([key])=>{if(!comboModelCatalog[key]){syncComboChoice(key);return [key,form.elements[key].value.trim()];}const {input,selects}=comboChoices[key];const brand=selects[0].value,model=selects[1].value;const value=brand===comboCustomValue?input.value.trim():model===comboCustomValue?(input.value.trim()?brand+' / '+input.value.trim():''):brand&&model?brand+' / '+model:'';return [key,value];}));}
+  function buildComboProfile(form){return Object.fromEntries(comboProfileFields.map(([key])=>{if(!comboModelCatalog[key]){syncComboChoice(key);return [key,form.elements[key].value.trim()];}const {input,selects,customBrandInput}=comboChoices[key];const brand=selects[0].value===comboCustomValue?customBrandInput.value.trim():selects[0].value;const model=selects[0].value===comboCustomValue||selects[1].value===comboCustomValue?input.value.trim():selects[1].value;return [key,brand&&model?brand+' / '+model:''];}));}
   function configureComboEditor(form,enabled,profile={}){
     comboEditorMode=enabled;const box=dialog.querySelector('#comboFields');box.hidden=!enabled;box.style.display=enabled?'block':'none';
     dialog.querySelector('#inventoryNameLabel').textContent=enabled?'Combo name':'Item name';
@@ -2938,6 +2957,7 @@ const pompanoRigDemoHTML="\u003c!DOCTYPE html>\n\u003chtml lang=\"en\">\n\u003ch
       if(index<0)updated.id='gear-item-'+Date.now();
       const next=inventory.slice();if(index<0)next.push(updated);else next[index]=updated;
       localStorage.setItem(STORAGE_KEY,JSON.stringify(next));inventory=next;committed=true;
+      if(fields.comboProfile){try{rememberComboModels(fields.comboProfile);}catch(e){console.warn('Could not persist personal equipment choices',e);}}
       if(previousPhotoId&&previousPhotoId!==updated.photoId&&!inventory.some(x=>x.photoId===previousPhotoId)&&!catchEntries.some(x=>Array.isArray(x.photos)&&x.photos.includes(previousPhotoId))){
         try{await photoDelete(previousPhotoId);}catch(e){console.warn('Could not clear unused gear photo',e);alert('The photo was removed from this item, but its unused stored copy could not be cleared.');}
       }
