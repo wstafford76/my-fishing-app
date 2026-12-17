@@ -3245,11 +3245,284 @@ const pompanoRigDemoHTML="\u003c!DOCTYPE html>\n\u003chtml lang=\"en\">\n\u003ch
     delete library['Crappie']?.sources;
     delete library['Panfish']?.sources;
 
+    // Bank and surf lure guidance: independent practical starting points, not source-verified prescriptions.
+    const shoreLureProfiles={
+  "Speckled Trout": [
+    "3–4 in paddle tail or shrimp",
+    "3–5 in suspending twitchbait; walking topwater",
+    "Steady swim with pauses; twitch-pause plugs",
+    "Midwater over guts and grass edges; surface when feeding"
+  ],
+  "Red Drum (Redfish)": [
+    "3–5 in paddle tail; 1/4–3/4 oz gold spoon",
+    "2–4 in crab or shrimp imitation; weedless jerk shad",
+    "Slow steady swim or short bottom hops",
+    "Shallow flats, marsh drains and surf troughs"
+  ],
+  "Bull Drum": [
+    "5–7 in swimbait or heavy bucktail jig",
+    "1–2 oz metal spoon; large soft plastic",
+    "Steady retrieve or lift-and-drop; match tackle and current",
+    "Lower water column at passes and surf bars"
+  ],
+  "Southern Flounder": [
+    "3–4 in scented curly-tail grub or paddle tail",
+    "3–4 in shrimp imitation or bucktail",
+    "Short bottom hops with deliberate pauses",
+    "Bottom along sand edges, drains and drop-offs"
+  ],
+  "Flounder": [
+    "3–4 in soft-plastic grub or baitfish",
+    "Small bucktail or shrimp imitation",
+    "Slow hop and pause",
+    "Bottom; refine by actual flatfish species"
+  ],
+  "Largemouth Bass": [
+    "4–6 in stick worm or Texas-rigged worm",
+    "3–5 in bladed jig, spinnerbait or frog; shallow crankbait",
+    "Slow worm drag; steady moving bait; pause frog in openings",
+    "Vegetation, shoreline cover and nearby drop-offs"
+  ],
+  "Smallmouth Bass": [
+    "2.5–3.5 in Ned bait or tube",
+    "3–4 in suspending jerkbait or craw jig",
+    "Drag or hop along rock; twitch-pause jerkbait",
+    "Rocky bottom, current seams and points"
+  ],
+  "Spotted Bass": [
+    "3–4 in finesse worm on shaky head or drop shot",
+    "2.5–4 in swimbait or small jerkbait",
+    "Slow shake or steady swim",
+    "Points, rocky banks and suspended bait schools"
+  ],
+  "Guadalupe Bass": [
+    "1.5–3 in craw grub or small crankbait",
+    "1/16–1/4 oz inline spinner or small jig",
+    "Cast across current and retrieve through seams",
+    "Stream runs, rocky pools and eddies"
+  ],
+  "White Bass": [
+    "1/8–1/2 oz slab spoon or 2–3 in minnow jig",
+    "Small lipless crankbait or inline spinner",
+    "Steady retrieve through schools; lift and fall",
+    "Midwater in schooling fish; bottom in deeper runs"
+  ],
+  "Striped Bass": [
+    "4–7 in swimbait or bucktail",
+    "4–6 in minnow plug or pencil popper",
+    "Steady retrieve across current; pause plugs",
+    "Current seams, points and surface feeding schools"
+  ],
+  "Crappie": [
+    "1–2 in minnow jig",
+    "1/32–1/8 oz marabou jig or tube",
+    "Slow swim or suspend under float",
+    "At or slightly above fish; refine by species"
+  ],
+  "White Crappie": [
+    "1.5–2.5 in minnow-profile plastic on 1/32–1/8 oz jig",
+    "Small curly-tail grub or marabou jig",
+    "Slow horizontal swim or float-and-pause",
+    "Suspended around brush and open-water edges"
+  ],
+  "Black Crappie": [
+    "1–2 in tube or marabou jig",
+    "Tiny paddle tail or insect-style jig",
+    "Slow swim with subtle twitches",
+    "Vegetation, docks and shaded cover; above fish"
+  ],
+  "Bluegill": [
+    "1/64–1/16 oz insect-style jig",
+    "Small wet fly or 1 in grub",
+    "Slow twitch under float or steady swim",
+    "Shallow cover and suspended around weeds"
+  ],
+  "Redear Sunfish": [
+    "1/64–1/16 oz micro jig or nymph",
+    "Tiny worm imitation",
+    "Creep slowly with long pauses",
+    "Near bottom over shell beds; natural bait often better"
+  ],
+  "Green Sunfish": [
+    "1/32–1/8 oz inline spinner",
+    "1–2 in grub or micro crankbait",
+    "Steady retrieve with short pauses",
+    "Shallow rocky banks and cover"
+  ],
+  "Rainbow Trout": [
+    "1/16–1/4 oz inline spinner or spoon",
+    "1–2 in minnow plug or nymph fly",
+    "Steady retrieve or natural drift",
+    "Runs, pools and stocked pond edges"
+  ],
+  "Brown Trout": [
+    "2–4 in minnow jerkbait",
+    "1/8–3/8 oz spinner or streamer",
+    "Twitch-pause around cover; drift streamer",
+    "Deep pools, undercut banks and low-light shallows"
+  ],
+  "Brook Trout": [
+    "1/32–1/8 oz spinner or small dry fly",
+    "Small nymph or 1–2 in spoon",
+    "Gentle upstream cast and natural drift",
+    "Cool stream pockets and pool heads"
+  ],
+  "Lake Trout": [
+    "3–5 in tube jig or casting spoon",
+    "3–5 in swimbait",
+    "Lift-and-fall or slow deep swim",
+    "Deep accessible shore drop-offs; shallow during cold periods"
+  ],
+  "Steelhead": [
+    "1/4–2/5 oz spoon or spinner",
+    "Small jig under float or streamer",
+    "Swing across current or drift naturally",
+    "River seams and holding runs; follow local tackle rules"
+  ],
+  "Red Snapper": [
+    "3–6 in vertical-style metal jig or bucktail where reachable from shore",
+    "4–6 in weighted swimbait",
+    "Lift and lower near structure",
+    "Deep structure accessible from land; shore opportunities limited"
+  ],
+  "Mangrove Snapper": [
+    "2–3 in shrimp plastic on light jig",
+    "2–3 in minnow plug or paddle tail",
+    "Slow swim past pilings; short hops",
+    "Near rock and dock edges, just above bottom"
+  ],
+  "Spanish Mackerel": [
+    "1/2–1 oz narrow silver casting spoon",
+    "2–4 in metal jig or slim plug",
+    "Fast steady retrieve",
+    "Upper and middle water around bait schools"
+  ],
+  "King Mackerel": [
+    "1–2 oz casting spoon or metal jig",
+    "4–6 in fast-swimming plug",
+    "Fast steady retrieve",
+    "Outer pier or jetty water around bait; shore access limited"
+  ],
+  "Atlantic Pompano": [
+    "1/4–3/4 oz banana or pompano jig",
+    "Small shrimp teaser or compact bucktail",
+    "Short hops that puff sand; pause",
+    "Bottom of surf troughs and sandy cuts"
+  ],
+  "Cobia": [
+    "4–8 in bucktail or swimbait",
+    "Large eel-style soft plastic",
+    "Cast ahead of visible fish; steady swim",
+    "Surface to midwater near accessible structure"
+  ],
+  "Tripletail": [
+    "2–3 in shrimp imitation on light jig",
+    "Small suspending minnow",
+    "Slow drift with subtle twitches",
+    "Near surface beside floating or fixed structure"
+  ],
+  "Jack Crevalle": [
+    "4–6 in popper or walking plug",
+    "1–2 oz casting spoon or 4–6 in swimbait",
+    "Fast retrieve with aggressive splashes",
+    "Surface and midwater around bait schools"
+  ],
+  "Snook": [
+    "3–5 in paddle tail or jerk shad",
+    "3–5 in suspending plug or shrimp imitation",
+    "Swim across current; twitch and pause",
+    "Shadow lines, pilings and inlet seams"
+  ],
+  "Tarpon": [
+    "4–7 in soft-plastic swimbait",
+    "3–5 in shrimp or baitfish fly for smaller fish",
+    "Slow steady swim across travel path",
+    "Surface to midwater along channels; size to fish"
+  ],
+  "Blacktip Shark": [
+    "Large durable 5–8 in baitfish swimbait",
+    "Heavy metal spoon",
+    "Steady retrieve near visible feeding fish",
+    "Upper water; specialized tackle and local rules required"
+  ],
+  "Bull Shark": [
+    "No dependable shore lure pattern established",
+    "Natural bait is more typical",
+    "Not recommended as a routine lure target",
+    "No standard lure depth"
+  ],
+  "Bonnethead": [
+    "2–3 in crab imitation",
+    "Small shrimp fly or soft plastic",
+    "Slow crawl over sand",
+    "Shallow bottom; natural crab often more dependable"
+  ],
+  "Freshwater Drum": [
+    "2–3 in grub or craw jig",
+    "Small diving crankbait",
+    "Slow bottom hops or retrieve ticking substrate",
+    "Bottom on rocky banks and current seams"
+  ],
+  "Atlantic Croaker": [
+    "1–2 in scented shrimp or worm imitation",
+    "Small grub on light jig",
+    "Slow short hops",
+    "Bottom; natural bait generally more reliable"
+  ],
+  "Black Drum": [
+    "Small 2–3 in crab imitation where appropriate",
+    "Shrimp plastic as exploratory option",
+    "Slow crawl with pauses",
+    "Shallow bottom; natural shellfish or crab preferred"
+  ],
+  "Walleye": [
+    "3–4 in paddle tail or jig",
+    "3–5 in minnow jerkbait or crankbait",
+    "Slow lift-and-drop or steady retrieve at dusk",
+    "Near bottom or shallow feeding edges at low light"
+  ],
+  "Northern Pike": [
+    "4–7 in spoon or swimbait",
+    "Spinnerbait or large jerkbait",
+    "Steady retrieve with pauses",
+    "Weed edges and shallow ambush cover"
+  ],
+  "Bowfin": [
+    "3–5 in weedless soft plastic or spinnerbait",
+    "Frog or shallow crankbait",
+    "Slow retrieve along cover with pauses",
+    "Shallow vegetation and pocket edges"
+  ],
+  "Panfish": [
+    "1–2 in micro jig",
+    "Tiny spinner or fly",
+    "Slow swim or float presentation",
+    "Shallow cover; select actual species for refinement"
+  ]
+};
+    const shoreLureUnavailable={
+  "Channel Catfish": "Natural worms, cut bait or prepared bait are usually more dependable than lures.",
+  "Blue Catfish": "No dependable shore lure pattern established; fresh cut fish is generally preferred.",
+  "Flathead Catfish": "No dependable shore lure pattern established; live legal baitfish are the usual choice.",
+  "Hardhead Catfish": "No verified species-specific lure pattern; natural shrimp or fish bait is preferred.",
+  "Gafftopsail Catfish": "No verified targeted lure pattern; natural shrimp or fish bait is preferred.",
+  "Sheepshead": "No dependable species-specific lure pattern established; small natural crabs or shrimp are preferred.",
+  "Gulf Killifish": "Not a typical recreational lure target.",
+  "Common Carp": "No dependable conventional lure pattern; natural or prepared bait is usually more practical.",
+  "Grass Carp": "Predator lures are unsuitable; check local rules before targeting.",
+  "Alligator Gar": "No dependable species-specific shore lure pattern verified; specialized legal natural bait methods are more established.",
+  "American Eel": "No broadly reliable targeted lure pattern; natural bait is more typical.",
+  "Mahi-Mahi": "No routine bank or surf lure recommendation; primarily an offshore target.",
+  "Yellowfin Tuna": "No routine bank or surf lure recommendation; primarily an offshore target.",
+  "Atlantic Sailfish": "No routine bank or surf lure recommendation; primarily an offshore target."
+};
+    Object.entries(shoreLureProfiles).forEach(([name,[primary,alternative,retrieve,depth]])=>{if(library[name])library[name].artificial='Primary: '+primary+'\nAlternative: '+alternative+'\nRetrieve: '+retrieve+'\nDepth / zone: '+depth+'\nStarting sizes only; adjust to forage, current and local tackle rules.';});
+    Object.entries(shoreLureUnavailable).forEach(([name,reason])=>{if(library[name])library[name].artificial=reason;});
     // Profiles without a verified species-specific reference intentionally have no Sources card.
     const item=library[species];
     const rows=referenceView? [['Natural diet',item?.forage||'This online species record is for identification only; verified diet details have not yet been added to ModusCast.']]:item?[['Natural forage',item.forage],['Live / natural bait',item.live],['Cut bait',item.cut],['Artificial lures',item.artificial]]:[['Natural forage','Species-specific forage information is not yet in the ModusCast recommendation library.'],['Bait and lures','Recommendations for this species are not yet verified. Do not treat generic suggestions as species-specific advice.']];
     cards.replaceChildren();
-    rows.forEach(([title,body])=>{const el=document.createElement('article');el.className='stat';const strong=document.createElement('strong');strong.textContent=title;const span=document.createElement('span');span.textContent=body;el.append(strong,span);cards.append(el);});
+    rows.forEach(([title,body])=>{const el=document.createElement('article');el.className='stat';const strong=document.createElement('strong');strong.textContent=title;const span=document.createElement('span');span.textContent=body;if(title==='Artificial lures')span.style.whiteSpace='pre-line';el.append(strong,span);cards.append(el);});
     if(item?.warning){
       const warning=document.createElement('article');warning.className='stat';warning.style.borderColor='#d7a83d';warning.style.background='#fff8e8';
       const heading=document.createElement('strong');heading.textContent='Handling safety';
