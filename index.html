@@ -3518,6 +3518,290 @@ const pompanoRigDemoHTML="\u003c!DOCTYPE html>\n\u003chtml lang=\"en\">\n\u003ch
 };
     Object.entries(shoreLureProfiles).forEach(([name,[primary,alternative,retrieve,depth]])=>{if(library[name])library[name].artificial='Primary: '+primary+'\nAlternative: '+alternative+'\nRetrieve: '+retrieve+'\nDepth / zone: '+depth+'\nStarting sizes only; adjust to forage, current and local tackle rules.';});
     Object.entries(shoreLureUnavailable).forEach(([name,reason])=>{if(library[name])library[name].artificial=reason;});
+    // Individual shore bait starting points; existing identification and safety references are preserved.
+    const shoreBaitProfiles={
+  "Speckled Trout": [
+    "Shrimp and small schooling fish; larger trout increasingly eat mullet and other fish.",
+    "2–3 in live shrimp under a popping cork; alternative 3–5 in finger mullet or croaker, free-lined or suspended near feeding depth.",
+    "Fresh shrimp pieces or small mullet strips can work near bottom; live bait is usually more productive for active trout."
+  ],
+  "Red Drum (Redfish)": [
+    "Crabs, shrimp, mullet and menhaden; often roots along shallow bottom.",
+    "2–4 in live shrimp or 3–5 in finger mullet; alternative small crab on bottom near drains, flats or surf cuts.",
+    "1–2 in fresh mullet chunks or crab sections on a bottom rig; match hook size to bait."
+  ],
+  "Bull Drum": [
+    "Adult red drum eat larger fish and crabs; same species as redfish, different size class.",
+    "4–8 in legal mullet or small whole crab on a suitable bottom rig in surf troughs or passes.",
+    "Fresh mullet head or 2–4 in oily fish chunk; alternative crab half on a fish-finder rig."
+  ],
+  "Southern Flounder": [
+    "Small bottom-associated fish, especially minnows and mullet, plus shrimp; ambushes passing prey.",
+    "2–4 in finger mullet or mud minnow; alternative live shrimp. Slowly move bait along bottom near drop-offs.",
+    "Small fresh fish strip or shrimp piece, slowly dragged or hopped near bottom; live bait generally preferred."
+  ],
+  "Flounder": [
+    "Group: flatfish commonly ambush small fish and crustaceans; diet varies by species.",
+    "Small local baitfish or shrimp near bottom; choose size and bait for the actual flatfish species.",
+    "Small fish strip or shrimp piece near bottom; refine by actual species."
+  ],
+  "Largemouth Bass": [
+    "Sunfish, shad, crayfish, frogs and other available prey around cover.",
+    "Where legal, 2–4 in live shiner or minnow; alternative nightcrawler near vegetation or wood.",
+    "Cut fish is not a standard bass presentation; use live forage or lures instead."
+  ],
+  "Smallmouth Bass": [
+    "Crayfish, minnows and aquatic insects, particularly around rock and current.",
+    "Legal 1–3 in crayfish or small minnow; alternative nightcrawler drifted along rocky seams.",
+    "Cut fish is not a usual first choice; live crayfish or minnows better match typical feeding."
+  ],
+  "Spotted Bass": [
+    "Small shad, minnows, crayfish and insects; often feeds around rocky structure or suspended bait.",
+    "Legal 2–3 in minnow; alternative small crayfish near rocky points, or suspend bait at fish depth.",
+    "Cut bait is not a standard targeted presentation."
+  ],
+  "Guadalupe Bass": [
+    "Stream insects, crayfish and small fish in flowing rocky habitats.",
+    "Legal small minnow or crayfish; alternative worm piece drifted through stream seams and pools.",
+    "Cut fish is not normally used; small live prey is more appropriate."
+  ],
+  "White Bass": [
+    "Schooling shad and other small fish; also aquatic invertebrates.",
+    "Legal 1–3 in minnow or small shad; suspend or drift through schools or current seams.",
+    "Small fresh shad pieces may catch fish, but live minnows or lures are usually preferable."
+  ],
+  "Striped Bass": [
+    "Schooling fish including shad, herring and other locally available forage; larger fish take larger prey.",
+    "Legal 3–6 in shad or other local baitfish, free-lined or suspended in current.",
+    "Fresh 1–3 in shad or other oily fish chunks on bottom where fish are feeding; use legal bait."
+  ],
+  "Crappie": [
+    "Group: small fish, insects and crustaceans; prey mix varies between species and waters.",
+    "Legal 1–2 in minnow under a float at or slightly above fish depth.",
+    "Cut fish is not a typical crappie bait."
+  ],
+  "White Crappie": [
+    "Small schooling fish, especially minnows and young shad, with insects and crustaceans.",
+    "Legal 1–2.5 in minnow suspended around brush or open-water edges.",
+    "Cut bait is rarely a useful targeted presentation; use live minnows or jigs."
+  ],
+  "Black Crappie": [
+    "Small fish, aquatic insects and crustaceans; often associated with vegetation and clearer water.",
+    "Legal 1–2 in minnow beneath a float near shaded vegetation or docks.",
+    "Cut fish is not a standard bait for black crappie."
+  ],
+  "Bluegill": [
+    "Aquatic and terrestrial insects, larvae, tiny crustaceans and other small prey.",
+    "Small cricket or 0.5–1 in worm piece; alternative mealworm under a small float.",
+    "Cut fish is unnecessary; worm sections or insect larvae are better natural options."
+  ],
+  "Redear Sunfish": [
+    "Snails and small mollusks, plus insect larvae and other bottom invertebrates.",
+    "Small redworm or nightcrawler piece; alternative legal small freshwater shrimp near shell beds on bottom.",
+    "Cut fish is not recommended; worm pieces near bottom are more appropriate."
+  ],
+  "Green Sunfish": [
+    "Insects, crayfish and small fish; relatively large mouth for a sunfish.",
+    "Small worm or legal 1–2 in minnow around rocks and shallow cover.",
+    "Cut fish is not a standard bait; worm pieces are more practical."
+  ],
+  "Channel Catfish": [
+    "Insects, worms, crayfish, fish and other opportunistic foods.",
+    "Nightcrawler or legal small live minnow; fish close to bottom.",
+    "Fresh 1–2 in shad pieces; alternative prepared or punch bait on a bottom rig."
+  ],
+  "Blue Catfish": [
+    "Often consumes shad and other fish, with invertebrates depending on size and water.",
+    "Legal live shad or other local baitfish sized to target; bottom or suspended presentation.",
+    "Fresh oily shad chunks or heads, roughly 1–4 in as a starting range; bottom rig."
+  ],
+  "Flathead Catfish": [
+    "Adults primarily prey on live fish; juveniles take more insects and crustaceans.",
+    "Legal live sunfish or other local baitfish, typically 3–6 in to start, near wood or deep bank cover.",
+    "Fresh cut fish can work occasionally, but live fish is typically the stronger targeted choice."
+  ],
+  "Hardhead Catfish": [
+    "Shrimp, crabs, worms, small fish and other bottom invertebrates.",
+    "Small live shrimp or marine worm on bottom; natural prey size suited to small mouth.",
+    "Small fresh shrimp or fish pieces near bottom; not a reason to intentionally target if unwanted."
+  ],
+  "Gafftopsail Catfish": [
+    "Shrimp, crabs and fish; also feeds higher in water than strictly bottom-oriented catfish.",
+    "Small live shrimp or legal finger mullet, suspended or near bottom according to feeding activity.",
+    "Fresh shrimp, squid strips or small fish pieces near current edges."
+  ],
+  "Rainbow Trout": [
+    "Aquatic insects, larvae, crustaceans and small fish; stocked fish may take prepared bait.",
+    "Where allowed, small worm or insect larvae; alternative prepared trout bait in stocked ponds, suspended or drifted.",
+    "Cut fish is not a usual first choice; many waters restrict bait."
+  ],
+  "Brown Trout": [
+    "Aquatic insects and crayfish; larger individuals often prey on fish.",
+    "Where permitted, legal 2–3 in minnow or nightcrawler drifted near pools and cover.",
+    "Cut fish is not a standard shore recommendation; check bait restrictions."
+  ],
+  "Brook Trout": [
+    "Aquatic and terrestrial insects, larvae and small crustaceans; larger fish may eat minnows.",
+    "Where permitted, small worm or insect larva drifted through cold stream pockets.",
+    "Cut fish is generally unsuitable for routine brook trout fishing."
+  ],
+  "Lake Trout": [
+    "Fish such as cisco, smelt and other forage, plus crustaceans depending on lake.",
+    "Where legal, 3–5 in local baitfish near accessible deep drop-offs or cold shallow feeding zones.",
+    "Fresh legal baitfish strips or chunks may work near bottom in some lakes; verify local bait rules."
+  ],
+  "Steelhead": [
+    "Marine fish and crustaceans at sea; in rivers may strike drifting eggs or invertebrate presentations.",
+    "Where permitted, small egg cluster or sand shrimp drifted through holding runs; alternative worm.",
+    "Fish chunks are not a routine river steelhead presentation; cured roe is a distinct natural bait where legal."
+  ],
+  "Red Snapper": [
+    "Fish, squid and crustaceans around deeper reefs and structure.",
+    "Legal 3–5 in baitfish or live shrimp near deep structure reachable from a pier or jetty; shore access limited.",
+    "Fresh squid strip or fish chunk near deep structure; not a routine bank target."
+  ],
+  "Mangrove Snapper": [
+    "Small fish, shrimp and crabs around pilings, rocks and mangroves.",
+    "1–3 in live shrimp or small legal baitfish near structure; light presentation close to cover.",
+    "Small shrimp or fish pieces near structure; compact bait helps small-mouthed fish take it."
+  ],
+  "Spanish Mackerel": [
+    "Small schooling fish such as anchovies, sardines and menhaden.",
+    "2–4 in legal live baitfish free-lined or suspended near surface schools.",
+    "Small fresh fish strip moved through feeding fish can work; stationary bottom chunks are not the usual choice."
+  ],
+  "King Mackerel": [
+    "Larger schooling fish including menhaden and mullet; also squid.",
+    "Legal 4–8 in live baitfish from suitable outer pier or jetty access; specialized tackle required.",
+    "Fresh fish strips or whole dead baitfish presented moving or suspended where practical; shore access limited."
+  ],
+  "Sheepshead": [
+    "Barnacles, crabs, mollusks and other hard-shelled invertebrates around structure.",
+    "Small fiddler crab or shrimp; lower beside pilings or rocks close to bottom.",
+    "Small shrimp or crab pieces on a short bottom presentation; avoid bulky fish chunks."
+  ],
+  "Atlantic Pompano": [
+    "Sand fleas, small clams, shrimp and other sandy-bottom crustaceans.",
+    "Small live sand flea or ghost shrimp; alternative small live shrimp on a surf bottom rig.",
+    "Thumbnail-sized fresh shrimp or clam pieces on a pompano rig; keep bait compact."
+  ],
+  "Cobia": [
+    "Crabs, fish and squid; may follow rays or gather near structure.",
+    "Legal 4–8 in live baitfish or small crab presented near visible fish or reachable structure.",
+    "Fresh fish or squid strips can work near structure, but live bait is generally a stronger starting point."
+  ],
+  "Tripletail": [
+    "Small fish, shrimp and crabs, often near floating objects or structure.",
+    "2–3 in live shrimp under a float near surface structure; alternative small legal baitfish.",
+    "Fresh shrimp pieces suspended near structure may work; live shrimp preferred."
+  ],
+  "Jack Crevalle": [
+    "Schooling fish such as mullet and menhaden; also shrimp.",
+    "Legal 3–6 in live mullet or other baitfish free-lined near surface feeding activity.",
+    "Fresh fish chunks may catch jacks, but active baitfish presentations are usually more targeted."
+  ],
+  "Snook": [
+    "Fish, shrimp and crabs, often ambushed around current and cover.",
+    "Legal 3–5 in finger mullet or small baitfish; alternative live shrimp drifted past structure.",
+    "Fresh fish pieces are secondary to live bait; avoid assuming bottom cut bait is the best option."
+  ],
+  "Tarpon": [
+    "Fish and crustaceans; juveniles often take shrimp and small fish, adults larger baitfish.",
+    "Legal 4–8 in mullet or other baitfish for larger fish; small live shrimp for juveniles, drifted along travel routes.",
+    "Fresh mullet or other fish chunks can work in some fisheries; use appropriate legal tackle and release practices."
+  ],
+  "Bull Shark": [
+    "Wide-ranging diet including fish, rays and smaller sharks; prey changes with size and habitat.",
+    "Legal locally abundant baitfish such as mullet; no universal bait size. Specialized shore tackle and current shark rules are essential.",
+    "Fresh legal fish bait may be appropriate in a regulated shark fishery; do not use protected species or prohibited bait."
+  ],
+  "Blacktip Shark": [
+    "Schooling fish such as mullet and menhaden, plus other fish and squid.",
+    "Legal live schooling baitfish near feeding activity; specialized tackle and release plan required.",
+    "Fresh legal oily baitfish on an appropriate shore rig; follow shark-specific bait and hook rules."
+  ],
+  "Bonnethead": [
+    "Primarily crabs and other crustaceans, with mollusks and small fish.",
+    "Small legal blue crab or shrimp near shallow sandy bottom; specialized handling and applicable shark rules.",
+    "Fresh crab pieces or shrimp near bottom; large fish chunks are not the typical prey match."
+  ],
+  "Freshwater Drum": [
+    "Mollusks, crayfish, insects and small fish near bottom.",
+    "Nightcrawler or small legal crayfish on rocky bottom; alternative small minnow.",
+    "Small fish pieces may work, but worms or crayfish are generally a more direct prey match."
+  ],
+  "Atlantic Croaker": [
+    "Marine worms, shrimp, small crustaceans and mollusks on soft bottom.",
+    "Small live shrimp or marine worm on a light bottom rig.",
+    "Small fresh shrimp, squid or worm pieces; keep offering compact near bottom."
+  ],
+  "Black Drum": [
+    "Crabs, clams, oysters and other shellfish; smaller fish also eat shrimp and worms.",
+    "Small live crab or shrimp; larger drum may take a crab section on bottom.",
+    "Fresh crab halves or quarters, shrimp or clam pieces on bottom; size to target fish."
+  ],
+  "Gulf Killifish": [
+    "Small crustaceans, insect larvae, worms and other tiny prey in shallow brackish water.",
+    "Not a routine sport target; tiny natural bait only where collection and possession are legal.",
+    "No standard cut-bait target presentation."
+  ],
+  "Common Carp": [
+    "Seeds, plant material, detritus, insect larvae and other bottom invertebrates.",
+    "Worms, legal corn or prepared dough bait presented on bottom; use small compact offerings.",
+    "Cut fish is not typical; plant-based or worm bait is more practical."
+  ],
+  "Grass Carp": [
+    "Primarily aquatic vegetation as adults; young fish may consume small invertebrates.",
+    "Plant-based bait such as legal dough or vegetation where permitted; check species-specific rules.",
+    "Cut fish is inappropriate for this mainly herbivorous species."
+  ],
+  "Walleye": [
+    "Small fish such as perch, shad and minnows, plus insects and crayfish.",
+    "Legal 2–4 in minnow or nightcrawler on a jig or bottom rig near drop-offs.",
+    "Cut fish is secondary to live minnows or worms; no standard cut-bait recommendation."
+  ],
+  "Northern Pike": [
+    "Mainly fish, including perch and other locally available prey; larger pike take larger fish.",
+    "Legal 3–6 in baitfish under a float near weed edges, where live bait is permitted.",
+    "Legal whole dead baitfish or fresh fish section may work near weed edges; follow local bait restrictions."
+  ],
+  "Alligator Gar": [
+    "Mainly fish, including large local forage; juveniles also eat smaller prey.",
+    "Specialized legal natural-bait methods; no universal live bait size. Verify waterbody restrictions.",
+    "Fresh legal fish bait is used in some gar fisheries; appropriate tackle and local rules are essential."
+  ],
+  "Bowfin": [
+    "Fish, crayfish, frogs and aquatic insects around shallow cover.",
+    "Legal 2–4 in minnow or small crayfish near vegetation; alternative nightcrawler.",
+    "Small fresh fish pieces may work near cover; live prey is a more direct match."
+  ],
+  "American Eel": [
+    "Worms, crustaceans, mollusks and small fish, often at night near bottom.",
+    "Small worm or legal shrimp near bottom after dark; verify local eel rules.",
+    "Small fresh fish or shellfish pieces near bottom may work."
+  ],
+  "Mahi-Mahi": [
+    "Open-water fish, squid and crustaceans.",
+    "No routine shore bait recommendation; mainly an offshore target.",
+    "No routine bank or surf cut-bait recommendation."
+  ],
+  "Yellowfin Tuna": [
+    "Schooling fish, squid and pelagic crustaceans.",
+    "No routine shore bait recommendation; mainly an offshore target.",
+    "No routine bank or surf cut-bait recommendation."
+  ],
+  "Atlantic Sailfish": [
+    "Schooling fish and squid in open water.",
+    "No routine shore bait recommendation; mainly an offshore target.",
+    "No routine bank or surf cut-bait recommendation."
+  ],
+  "Panfish": [
+    "Group: insects, larvae, small crustaceans and sometimes tiny fish; select actual species for detail.",
+    "Small worm piece or cricket under a float; adjust to actual species and mouth size.",
+    "Cut fish is generally unnecessary for panfish; worm pieces are a more typical natural bait."
+  ]
+};
+    Object.entries(shoreBaitProfiles).forEach(([name,[forage,live,cut]])=>{if(library[name])Object.assign(library[name],{forage,live,cut});});
     // Profiles without a verified species-specific reference intentionally have no Sources card.
     const item=library[species];
     const rows=referenceView? [['Natural diet',item?.forage||'This online species record is for identification only; verified diet details have not yet been added to ModusCast.']]:item?[['Natural forage',item.forage],['Live / natural bait',item.live],['Cut bait',item.cut],['Artificial lures',item.artificial]]:[['Natural forage','Species-specific forage information is not yet in the ModusCast recommendation library.'],['Bait and lures','Recommendations for this species are not yet verified. Do not treat generic suggestions as species-specific advice.']];
