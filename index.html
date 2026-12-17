@@ -2935,7 +2935,7 @@ const pompanoRigDemoHTML="\u003c!DOCTYPE html>\n\u003chtml lang=\"en\">\n\u003ch
     change.addEventListener('click',()=>{
       baitSpeciesCurrent=null;baitSpeciesSelected.hidden=true;baitSpeciesSelected.replaceChildren();
       document.getElementById('baitRecommendations').replaceChildren();
-      baitSpeciesSearch.value='';baitSpeciesStatus.textContent='Choose a different target species from the list or search by name.';
+      baitSpeciesSearch.value='';baitSpeciesGroup.value='all';baitSpeciesStatus.textContent='Choose a different target species from the list or search by name.';
       baitSpeciesSearchRun();baitSpeciesSearch.focus();
     });
     baitSpeciesSelected.append(name,change);baitSpeciesSearch.value=item.common||item.name||'';baitSpeciesClear.hidden=false;baitSpeciesResults.replaceChildren();baitSpeciesStatus.textContent=item.source==='iNaturalist'?'Species record supplied by iNaturalist. Habitat and bait details are not assumed unless verified.':'Selected from the ModusCast starter catalog.';
