@@ -196,6 +196,17 @@ footer {
 .main-tab.active{background:var(--navy);color:#fff;border-color:var(--navy)}
 .panel[hidden]{display:none!important}
 .inventory-tools{display:grid;grid-template-columns:1fr auto;gap:10px;margin:12px 0}
+#inventoryPanel [hidden]{display:none!important}
+#inventorySections{grid-template-columns:repeat(auto-fit,minmax(min(100%,165px),1fr));gap:10px;margin:10px 0 14px}
+#inventorySections .storage-card{min-width:0;min-height:92px;padding:12px}
+#inventorySections .inventory-section-count{color:#dfc080;font-weight:700;margin-top:4px}
+#inventorySectionHeading h3{overflow-wrap:anywhere}
+#inventoryFilterRow select{width:100%;min-width:0;color-scheme:dark}
+#inventoryList .inventory-item-main{overflow-wrap:anywhere}
+#inventoryList .combo-profile-summary{font-size:.85rem;color:var(--muted)}
+#inventoryList .combo-profile-summary summary{color:var(--navy);font-weight:700;cursor:pointer}
+#inventoryPagination .action:disabled{opacity:.5;cursor:default}
+
 .inventory-tools input,.inventory-tools select{min-width:0;padding:12px;border:1px solid var(--line);border-radius:10px;font:inherit;background:#fff}
 .inventory-actions{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 18px}
 .action{border:0;border-radius:9px;background:var(--navy);color:white;padding:10px 13px;font:inherit;font-weight:700;cursor:pointer}
@@ -1342,36 +1353,38 @@ data-search="castpoint lure selection field guide lures artificial bait lure cho
 </section>
 <section id="inventoryPanel" class="panel" hidden>
   <h2 style="color:var(--navy);margin:0">Gear Inventory</h2>
-  <p style="color:var(--muted);margin:4px 0 10px">Manage rods, reels, assembled combinations, tackle, fishing line, and supplies.</p>
-  <div class="inventory-tools">
-    <input id="invSearch" type="search" placeholder="Search item, brand, size, or compartment…" aria-label="Search inventory">
-    <select id="invCategory" aria-label="Filter inventory category">
-      <option value="all">All categories</option>
-    </select>
-  </div>
-  <div class="stats">
-    <div class="stat"><strong id="totalItems">0</strong><span>Inventory entries</span></div>
-    <div class="stat"><strong id="boxCount">4</strong><span>Main tackle boxes</span></div>
-    <div class="stat"><strong id="bagCount">2</strong><span>Soft-bait bags</span></div>
-  </div>
-  <h3 style="color:var(--navy);margin:18px 0 8px">Storage</h3>
-  <div id="storageFilters" class="storage-grid" aria-label="Filter inventory by storage">
-    <button type="button" class="storage-card active" data-storage="all"><strong>All storage</strong><span>Show every item</span></button>
-    <button type="button" class="storage-card" data-storage="Box 1"><strong>Box 1</strong><span>Main tackle box</span></button>
-    <button type="button" class="storage-card" data-storage="Box 2"><strong>Box 2</strong><span>Main tackle box</span></button>
-    <button type="button" class="storage-card" data-storage="Box 3"><strong>Box 3</strong><span>Main tackle box</span></button>
-    <button type="button" class="storage-card" data-storage="Box 4"><strong>Box 4</strong><span>Main tackle box</span></button>
-    <button type="button" class="storage-card" data-storage="KastKing Bag 1"><strong>KastKing Bag 1</strong><span>Freshwater / Bass</span></button>
-    <button type="button" class="storage-card" data-storage="KastKing Bag 2"><strong>KastKing Bag 2</strong><span>Saltwater / Minnow baits</span></button>
-    <button type="button" class="storage-card" data-storage="Fishing Line &amp; Leaders"><strong>Fishing Line &amp; Leaders</strong><span>Spools and leaders</span></button>
-    <button type="button" class="storage-card" data-storage="Unassigned"><strong>Unassigned</strong><span>Not placed in a box or bag</span></button>
-  </div>
-  <div class="inventory-actions">
-    <button class="action" id="addItem">+ Add item</button>
+  <p id="inventoryOverviewHint" class="small-note" style="margin:4px 0 10px"><strong id="totalItems">0</strong> inventory entries · Choose a section or search all gear.</p>
+  <div class="inventory-actions" style="margin:12px 0">
+    <button class="action" id="addItem" type="button">+ Add item</button>
     <button class="action secondary" id="addRodReelCombo" type="button">+ Add rod &amp; reel combo</button>
   </div>
-  <p class="small-note">Changes are saved in this browser on this device. Use Data Management to export or import inventory data and backups.</p>
-  <div id="inventoryList" class="inventory-list"></div>
+  <div id="inventorySections" class="storage-grid" aria-label="Gear inventory sections">
+    <button class="storage-card" type="button" data-inventory-section="combos"><strong>Rods &amp; reels</strong><span>Rods, reels and assembled combos</span><span class="inventory-section-count" data-inventory-count="combos"></span></button>
+    <button class="storage-card" type="button" data-inventory-section="terminal"><strong>Hooks &amp; terminal tackle</strong><span>Hooks, jigheads, swivels and hardware</span><span class="inventory-section-count" data-inventory-count="terminal"></span></button>
+    <button class="storage-card" type="button" data-inventory-section="weights"><strong>Weights &amp; floats</strong><span>Sinkers, bobbers and corks</span><span class="inventory-section-count" data-inventory-count="weights"></span></button>
+    <button class="storage-card" type="button" data-inventory-section="lures"><strong>Lures &amp; baits</strong><span>Hard lures, soft plastics and bait</span><span class="inventory-section-count" data-inventory-count="lures"></span></button>
+    <button class="storage-card" type="button" data-inventory-section="line"><strong>Line &amp; leaders</strong><span>Main line and leader material</span><span class="inventory-section-count" data-inventory-count="line"></span></button>
+    <button class="storage-card" type="button" data-inventory-section="other"><strong>Tools &amp; accessories</strong><span>Tools, supplies and other gear</span><span class="inventory-section-count" data-inventory-count="other"></span></button>
+    <button class="storage-card" type="button" data-inventory-section="storage"><strong>Browse by storage</strong><span>Boxes, bags and compartments</span><span class="inventory-section-count" data-inventory-count="storage"></span></button>
+  </div>
+  <div id="inventorySectionHeading" hidden style="margin:14px 0 6px">
+    <button class="action secondary guide-back" type="button" id="inventoryBack">← All gear sections</button>
+    <h3 id="inventorySectionTitle" style="margin:10px 0 4px;color:var(--navy)"></h3>
+  </div>
+  <div class="inventory-tools" style="grid-template-columns:minmax(0,1fr);margin-bottom:8px">
+    <input id="invSearch" type="search" placeholder="Search all gear…" aria-label="Search inventory">
+    <div id="inventoryFilterRow" hidden style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,145px),1fr));gap:8px">
+      <label id="inventoryCategoryField" style="display:grid;gap:4px;font-size:.82rem;color:var(--muted)">Category<select id="invCategory" aria-label="Filter inventory category"><option value="all">All categories</option></select></label>
+      <label id="inventoryStorageField" style="display:grid;gap:4px;font-size:.82rem;color:var(--muted)">Storage<select id="invStorage" aria-label="Filter inventory storage"><option value="all">All storage</option></select></label>
+    </div>
+  </div>
+  <p id="inventoryResultCount" class="small-note" role="status" hidden></p>
+  <div id="inventoryList" class="inventory-list" hidden></div>
+  <div id="inventoryPagination" class="inventory-actions" hidden style="justify-content:space-between;align-items:center">
+    <button type="button" class="action secondary" id="inventoryPrevious">← Previous</button>
+    <span id="inventoryPageLabel" class="small-note"></span>
+    <button type="button" class="action secondary" id="inventoryNext">Next →</button>
+  </div>
 </section>
 <section id="helpPanel" class="panel" hidden>
   <h2 style="color:var(--navy);margin:0">Fishing Help</h2>
@@ -2679,13 +2692,37 @@ const pompanoRigDemoHTML="\u003c!DOCTYPE html>\n\u003chtml lang=\"en\">\n\u003ch
   const listEl = document.getElementById('inventoryList');
   const searchEl = document.getElementById('invSearch');
   const categoryEl = document.getElementById('invCategory');
-  const storageButtons = Array.from(document.querySelectorAll('.storage-card'));
-  let selectedStorage = 'all';
-  storageButtons.forEach(button => button.addEventListener('click', () => {
-    selectedStorage = button.dataset.storage || 'all';
-    storageButtons.forEach(b => b.classList.toggle('active', b === button));
-    renderInventory();
-  }));
+  const inventorySectionNames={"combos":"Rods & reels","terminal":"Hooks & terminal tackle","weights":"Weights & floats","lures":"Lures & baits","line":"Line & leaders","other":"Tools & accessories","storage":"Browse by storage"};
+  let inventorySection='overview',selectedStorage='all',inventoryPage=0;
+  const inventoryPageSize=12;
+  const inventoryStorageSelect=document.getElementById('invStorage'),inventorySectionButtons=Array.from(document.querySelectorAll('[data-inventory-section]'));
+  const inventorySectionsEl=document.getElementById('inventorySections'),inventoryHeadingEl=document.getElementById('inventorySectionHeading'),inventoryCountEl=document.getElementById('inventoryResultCount'),inventoryPaginationEl=document.getElementById('inventoryPagination');
+  let inventoryRenderVersion=0,inventoryPhotoUrls=[];
+  function inventoryGroup(item){
+ if(item?.comboProfile)return 'combos';
+ const cat=String(item?.category||'').trim().toLowerCase();
+ if(/\b(?:rod|rods|reel|reels|combo|combos|combinations)\b/.test(cat)&&!/\b(?:accessories|holders|parts|tools)\b/.test(cat))return 'combos';
+ if(/\b(?:hook|hooks|terminal tackle|jig ?heads?|swivels?|snaps?|beads?|rigs?)\b/.test(cat))return 'terminal';
+ if(/\b(?:weight|weights|sinkers?|floats?|bobbers?|corks?)\b/.test(cat))return 'weights';
+ if(/\b(?:lures?|baits?|plastics?|jigs?|flies)\b/.test(cat))return 'lures';
+ if(/\b(?:line|leaders?|braid|monofilament|fluorocarbon)\b/.test(cat))return 'line';
+ return 'other';
+}
+  function inventoryStorageName(item){return String(item?.box||'').trim()||'Unassigned';}
+  function inventoryScopeMatches(item,section,storage){
+ if(section==='overview')return true;
+ if(section==='storage')return !item?.comboProfile&&inventoryGroup(item)!=='combos'&&storage!==''&&(storage==='all'||inventoryStorageName(item)===storage);
+ return inventoryGroup(item)===section&&(storage==='all'||inventoryStorageName(item)===storage);
+}
+  function chooseInventorySection(section,render=true){
+    inventorySection=section;selectedStorage=section==='storage'?'':'all';inventoryPage=0;searchEl.value='';categoryEl.value='all';
+    if(render)renderInventory();
+  }
+  inventorySectionButtons.forEach(button=>button.addEventListener('click',()=>chooseInventorySection(button.dataset.inventorySection)));
+  document.getElementById('inventoryBack').addEventListener('click',()=>chooseInventorySection('overview'));
+  inventoryStorageSelect.addEventListener('change',()=>{selectedStorage=inventoryStorageSelect.value;categoryEl.value='all';inventoryPage=0;renderInventory();});
+  document.getElementById('inventoryPrevious').addEventListener('click',()=>{inventoryPage=Math.max(0,inventoryPage-1);renderInventory();inventoryCountEl.scrollIntoView({block:'start'});});
+  document.getElementById('inventoryNext').addEventListener('click',()=>{inventoryPage++;renderInventory();inventoryCountEl.scrollIntoView({block:'start'});});
   const totalEl = document.getElementById('totalItems');
   const dialog = document.createElement('dialog');
   dialog.innerHTML = `
@@ -2855,32 +2892,62 @@ const pompanoRigDemoHTML="\u003c!DOCTYPE html>\n\u003chtml lang=\"en\">\n\u003ch
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(inventory)); }
     catch (e) { alert('The browser could not save this inventory. Export a backup and check browser storage settings.'); }
   }
-  function populateCategories() {
-    const current = categoryEl.value || 'all';
-    const cats = [...new Set(inventory.map(x => x.category).filter(Boolean))].sort();
-    categoryEl.innerHTML = '<option value="all">All categories</option>' + cats.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
-    categoryEl.value = cats.includes(current) ? current : 'all';
+  function populateCategories(items) {
+    const current=categoryEl.value||'all';
+    const cats=[...new Set(items.map(x=>x.category).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
+    categoryEl.replaceChildren(new Option('All categories','all'),...cats.map(name=>new Option(name,name)));
+    categoryEl.value=cats.includes(current)?current:'all';
+  }
+  function populateInventoryStorage(items){
+    const names=[...new Set(items.map(inventoryStorageName))].sort((a,b)=>a.localeCompare(b,undefined,{numeric:true}));
+    const browsing=inventorySection==='storage';
+    if(selectedStorage!=='all'&&selectedStorage!==''&&!names.includes(selectedStorage))selectedStorage=browsing?'':'all';
+    inventoryStorageSelect.replaceChildren(...(browsing?[new Option('Choose storage…','')]:[new Option('All storage','all')]),...names.map(name=>new Option(name,name)));
+    if(browsing&&selectedStorage==='all')selectedStorage='';
+    inventoryStorageSelect.value=selectedStorage;
   }
   function escapeHtml(s) {
     return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   }
   function renderInventory() {
-    const q = searchEl.value.trim().toLowerCase().replace(/\btackle\s+box\b/g, 'box');
-    const cat = categoryEl.value;
-    const filtered = inventory.map((item, index) => ({item,index})).filter(({item}) => {
-      const text = (Object.values(item).join(' ')+' '+comboSummary(item.comboProfile).join(' ')).toLowerCase();
-      const storageMatches = selectedStorage === 'all' || (selectedStorage === 'Unassigned' ? (!item.box || item.box === 'Unassigned') : item.box === selectedStorage);
-      return storageMatches && (!q || text.includes(q)) && (cat === 'all' || item.category === cat);
+    const version=++inventoryRenderVersion;
+    inventoryPhotoUrls.forEach(url=>URL.revokeObjectURL(url));inventoryPhotoUrls=[];
+    const q=searchEl.value.trim().toLowerCase().replace(/\btackle\s+box\b/g,'box');
+    const overview=inventorySection==='overview',byStorage=inventorySection==='storage',showResults=overview?!!q:!byStorage||!!selectedStorage||!!q;
+    totalEl.textContent=inventory.length;
+    inventorySectionsEl.hidden=!overview;inventoryHeadingEl.hidden=overview;
+    document.getElementById('inventorySectionTitle').textContent=inventorySectionNames[inventorySection]||'';
+    searchEl.placeholder=overview?'Search all gear…':'Search '+(inventorySectionNames[inventorySection]||'gear').toLowerCase()+'…';
+    for(const button of inventorySectionButtons){
+      const id=button.dataset.inventorySection;
+      const items=inventory.filter(x=>id==='storage'?inventoryGroup(x)!=='combos':inventoryGroup(x)===id);
+      button.querySelector('[data-inventory-count]').textContent=id==='storage'?new Set(items.map(inventoryStorageName)).size+' locations':items.length+' '+(items.length===1?'entry':'entries');
+    }
+    const base=inventory.filter(x=>inventorySection==='overview'||(byStorage?inventoryGroup(x)!=='combos':inventoryGroup(x)===inventorySection));
+    const filterRow=document.getElementById('inventoryFilterRow'),storageField=document.getElementById('inventoryStorageField'),categoryField=document.getElementById('inventoryCategoryField');
+    filterRow.hidden=overview;storageField.hidden=overview||inventorySection==='combos';categoryField.hidden=overview||byStorage&&!selectedStorage;
+    if(!overview&&inventorySection!=='combos')populateInventoryStorage(base);else selectedStorage='all';
+    const scope=base.filter(x=>byStorage&&!selectedStorage?!!q:inventoryScopeMatches(x,inventorySection,selectedStorage));
+    populateCategories(scope);
+    const cat=overview?'all':categoryEl.value;
+    const filtered=inventory.map((item,index)=>({item,index})).filter(({item})=>{
+      if(!scope.includes(item))return false;
+      const text=(Object.values(item).join(' ')+' '+comboSummary(item.comboProfile).join(' ')).toLowerCase();
+      return (!q||q.split(/\s+/).every(word=>text.includes(word)))&&(cat==='all'||item.category===cat);
     });
-    totalEl.textContent = inventory.length;
-    populateCategories();
-    listEl.innerHTML = filtered.length ? filtered.map(({item,index}) => `
+    if(!showResults){listEl.hidden=true;listEl.replaceChildren();inventoryPaginationEl.hidden=true;inventoryCountEl.hidden=!byStorage;inventoryCountEl.textContent=byStorage?'Choose a storage location to browse its contents.':'';return;}
+    const pages=Math.max(1,Math.ceil(filtered.length/inventoryPageSize));inventoryPage=Math.max(0,Math.min(inventoryPage,pages-1));
+    const start=inventoryPage*inventoryPageSize,pageItems=filtered.slice(start,start+inventoryPageSize);
+    listEl.hidden=false;inventoryCountEl.hidden=false;
+    inventoryCountEl.textContent=filtered.length?'Showing '+(start+1)+'–'+(start+pageItems.length)+' of '+filtered.length+' '+(filtered.length===1?'entry':'entries'):'No matching entries';
+    inventoryPaginationEl.hidden=pages<=1;document.getElementById('inventoryPrevious').disabled=inventoryPage===0;document.getElementById('inventoryNext').disabled=inventoryPage>=pages-1;document.getElementById('inventoryPageLabel').textContent='Page '+(inventoryPage+1)+' of '+pages;
+    listEl.innerHTML = pageItems.length ? pageItems.map(({item,index}) => `
       <article class="inventory-item">
         <div class="inventory-item-main">
           <div class="item-meta">${item.comboProfile||item.category===comboCategory?escapeHtml(comboCategory):escapeHtml(item.box || 'Unassigned')+' · '+escapeHtml(item.compartment || '—')+' · '+escapeHtml(item.category || 'Other')}</div>
           <h3>${escapeHtml(item.name)}</h3>
           <p>${escapeHtml(item.details || '')}</p>
-          ${item.comboProfile?'<dl class="combo-profile-summary" style="margin:8px 0;display:grid;gap:4px">'+comboSummary(item.comboProfile).map(line=>'<div>'+escapeHtml(line)+'</div>').join('')+'</dl>':''}
+          ${item.comboProfile?'<details class="combo-profile-summary" style="margin:8px 0"><summary>View specifications</summary><div style="display:grid;gap:4px;margin-top:6px">'+comboSummary(item.comboProfile).map(line=>'<div>'+escapeHtml(line)+'</div>').join('')+'</div></details>':''}
           <p><strong>Quantity:</strong> ${escapeHtml(item.quantity || 'Not recorded')}${item.status ? ` · <strong>Status:</strong> ${escapeHtml(item.status)}` : ''}</p>
           <div class="inventory-photo-slot" data-photo-for="${index}"></div>
         </div>
@@ -2889,13 +2956,8 @@ const pompanoRigDemoHTML="\u003c!DOCTYPE html>\n\u003chtml lang=\"en\">\n\u003ch
           <button type="button" data-delete="${index}" aria-label="Delete ${escapeHtml(item.name)}">Delete</button>
         </div>
       </article>`).join('') : '<p class="empty">No inventory items match that search.</p>';
-    filtered.forEach(async ({item,index})=>{if(!item.photoId)return;try{const blob=await photoGet(item.photoId);const slot=listEl.querySelector('[data-photo-for="'+index+'"]');if(blob&&slot){const img=document.createElement('img');img.className='inventory-photo';img.alt=item.name+' gear photo';img.src=URL.createObjectURL(blob);slot.append(img);}}catch(e){}});
-    if (q && filtered.length) {
-      requestAnimationFrame(() => {
-        const firstMatch = listEl.querySelector('.inventory-item');
-        if (firstMatch) firstMatch.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      });
-    }
+
+    pageItems.forEach(async ({item,index})=>{if(!item.photoId)return;try{const blob=await photoGet(item.photoId);if(version!==inventoryRenderVersion)return;const slot=listEl.querySelector('[data-photo-for="'+index+'"]');if(blob&&slot){const img=document.createElement('img');img.className='inventory-photo';img.alt=item.name+' gear photo';img.src=URL.createObjectURL(blob);inventoryPhotoUrls.push(img.src);slot.append(img);}}catch(e){}});
   }
   let removeGearPhotoOnSave=false,gearPhotoPreviewURL='',gearPhotoPreviewToken=0;
   const gearPhotoInput=dialog.querySelector('#gearPhoto'),gearPhotoPreview=dialog.querySelector('#gearPhotoPreview'),gearPhotoStatus=dialog.querySelector('#gearPhotoStatus'),removeGearPhotoButton=dialog.querySelector('#removeGearPhoto');
@@ -2961,6 +3023,7 @@ const pompanoRigDemoHTML="\u003c!DOCTYPE html>\n\u003chtml lang=\"en\">\n\u003ch
       if(previousPhotoId&&previousPhotoId!==updated.photoId&&!inventory.some(x=>x.photoId===previousPhotoId)&&!catchEntries.some(x=>Array.isArray(x.photos)&&x.photos.includes(previousPhotoId))){
         try{await photoDelete(previousPhotoId);}catch(e){console.warn('Could not clear unused gear photo',e);alert('The photo was removed from this item, but its unused stored copy could not be cleared.');}
       }
+      if(index<0||(inventorySection!=='overview'&&inventorySection!=='storage'&&inventoryGroup(updated)!==inventorySection))chooseInventorySection(inventoryGroup(updated),false);
       renderInventory();dialog.close();
     }catch(e){
       if(!committed&&newPhotoId){try{await photoDelete(newPhotoId);}catch(cleanupError){console.warn(cleanupError);}}
@@ -2980,8 +3043,8 @@ const pompanoRigDemoHTML="\u003c!DOCTYPE html>\n\u003chtml lang=\"en\">\n\u003ch
       }
     }
   });
-  searchEl.addEventListener('input', renderInventory);
-  categoryEl.addEventListener('change', renderInventory);
+  searchEl.addEventListener('input',()=>{inventoryPage=0;renderInventory();});
+  categoryEl.addEventListener('change',()=>{inventoryPage=0;renderInventory();});
   function readBlobAsBase64(blob){
     return new Promise((resolve,reject)=>{
       const reader=new FileReader();
