@@ -2192,7 +2192,7 @@ const pompanoRigDemoHTML="\u003c!DOCTYPE html>\n\u003chtml lang=\"en\">\n\u003ch
     rigGuideBarTitle.textContent=g.title;
     const anatomy=g.components.map((item,i)=>'<button type="button" class="rig-anatomy-item" data-rig-component="'+i+'" aria-pressed="'+(i===0?'true':'false')+'"><span class="rig-anatomy-num">'+(i+1)+'</span><span><strong>'+item[0]+'</strong><small>Tap to inspect component</small></span></button>').join('');
     const experience=window.moduscastAnglerExperience||'standard';
-    const steps=x.steps.map((step,i)=>'<details class="rig-accordion" '+((experience==='beginner'||(experience==='intermediate'&&i<2)||(experience==='standard'&&i===0))?'open':'')+'><summary>Step '+(i+1)+': '+step[0]+'</summary><div class="rig-step-body"><p>'+step[1]+'</p><div class="rig-mini-illustration">'+step[2].split(' → ').map(v=>'<span>'+v+'</span>').join('<b>→</b>')+'</div></div></details>').join('');
+    const steps=x.steps.map((step,i)=>'<details class="rig-accordion" '+((experience!=='experienced'&&i===0)?'open':'')+'><summary>Step '+(i+1)+': '+step[0]+'</summary><div class="rig-step-body"><p>'+step[1]+'</p><div class="rig-mini-illustration">'+step[2].split(' → ').map(v=>'<span>'+v+'</span>').join('<b>→</b>')+'</div></div></details>').join('');
     const tags=x.tags.map(t=>'<span>'+t+'</span>').join('');
     const quickParts=g.components.slice(0,5).map(item=>item[0]).join(' · ');
     const quickUse=(g.when&&g.when.length)?g.when[0]:'When this presentation suits the target fish and conditions.';
@@ -4932,14 +4932,66 @@ const pompanoRigDemoHTML="\u003c!DOCTYPE html>\n\u003chtml lang=\"en\">\n\u003ch
 
 
 
+<script id="exclusive-guide-accordions">
+(function(){
+  const installed=new WeakSet();
+  function accordionScope(detail,doc){
+  return detail.parentElement?.closest('details')||detail.closest('.rig-mobile-quick,.rig-mobile-details,#rigGuideView,#knotGuideView,main > .panel')||doc;
+}
+  function closeAccordionPeers(detail,doc){
+  const scope=accordionScope(detail,doc);
+  doc.querySelectorAll('details[open]').forEach(other=>{
+    if(other!==detail&&accordionScope(other,doc)===scope)other.open=false;
+  });
+}
+  function normalizeAccordions(doc){
+  const seen=new Set();
+  doc.querySelectorAll('details[open]').forEach(detail=>{
+    const scope=accordionScope(detail,doc);
+    if(seen.has(scope))detail.open=false;else seen.add(scope);
+  });
+}
+  function installExclusiveAccordions(doc){
+  if(!doc||installed.has(doc))return;
+  installed.add(doc);
+  // Capture toggle events (including programmatic changes) and close peers synchronously on summary activation.
+  doc.addEventListener('click',event=>{
+    const summary=event.target?.closest?.('summary');
+    const detail=summary?.parentElement;
+    if(detail?.tagName==='DETAILS'&&!detail.open&&detail.firstElementChild===summary&&!event.defaultPrevented)closeAccordionPeers(detail,doc);
+  },true);
+  doc.addEventListener('toggle',event=>{
+    const detail=event.target;
+    if(detail?.tagName==='DETAILS'&&detail.open)closeAccordionPeers(detail,doc);
+  },true);
+  normalizeAccordions(doc);
+  // Rig quick and detailed views are generated dynamically; normalize their initial open states too.
+  const Observer=doc.defaultView?.MutationObserver;
+  if(Observer&&doc.documentElement){
+    new Observer(records=>{
+      if(records.some(record=>Array.from(record.addedNodes).some(node=>node.nodeType===1&&(node.matches?.('details')||node.querySelector?.('details')))))normalizeAccordions(doc);
+    }).observe(doc.documentElement,{childList:true,subtree:true});
+  }
+}
+  installExclusiveAccordions(document);
+  const guideFrame=document.getElementById('appGuideFrame');
+  guideFrame.addEventListener('load',()=>{
+    try{
+      const doc=guideFrame.contentDocument;
+      if(doc&&doc.URL!=='about:blank'&&new URL(doc.URL).origin===window.location.origin)installExclusiveAccordions(doc);
+    }catch(e){/* Third-party frames remain isolated. */}
+  });
+})();
+</script>
+
 <script id="angler-experience-preferences">
 (function(){
   const key='moduscast.anglerExperience.v1';
   const modes={standard:'Standard',beginner:'Beginner',intermediate:'Intermediate',experienced:'Experienced'};
-  const descriptions={standard:'Balanced quick reference and original reference defaults.',beginner:'Guided setup steps and the first four fishing terms are shown in rig quick references; more terms and all detailed instructions remain available.',intermediate:'Quick references include technique adjustments; the first two rigging steps open in detailed guides.',experienced:'Compact quick reference, collapsed terminology and rigging steps; all specifications and instructions remain accessible.'};
+  const descriptions={standard:'Balanced quick reference and original reference defaults.',beginner:'Guided setup steps and the first four fishing terms are shown in rig quick references; more terms and all detailed instructions remain available.',intermediate:'Quick references include technique adjustments; the first rigging step opens in detailed guides.',experienced:'Compact quick reference, collapsed terminology and rigging steps; all specifications and instructions remain accessible.'};
   function initialOpen(mode,index,original,beginnerLimit=2,intermediateLimit=1){
-  if(mode==='beginner')return index<beginnerLimit;
-  if(mode==='intermediate')return index<intermediateLimit;
+  if(mode==='beginner')return index===0&&beginnerLimit>0;
+  if(mode==='intermediate')return index===0&&intermediateLimit>0;
   if(mode==='experienced')return false;
   return original;
 }
@@ -4963,7 +5015,7 @@ const pompanoRigDemoHTML="\u003c!DOCTYPE html>\n\u003chtml lang=\"en\">\n\u003ch
   frame.addEventListener('load',applyFundamentalsFrame);
   function applyScreenPreferences(mode){
     document.getElementById('experienceFundamentalsNote').textContent={
-      standard:'',beginner:'Choose a topic. The first reference sections open automatically; more instructions are always available.',
+      standard:'',beginner:'Choose a topic. The first reference section opens automatically; opening another closes the previous section.',
       intermediate:'Choose a topic. The first reference section opens automatically; expand other details as needed.',
       experienced:'Reference sections start collapsed for quick access to selectors and specifications. Expand any section for more detail.'
     }[mode];
