@@ -3073,7 +3073,7 @@ const pompanoRigDemoHTML="\u003c!DOCTYPE html>\n\u003chtml lang=\"en\">\n\u003ch
     const section=document.getElementById('locationBaitSection'),label=document.getElementById('baitLocationLabel'),referenceMode=baitSpeciesIsReference(baitSpeciesCurrent||{}),cards=(referenceMode?document.getElementById('speciesReferenceRecommendations'):null)||document.getElementById('baitRecommendations');
     section.hidden=false;
     const referenceView=baitSpeciesIsReference(baitSpeciesCurrent||{});
-    label.textContent=referenceView?'Species reference: identification, natural diet, and safety information. These species are not commonly targeted with recreational fishing gear.':'Choose a target species for general bait and lure guidance. Match local forage, water conditions and current regulations; no single state's guidance applies nationwide.';
+    label.textContent=referenceView?'Species reference: identification, natural diet, and safety information. These species are not commonly targeted with recreational fishing gear.':'Choose a target species for general bait and lure guidance. Match local forage, water conditions and current regulations; guidance from one state does not apply nationwide.';
     const species=baitSpeciesCurrent?.common||'';
     const library={
       'Speckled Trout':{forage:'Shrimp, small mullet, menhaden, and other small baitfish',live:'Live shrimp under a popping cork; live or fresh finger mullet',cut:'Small pieces of fresh shrimp or cut bait when trout are feeding near bottom',artificial:'Soft-plastic shrimp and paddle tails, small suspending twitch baits, and topwater plugs'},
