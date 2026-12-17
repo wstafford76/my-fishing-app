@@ -2918,6 +2918,7 @@ const pompanoRigDemoHTML="\u003c!DOCTYPE html>\n\u003chtml lang=\"en\">\n\u003ch
     totalEl.textContent=inventory.length;
     inventorySectionsEl.hidden=!overview;inventoryHeadingEl.hidden=overview;
     document.getElementById('addRodReelCombo').hidden=!overview&&inventorySection!=='combos';
+    document.getElementById('addItem').hidden=inventorySection==='combos';
     document.getElementById('inventorySectionTitle').textContent=inventorySectionNames[inventorySection]||'';
     searchEl.closest('.inventory-tools').hidden=inventorySection==='combos';
     searchEl.placeholder=overview?'Search all gear…':'Search '+(inventorySectionNames[inventorySection]||'gear').toLowerCase()+'…';
