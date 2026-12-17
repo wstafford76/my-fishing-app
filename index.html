@@ -3456,23 +3456,27 @@ const pompanoRigDemoHTML="\u003c!DOCTYPE html>\n\u003chtml lang=\"en\">\n\u003ch
   const recommendationCatalog=baitSpeciesCatalog.filter(item=>!baitSpeciesIsReference(item)).slice().sort((a,b)=>a.common.localeCompare(b.common));
   const recommendationById=new Map(recommendationCatalog.map(item=>[item.id,item]));
   const recommendationContext={environment:'',region:'',species:null,water:'freshwater'};
+  function recommendationSpeciesAllowed(item,mode){
+  if(!item)return false;
+  return item.water===(mode==='freshwater'?'freshwater':'saltwater')||(mode==='surf'&&item.water==='brackish');
+}
   function renderRecommendationSpecies(){
     const current=recommendationSpecies.value;
+    const eligible=recommendationCatalog.filter(item=>recommendationSpeciesAllowed(item,fishingMode));
     recommendationSpecies.replaceChildren(new Option('Choose a target species',''));
-    const groups=[
-      ['Typical '+(fishingMode==='freshwater'?'freshwater':'saltwater')+' targets',item=>waterCompatibility(item.water,fishingMode)==='match'],
-      ['Brackish / variable habitat',item=>waterCompatibility(item.water,fishingMode)==='variable'],
-      ['Other water types',item=>['mismatch','unknown'].includes(waterCompatibility(item.water,fishingMode))]
-    ];
-    groups.forEach(([label,accept])=>{
+    const groups=fishingMode==='freshwater'
+      ?[['Freshwater species','freshwater']]
+      :[['Saltwater species','saltwater'],['Brackish-water species','brackish']];
+    groups.forEach(([label,water])=>{
       const group=document.createElement('optgroup');group.label=label;
-      recommendationCatalog.filter(accept).forEach(item=>group.append(new Option(item.common,item.id)));
+      eligible.filter(item=>item.water===water).forEach(item=>group.append(new Option(item.common,item.id)));
       if(group.children.length)recommendationSpecies.append(group);
     });
-    if(recommendationById.has(current))recommendationSpecies.value=current;
+    recommendationSpecies.value=eligible.some(item=>item.id===current)?current:'';
   }
   function updateRecommendationContext(){
-    const item=recommendationById.get(recommendationSpecies.value)||null;
+    const selected=recommendationById.get(recommendationSpecies.value)||null;
+    const item=recommendationSpeciesAllowed(selected,fishingMode)?selected:null;
     recommendationContext.environment=recommendationEnvironment.value;
     recommendationContext.region=recommendationRegion.value.trim();
     recommendationContext.species=item;
